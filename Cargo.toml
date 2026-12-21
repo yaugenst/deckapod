@@ -3,9 +3,11 @@ name = "deckapod"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
 description = "Seeded paired comparisons for offline card strategy studies"
+homepage = "https://yaugenst.github.io/deckapod/"
 repository = "https://github.com/yaugenst/deckapod"
-include = ["src/**/*.rs", "tests/**/*.rs", "README.md", "STUDIES.md", "Cargo.toml", "Cargo.lock"]
+include = ["src/**/*.rs", "tests/**/*.rs", "LICENSE", "README.md", "STUDIES.md", "Cargo.toml", "Cargo.lock"]
 
 [lib]
 crate-type = ["rlib", "cdylib"]

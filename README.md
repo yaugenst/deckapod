@@ -4,6 +4,7 @@
 
 <h1 align="center">Deckapod</h1>
 <p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
+<p align="center"><strong><a href="https://yaugenst.github.io/deckapod/">Play in your browser</a></strong> · <a href="#run-it-offline">Run it offline</a> · <a href="LICENSE">MIT license</a></p>
 
 **Deckapod is an offline card simulator written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
 
@@ -11,24 +12,26 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 ## Take a seat
 
-From the repository root, serve the prebuilt site locally.
+Open [Deckapod](https://yaugenst.github.io/deckapod/) and choose **Games**. Try **Hide results until I play**, pick your move, then inspect the first deal and the ranking. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+
+| Game | What you can compare | What's assumed |
+| --- | --- | --- |
+| [Five-card draw](https://yaugenst.github.io/deckapod/#draw) | All 26 ways to discard up to three cards, including standing pat | You draw first. One opponent follows a fixed keep policy. One showdown, no betting. |
+| [Blackjack](https://yaugenst.github.io/deckapod/#blackjack) | Stand, hit once, or hit and keep drawing toward 17 or 19 | One deck, no peek. Choose the dealer's soft 17 rule. No splits, doubles, insurance or stakes. |
+| [Cribbage](https://yaugenst.github.io/deckapod/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
+| [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | Candidate plays from a position, or strategy matchups from the opening draw | Bring a local card file. Experimental rules and heuristic policies. Special effects have partial coverage. |
+
+The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears the study. Exported JSON stays wherever you save it.
+
+## Run it offline
+
+From the repository root, serve the prebuilt site locally and open [localhost](http://127.0.0.1:8000/).
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [Deckapod](http://127.0.0.1:8000/) and choose **Games**. Try **Hide results until I play**, pick your move, then inspect the first deal and the ranking. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
-
 For a single file you can open directly, install Node and the `esbuild` CLI, run `node scripts/build-offline.mjs`, and open `output/Deckapod.html`. This bundles the checked-in site and WebAssembly engine. Any database you choose remains separate.
-
-| Game | What you can compare | What's assumed |
-| --- | --- | --- |
-| [Five-card draw](http://127.0.0.1:8000/#draw) | All 26 ways to discard up to three cards, including standing pat | You draw first. One opponent follows a fixed keep policy. One showdown, no betting. |
-| [Blackjack](http://127.0.0.1:8000/#blackjack) | Stand, hit once, or hit and keep drawing toward 17 or 19 | One deck, no peek. Choose the dealer's soft 17 rule. No splits, doubles, insurance or stakes. |
-| [Cribbage](http://127.0.0.1:8000/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
-| [Hearthstone](http://127.0.0.1:8000/#hearthstone) | Candidate plays from a position, or strategy matchups from the opening draw | Bring a local card file. Experimental rules and heuristic policies. Special effects have partial coverage. |
-
-The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears the study. Exported JSON stays wherever you save it.
 
 ## A deal from the command line
 
@@ -90,9 +93,11 @@ cargo build --release --locked
 node scripts/check-web.mjs
 ```
 
-The last check needs Node 22.7+ and compares full native and browser-engine JSON, including traces. The [static site](docs/) uses relative URLs and can be served directly from the [GitHub Pages `/docs` source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing is a separate decision.
+The web build and checks use Node 22.7+. The last check compares full native and browser-engine JSON, including traces. GitHub Pages serves [`docs/`](docs/) from `main`. When changing the Rust engine or its dependencies, commit the rebuilt WebAssembly, bindings and license notices alongside the source.
 
 ## House rules
+
+Deckapod’s original code is available under the [MIT license](LICENSE). The browser build includes [third-party notices](docs/licenses.txt). Bring your own card data under its own terms.
 
 The classic variants draw on Pagat's [poker](https://www.pagat.com/poker/variants/5draw.html), [blackjack](https://www.pagat.com/banking/blackjack.html) and [cribbage](https://www.pagat.com/adders/crib6.html) references. [HearthSim](https://hearthsim.info/simulators/) maintains a useful list of related projects.
 

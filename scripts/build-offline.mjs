@@ -42,6 +42,7 @@ const css = embed(read("style.css"), 'url("./deckapod.png")', "var(--crab-art)")
 let html = read("index.html").replace(/content="default-src [^"]*"/, `content="${csp}"`);
 html = embed(html, 'href="./deckapod.png"', `href="data:image/png;base64,${read("deckapod.png","base64")}"`);
 html = embed(html, 'src="./deckapod.png"', "");
+html = embed(html, 'href="./licenses.txt"', `href="data:text/plain;base64,${read("licenses.txt","base64")}" download="Deckapod-licenses.txt"`);
 html = embed(html, '<link rel="stylesheet" href="./style.css">', `<style>${css}</style>`);
 html = embed(html, '<script type="module" src="./app.js"></script>', `<script type="module">${app}</script>`);
 mkdirSync(output, {recursive:true});
