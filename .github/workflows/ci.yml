@@ -49,12 +49,28 @@ jobs:
           echo 'b51f0208fdff83515a787bd8ab9ac5865ed84dabb66d0c709957bb59793c645f  bindgen.tar.gz' | sha256sum --check
           tar -xzf bindgen.tar.gz "$archive/wasm-bindgen"
           echo "$PWD/$archive" >> "$GITHUB_PATH"
-      - name: Build the browser engine
-        run: |
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_LTO=fat ./scripts/build-web.sh
-          sha256sum docs/engine/deckapod_bg.wasm
+      - run: ./scripts/build-web.sh
       - run: cargo build --locked --release
       - name: Compare native and WebAssembly results and test the browser
         run: npm test
-      - name: Check committed browser assets
-        run: git diff --exit-code -- docs/engine docs/licenses.txt
+      - run: zip -j docs/Deckapod.zip output/Deckapod.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'push'
+        with:
+          path: docs
+
+  deploy:
+    name: Publish Pages
+    if: github.event_name == 'push'
+    needs: [rust, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

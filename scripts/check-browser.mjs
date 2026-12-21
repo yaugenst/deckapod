@@ -1,4 +1,4 @@
-// Run the checked-in Pages site at a project subpath, then disconnect before importing a fixture.
+// Run the built site at a Pages subpath, then disconnect before importing a fixture.
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
