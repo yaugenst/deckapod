@@ -49,10 +49,42 @@ jobs:
           echo 'b51f0208fdff83515a787bd8ab9ac5865ed84dabb66d0c709957bb59793c645f  bindgen.tar.gz' | sha256sum --check
           tar -xzf bindgen.tar.gz "$archive/wasm-bindgen"
           echo "$PWD/$archive" >> "$GITHUB_PATH"
-      - name: Check committed browser assets
+      - name: Compare compiler output across build hosts
         run: |
           ./scripts/build-web.sh
-          git diff --exit-code -- docs/engine docs/licenses.txt
+          node --input-type=module <<'JS'
+          import {execFileSync} from "node:child_process";
+          import {readFileSync} from "node:fs";
+          const file = 'docs/engine/deckapod_bg.wasm';
+          const checked = execFileSync("git", ["show", "HEAD:"+file]);
+          const built = readFileSync(file);
+          const strings = data => data.toString('latin1').match(/[\x20-\x7e]{15,}/g);
+          const known = new Set(strings(checked));
+          const added = strings(built).filter(s=>!known.has(s));
+          console.log("New long strings",added.length,added.slice(0,8).map(s=>s.slice(0,150)));
+          function sections(buf) {
+            const info = [];
+            let i=8;
+            while(i<buf.length){
+              const id=buf[i++];
+              let len=0, b, shift=0;
+              do { b=buf[i++]; len|=(b&127)<<shift;shift+=7; }while(b&128);
+              info.push({id,len,data:buf.subarray(i,i+len)});
+              i+=len;
+            }
+            return info;
+          }
+          const old=sections(checked);
+          for(const [i,s] of sections(built).entries()){
+            const b=old[i];
+            if(b?.data.equals(s.data))continue;
+            let first=s.data.findIndex((v,j)=>b?.data[j]!==v);
+            const sample=buf=>buf.subarray(Math.max(first-12,0),first+36).toString('hex');
+            console.log("Section",s.id,"size",b?.len,s.len,"first difference",first,sample(b.data),sample(s.data));
+          }
+          JS
       - run: cargo build --locked --release
       - name: Compare native and WebAssembly results and test the browser
         run: npm test
+      - name: Check committed browser assets
+        run: git diff --exit-code -- docs/engine docs/licenses.txt
