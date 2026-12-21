@@ -1,7 +1,13 @@
 /target/
 /data/
 /output/
+/node_modules/
+/docs/engine/
+/docs/licenses.txt
+/docs/Deckapod.zip
 /.playwright-cli/
 .DS_Store
 *.json
+!/package.json
+!/package-lock.json
 *.jsonl

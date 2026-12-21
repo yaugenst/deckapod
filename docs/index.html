@@ -1,231 +1,472 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="Compare card plays on the same hidden deals. Try five-card draw, blackjack or cribbage with a Rust simulator that runs in your browser.">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; form-action 'none'">
-  <title>Deckapod</title>
-  <link rel="icon" href="./deckapod.png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
-</head>
-<body>
-  <header>
-    <div class="wrap top">
-      <div class="logo"><img src="./deckapod.png" width="62" height="42" alt="">Deckapod</div>
-      <button id="games" class="btn" aria-haspopup="dialog" aria-controls="catalog" data-icon="grid">Games</button>
-      <div class="actions">
-        <span class="online" title="Simulations and file processing run on this device.">Local only</span>
-        <button class="btn" id="import" data-icon="upload" hidden aria-label="Change database" title="Change database"><span>Change database</span></button>
-        <button class="link" id="help" data-icon="help" title="How it works" aria-label="How it works"><span>How it works</span></button>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="heading">
-      <div class="heading-text">
-        <div class="eyebrow" id="eyebrow">One draw · Two players</div>
-        <h1 id="title">Five-card draw</h1>
-      </div>
-      <div class="actions" id="hand-actions">
-        <div class="switch" hidden id="custom-modes"><button id="position">Compare lines</button><button id="selfplay">Self-play</button></div>
-        <button class="link" id="edit" data-icon="pencil">Set hand</button>
-        <button class="btn" id="reset" data-icon="cards">Deal again</button>
-      </div>
-    </div>
-    <div id="error" class="error" role="alert" hidden></div>
-    <section id="starter" class="workbench" hidden aria-label="Set up Hearthstone">
-      <div class="felt">
-        <div class="start-content">
-          <div class="card-stack" aria-hidden="true"><i></i><i></i><i></i></div>
-          <h2>Bring your own cards</h2>
-          <p>Compare plays from a board position or run two decks against each other. The simulator reads your files locally and clears them when you reload.</p>
-          <button class="on-felt" id="start" data-icon="upload">Load card database</button>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="Compare card plays on the same hidden deals. Try five-card draw, blackjack or cribbage with a Rust simulator that runs in your browser."
+    >
+    <meta name="referrer" content="no-referrer">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; form-action 'none'"
+    >
+    <title>Deckapod</title>
+    <link rel="icon" href="./deckapod.png">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="logo"><img src="./deckapod.png" width="62" height="42" alt="">Deckapod</div>
+        <button
+          type="button"
+          id="games"
+          class="btn"
+          aria-haspopup="dialog"
+          aria-controls="catalog"
+          data-icon="grid"
+        >
+          Games
+        </button>
+        <div class="actions">
+          <span class="online" title="Simulations and file processing run on this device.">Local only</span>
+          <button
+            type="button"
+            class="btn"
+            id="import"
+            data-icon="upload"
+            hidden
+            aria-label="Change database"
+            title="Change database"
+          >
+            <span>Change database</span>
+          </button>
+          <button
+            type="button"
+            class="link"
+            id="help"
+            data-icon="help"
+            title="How it works"
+            aria-label="How it works"
+          >
+            <span>How it works</span>
+          </button>
         </div>
       </div>
-      <aside class="panel controls">
-        <h2>Getting started</h2>
-        <ol>
-          <li>Pick a numbered build and a language from <a href="https://api.hearthstonejson.com/v1/" target="_blank" rel="noopener noreferrer">HearthstoneJSON</a>.</li>
-          <li>Save <code>cards.collectible.json</code> and note the build number in the URL.</li>
-          <li>Load the file here. Try the sample decks or enter your own lists.</li>
-        </ol>
-        <p class="rule">This experimental model uses stats, keywords and selected effects. It does not enforce format legality or cover every card. <a href="https://hearthstonejson.com/docs/cards.html" target="_blank" rel="noopener noreferrer">File format</a></p>
-      </aside>
-    </section>
-    <section class="workbench" id="workbench" aria-label="Simulation setup">
-      <div class="felt" id="table" aria-live="polite">
-        <p>Loading the simulator…</p>
-      </div>
-      <form class="panel controls" id="settings">
-        <div class="spread">
-          <h2>Simulation</h2>
-          <span class="wasm" title="Rust compiled to WebAssembly">WASM</span>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div class="heading-text">
+          <div class="eyebrow" id="eyebrow">One draw · Two players</div>
+          <h1 id="title">Five-card draw</h1>
         </div>
-        <fieldset>
-          <legend>Paired trials</legend>
-          <div class="segments" id="trials">
-            <label><input type="radio" name="trials" value="128"><span>128</span></label>
-            <label><input type="radio" name="trials" value="512" checked><span>512</span></label>
-            <label><input type="radio" name="trials" value="2048"><span>2,048</span></label>
-            <label><input type="radio" name="trials" value="8192"><span>8,192</span></label>
+        <div class="actions" id="hand-actions">
+          <div class="switch" hidden id="custom-modes">
+            <button type="button" id="position">Compare lines</button
+            ><button type="button" id="selfplay">Self-play</button>
           </div>
-        </fieldset>
-        <label id="matchup-label" hidden>Opponent deck<select id="matchup"></select></label>
-        <div class="pair">
-          <label id="rounds" hidden><span id="horizon-label">Reply rounds</span>
-            <span class="field small">
-              <button type="button" class="icon" id="less" aria-label="Fewer rounds" data-icon="minus"></button>
-              <input id="horizon" type="number" value="5" min="0" max="30" required>
-              <button type="button" class="icon" id="more" aria-label="More rounds" data-icon="plus"></button>
-            </span>
-          </label>
-          <label id="dealer-rule" hidden>Soft 17<select id="soft"><option value="stand">Dealer stands</option><option value="hit">Dealer hits</option></select></label>
-          <label id="crib-rule" hidden>Crib<select id="own"><option value="theirs">Theirs</option><option value="ours">Yours</option></select></label>
-          <label id="draw-rule" hidden>Show<select id="scope"><option value="best">Top 5 lines</option><option value="all">All lines</option></select></label>
-          <label id="seed-label">Seed
-            <span class="field">
-              <input id="seed" type="number" value="1967" min="0" max="4294967295" required>
-              <button class="icon" type="button" id="shuffle" aria-label="Randomize seed" title="Randomize seed" data-icon="shuffle"></button>
-            </span>
-          </label>
+          <button type="button" class="link" id="edit" data-icon="pencil">Set hand</button>
+          <button type="button" class="btn" id="reset" data-icon="cards">Deal again</button>
         </div>
-        <div class="pair" id="policies" hidden>
-          <label id="style-label">Your play
-            <select id="style"><option value="balanced">Balanced</option><option value="control">Control</option><option value="pressure">Pressure</option></select>
-          </label>
-          <label id="seat-label" hidden>First player
-            <select id="seat"><option value="both">Alternate</option><option value="us">You</option><option value="them">Opponent</option></select>
-          </label>
-          <label id="opponent-label">Opponent
-            <select id="opponent"><option value="balanced">Balanced</option><option value="control">Control</option><option value="pressure">Pressure</option></select>
-          </label>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <section id="starter" class="workbench" hidden aria-label="Set up Hearthstone">
+        <div class="felt">
+          <div class="start-content">
+            <div class="card-stack" aria-hidden="true"><i></i><i></i><i></i></div>
+            <h2>Bring your own cards</h2>
+            <p>
+              Compare plays from a board position or run two decks against each other. The simulator reads
+              your files locally and clears them when you reload.
+            </p>
+            <button type="button" class="on-felt" id="start" data-icon="upload">Load card database</button>
+          </div>
         </div>
-        <label class="inline" hidden id="exact-label"><input type="checkbox" id="exact"> Count all 45,540 combinations</label>
-        <label class="inline" id="practice-label"><input type="checkbox" id="practice"> Hide results until I play</label>
-        <div id="rule" class="rule"></div>
-        <button class="primary" id="run" data-icon="play" disabled>Run simulation</button>
-      </form>
-    </section>
-    <section class="panel results" id="results" aria-labelledby="results-title">
-      <div class="spread results-title">
-        <div class="result-name">
-          <h2 id="results-title">Results</h2>
-          <span class="note" id="meta" role="status">Starting…</span>
+        <aside class="panel controls">
+          <h2>Getting started</h2>
+          <ol>
+            <li>
+              Pick a numbered build and a language from
+              <a href="https://api.hearthstonejson.com/v1/" target="_blank" rel="noopener noreferrer"
+                >HearthstoneJSON</a
+              >.
+            </li>
+            <li>Save <code>cards.collectible.json</code> and note the build number in the URL.</li>
+            <li>Load the file here. Try the sample decks or enter your own lists.</li>
+          </ol>
+          <p class="rule">
+            This experimental model uses stats, keywords and selected effects. It does not enforce format
+            legality or cover every card.
+            <a href="https://hearthstonejson.com/docs/cards.html" target="_blank" rel="noopener noreferrer"
+              >File format</a
+            >
+          </p>
+        </aside>
+      </section>
+      <section class="workbench" id="workbench" aria-label="Simulation setup">
+        <div class="felt" id="table" aria-live="polite">
+          <p>Loading the simulator…</p>
         </div>
-        <button class="link" id="download" data-icon="download" disabled>Export JSON</button>
-      </div>
-      <div id="notice" hidden></div>
-      <div class="rgrid labels">
-        <span id="line-label">Line</span>
-        <div class="legend"><span>Win</span><span>Open / draw</span><span>Loss</span></div>
-        <span id="score-label">Score</span><span class="gap">vs. best</span><span></span>
-      </div>
-      <div id="rows"></div>
-      <button class="link" id="toggle-rows" hidden>Show all lines</button>
-      <div class="results-foot">
-        <span id="hint">A win scores 1. Draws and unfinished games score ½.</span>
-        <button class="link" id="method" data-icon="info">Reading the results</button>
-      </div>
-    </section>
-    <footer>
-      <span><a href="https://github.com/yaugenst/deckapod" target="_blank" rel="noopener">GitHub</a> · <a href="./licenses.txt" target="_blank" rel="noopener">Licenses</a> · Independent project. No affiliation with Blizzard Entertainment.</span>
-      <span id="memory"></span>
-    </footer>
-  </main>
+        <form class="panel controls" id="settings">
+          <div class="spread">
+            <h2>Simulation</h2>
+            <span class="wasm" title="Rust compiled to WebAssembly">WASM</span>
+          </div>
+          <fieldset>
+            <legend>Paired trials</legend>
+            <div class="segments" id="trials">
+              <label><input type="radio" name="trials" value="128"><span>128</span></label>
+              <label><input type="radio" name="trials" value="512" checked><span>512</span></label>
+              <label><input type="radio" name="trials" value="2048"><span>2,048</span></label>
+              <label><input type="radio" name="trials" value="8192"><span>8,192</span></label>
+            </div>
+          </fieldset>
+          <label id="matchup-label" hidden>Opponent deck<select id="matchup"></select></label>
+          <div class="pair">
+            <label id="rounds" hidden
+              ><span id="horizon-label">Reply rounds</span>
+              <span class="field small">
+                <button
+                  type="button"
+                  class="icon"
+                  id="less"
+                  aria-label="Fewer rounds"
+                  data-icon="minus"
+                ></button>
+                <input id="horizon" type="number" value="5" min="0" max="30" required>
+                <button
+                  type="button"
+                  class="icon"
+                  id="more"
+                  aria-label="More rounds"
+                  data-icon="plus"
+                ></button>
+              </span>
+            </label>
+            <label id="dealer-rule" hidden
+              >Soft 17<select id="soft">
+                <option value="stand">Dealer stands</option>
+                <option value="hit">Dealer hits</option>
+              </select></label
+            >
+            <label id="crib-rule" hidden
+              >Crib<select id="own">
+                <option value="theirs">Theirs</option>
+                <option value="ours">Yours</option>
+              </select></label
+            >
+            <label id="draw-rule" hidden
+              >Show<select id="scope">
+                <option value="best">Top 5 lines</option>
+                <option value="all">All lines</option>
+              </select></label
+            >
+            <label id="seed-label"
+              >Seed
+              <span class="field">
+                <input id="seed" type="number" value="1967" min="0" max="4294967295" required>
+                <button
+                  class="icon"
+                  type="button"
+                  id="shuffle"
+                  aria-label="Randomize seed"
+                  title="Randomize seed"
+                  data-icon="shuffle"
+                ></button>
+              </span>
+            </label>
+          </div>
+          <div class="pair" id="policies" hidden>
+            <label id="style-label"
+              >Your play
+              <select id="style">
+                <option value="balanced">Balanced</option>
+                <option value="control">Control</option>
+                <option value="pressure">Pressure</option>
+              </select>
+            </label>
+            <label id="seat-label" hidden
+              >First player
+              <select id="seat">
+                <option value="both">Alternate</option>
+                <option value="us">You</option>
+                <option value="them">Opponent</option>
+              </select>
+            </label>
+            <label id="opponent-label"
+              >Opponent
+              <select id="opponent">
+                <option value="balanced">Balanced</option>
+                <option value="control">Control</option>
+                <option value="pressure">Pressure</option>
+              </select>
+            </label>
+          </div>
+          <label class="inline" hidden id="exact-label"
+            ><input type="checkbox" id="exact"> Count all 45,540 combinations</label
+          >
+          <label class="inline" id="practice-label"
+            ><input type="checkbox" id="practice"> Hide results until I play</label
+          >
+          <div id="rule" class="rule"></div>
+          <button type="submit" class="primary" id="run" data-icon="play" disabled>Run simulation</button>
+        </form>
+      </section>
+      <section class="panel results" id="results" aria-labelledby="results-title">
+        <div class="spread results-title">
+          <div class="result-name">
+            <h2 id="results-title">Results</h2>
+            <span class="note" id="meta" role="status">Starting…</span>
+          </div>
+          <button type="button" class="link" id="download" data-icon="download" disabled>Export JSON</button>
+        </div>
+        <div id="notice" hidden></div>
+        <div class="rgrid labels">
+          <span id="line-label">Line</span>
+          <div class="legend"><span>Win</span><span>Open / draw</span><span>Loss</span></div>
+          <span id="score-label">Score</span><span class="gap">vs. best</span><span></span>
+        </div>
+        <div id="rows"></div>
+        <button type="button" class="link" id="toggle-rows" hidden>Show all lines</button>
+        <div class="results-foot">
+          <span id="hint">A win scores 1. Draws and unfinished games score ½.</span>
+          <button type="button" class="link" id="method" data-icon="info">Reading the results</button>
+        </div>
+      </section>
+      <footer>
+        <span
+          ><a href="https://github.com/yaugenst/deckapod" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="./licenses.txt" target="_blank" rel="noopener">Licenses</a> · Independent project. No
+          affiliation with Blizzard Entertainment.</span
+        >
+        <span id="memory"></span>
+      </footer>
+    </main>
 
-  <dialog id="catalog" aria-labelledby="catalog-title">
-    <div class="spread"><h2 id="catalog-title">Choose a game</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <label class="field" data-icon="search"><input type="search" id="search" autocomplete="off" placeholder="Search games" aria-label="Search games" autofocus></label>
-    <div id="game-list"></div>
-    <p id="no-games" class="note" hidden>No matching games. Try another name.</p>
-  </dialog>
-  <dialog id="library" aria-labelledby="library-title">
-    <div class="spread"><h2 id="library-title">Hearthstone database</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <form id="file-step">
-      <p>Choose a local <a href="https://hearthstonejson.com/docs/cards.html" target="_blank" rel="noopener noreferrer">HearthstoneJSON</a> file or a converted archive. Your file stays in this tab.</p>
-      <label id="drop"><span data-icon="upload"></span><strong id="filename">Choose a JSON file or drop it here</strong>
-        <span>cards.collectible.json, cards.json or an archive</span>
-        <input type="file" id="file" accept=".json,application/json" aria-label="Card database">
-      </label>
-      <label>Build number <input id="build" type="number" min="1" max="4294967295" placeholder="From the download URL"></label>
-      <p class="note">For raw files, enter the numeric build you downloaded. A converted archive already contains this number. You can <a href="https://api.hearthstonejson.com/v1/" target="_blank" rel="noopener noreferrer">choose a build and language here</a>. Save cards.collectible.json on your device first.</p>
+    <dialog id="catalog" aria-labelledby="catalog-title">
+      <div class="spread">
+        <h2 id="catalog-title">Choose a game</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <label class="field" data-icon="search"
+        ><input
+          type="search"
+          id="search"
+          autocomplete="off"
+          placeholder="Search games"
+          aria-label="Search games"
+          autofocus
+        ></label
+      >
+      <div id="game-list"></div>
+      <p id="no-games" class="note" hidden>No matching games. Try another name.</p>
+    </dialog>
+    <dialog id="library" aria-labelledby="library-title">
+      <div class="spread">
+        <h2 id="library-title">Hearthstone database</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <form id="file-step">
+        <p>
+          Choose a local
+          <a href="https://hearthstonejson.com/docs/cards.html" target="_blank" rel="noopener noreferrer"
+            >HearthstoneJSON</a
+          >
+          file or a converted archive. Your file stays in this tab.
+        </p>
+        <label id="drop"
+          ><span data-icon="upload"></span><strong id="filename">Choose a JSON file or drop it here</strong>
+          <span>cards.collectible.json, cards.json or an archive</span>
+          <input type="file" id="file" accept=".json,application/json" aria-label="Card database">
+        </label>
+        <label
+          >Build number
+          <input id="build" type="number" min="1" max="4294967295" placeholder="From the download URL"></label
+        >
+        <p class="note">
+          For raw files, enter the numeric build you downloaded. A converted archive already contains this
+          number. You can
+          <a href="https://api.hearthstonejson.com/v1/" target="_blank" rel="noopener noreferrer"
+            >choose a build and language here</a
+          >. Save cards.collectible.json on your device first.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="link" data-close>Cancel</button>
+          <button type="submit" class="primary" id="inspect">Read file</button>
+        </div>
+      </form>
+      <form id="decks-step" hidden>
+        <p class="file-status" id="status"></p>
+        <p id="list-help">
+          Try these sample decks or paste your own. Use one card ID or exact name per line, optionally
+          prefixed with a count such as <code>2x</code>. Use at least eight cards per deck.
+        </p>
+        <div class="pair" id="lists">
+          <div>
+            <label>Your class<select id="us"></select></label
+            ><label>Your cards<textarea id="our-list" rows="9" spellcheck="false"></textarea></label>
+          </div>
+          <div>
+            <label>Opponent class<select id="them"></select></label
+            ><label>Opponent cards<textarea id="their-list" rows="9" spellcheck="false"></textarea></label>
+          </div>
+        </div>
+        <label class="inline"><input type="checkbox" id="advanced"> Use a deck and profile JSON file</label>
+        <label hidden id="list-file-label"
+          >Deck definitions<input type="file" id="list-file" accept=".json,application/json"></label
+        >
+        <p class="note">
+          Sample decks use simple minions from this file. Format legality is unchecked. Imported stats and
+          keywords can work even when special effects are missing.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="link" id="back">Change file</button
+          ><button type="submit" class="primary">Use decks</button>
+        </div>
+      </form>
+      <p class="error" id="file-error" role="alert" hidden></p>
+    </dialog>
+    <dialog id="picker" aria-labelledby="pick-title">
+      <div class="spread">
+        <h2 id="pick-title">Set hand</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <p id="pick-help"></p>
+      <div id="selection"></div>
+      <div id="deck"></div>
       <div class="dialog-actions">
-        <button type="button" class="link" data-close>Cancel</button>
-        <button type="submit" class="primary" id="inspect">Read file</button>
+        <button type="button" class="link" id="clear">Clear hand</button>
+        <button type="button" class="primary" id="apply-hand">Use this hand</button>
       </div>
-    </form>
-    <form id="decks-step" hidden>
-      <p class="file-status" id="status"></p>
-      <p id="list-help">Try these sample decks or paste your own. Use one card ID or exact name per line, optionally prefixed with a count such as <code>2x</code>. Use at least eight cards per deck.</p>
-      <div class="pair" id="lists">
-        <div><label>Your class<select id="us"></select></label><label>Your cards<textarea id="our-list" rows="9" spellcheck="false"></textarea></label></div>
-        <div><label>Opponent class<select id="them"></select></label><label>Opponent cards<textarea id="their-list" rows="9" spellcheck="false"></textarea></label></div>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="spread">
+        <h2 id="editor-title">Edit position</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
       </div>
-      <label class="inline"><input type="checkbox" id="advanced"> Use a deck and profile JSON file</label>
-      <label hidden id="list-file-label">Deck definitions<input type="file" id="list-file" accept=".json,application/json"></label>
-      <p class="note">Sample decks use simple minions from this file. Format legality is unchecked. Imported stats and keywords can work even when special effects are missing.</p>
-      <div class="dialog-actions"><button type="button" class="link" id="back">Change file</button><button type="submit" class="primary">Use decks</button></div>
-    </form>
-    <p class="error" id="file-error" role="alert" hidden></p>
-  </dialog>
-  <dialog id="picker" aria-labelledby="pick-title">
-    <div class="spread"><h2 id="pick-title">Set hand</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <p id="pick-help"></p>
-    <div id="selection"></div>
-    <div id="deck"></div>
-    <div class="dialog-actions">
-      <button class="link" id="clear">Clear hand</button>
-      <button class="primary" id="apply-hand">Use this hand</button>
-    </div>
-  </dialog>
-  <dialog id="editor" aria-labelledby="editor-title">
-    <div class="spread"><h2 id="editor-title">Edit position</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <form id="edit-form">
-      <p>Use the visible position and your own hand. The simulator samples the hidden cards. Board and hand slots start at 1.</p>
-      <label>Opponent class<select id="vs"></select></label>
-      <div class="pair"><label>Your health<input type="number" id="hp" min="1" max="1000" required></label><label>Opponent health<input type="number" id="foe-hp" min="1" max="1000" required></label></div>
-      <div class="pair"><label>Turn<input type="number" id="turn" min="1" max="100" required></label><label>Available mana<input type="number" id="mana" min="0" max="15" required></label></div>
-      <div class="pair"><label>Cards in opposing hand<input type="number" id="foe-hand" min="0" max="10" required></label><label>Opponent’s next mana<input type="number" id="foe-next" min="1" max="15" required></label></div>
-      <label>Lines to compare<textarea id="lines" rows="4" placeholder="Leave empty to generate first moves" spellcheck="false"></textarea></label>
-      <details>
-        <summary>How to write a line</summary>
-        <p>Enter one sequence per line. <code>1 4 combat</code> plays the original first and fourth cards, then attacks. <code>a1&gt;2</code> sends your first unit into the second enemy. Target <code>0</code> for the opposing hero. Use <code>power</code> for a hero power or <code>h&gt;0</code> for a hero attack.</p>
-        <p>Finish with <code>end</code> to stop, <code>combat</code> to attack only, or <code>auto</code> to let your policy finish the turn. Omitting the ending also uses automatic play.</p>
-      </details>
-      <details id="more-position"><summary>Hand, boards and other fields</summary>
-        <p>Enter the remaining fields as JSON. Prefix generated cards with <code>+</code>. A displayed unit can use <code>3/2t</code> for a 3/2 with Taunt or <code>2/1x</code> for a spent 2/1. Include only natural cards in the opposing hand count. Update <code>seen</code> and <code>theirs</code> if you change the opposing class.</p>
-        <textarea id="rest" rows="10" aria-label="Additional position fields" spellcheck="false"></textarea>
-      </details>
-      <p class="error" id="edit-error" role="alert" hidden></p>
-      <div class="dialog-actions"><button type="button" class="link" data-close>Cancel</button><button type="submit" class="primary">Apply and run</button></div>
-    </form>
-  </dialog>
-  <dialog id="detail" aria-labelledby="detail-title">
-    <div class="spread"><h2 id="detail-title">Line details</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <div id="detail-body"></div>
-  </dialog>
-  <dialog id="about" aria-labelledby="about-title">
-    <div class="spread"><h2 id="about-title">How it works</h2><button class="icon" data-close data-icon="close" aria-label="Close"></button></div>
-    <h3>One deal, several decisions</h3>
-    <p>Each trial gives every line the same starting hands, shuffled decks and random seed. Strategies see their own hand and the public board. The order of later random events can change as play diverges.</p>
-    <h3>What each game measures</h3>
-    <p><b>Five-card draw</b> compares standing pat and every discard of up to three cards. You draw first. Your opponent keeps a straight or better, repeated ranks, four to a flush, four consecutive ranks open at both ends, or the two highest cards, in that order. One showdown, no betting.</p>
-    <p><b>Blackjack</b> uses one deck and an unknown hole card. You can compare standing with several hit policies. A two-card natural beats an ordinary 21. Ties push. No splits, doubles, insurance or stakes.</p>
-    <p><b>Cribbage</b> compares the net value of your hand and the crib, including heels. The other player contributes two uniformly random unseen cards. Opponent hand points and pegging are excluded. The exact option enumerates every possible opposing pair and starter.</p>
-    <p><b>Hearthstone</b> uses your local files. One reply round includes the opponent’s turn and your following turn. Set it to zero to inspect only the current turn. Self-play starts from the opening draw and compares strategies over whole rounds.</p>
-    <h3>Scores and uncertainty</h3>
-    <p>Wins earn one point, losses zero, and draws and unfinished trials half a point. The score is the average, expressed as a percentage. Select a row to inspect counts, the paired difference from the leader and the first trial.</p>
-    <p>The approximate 95% margin covers sampling noise for a pair of lines. Picking a winner from many lines adds uncertainty. Repeat a close result with a different seed and test a different opponent policy.</p>
-    <h3>Model limits</h3>
-    <p>Balanced mixes development and trades. Control prefers removing threats. Pressure favors hero damage. These are heuristics. Neither the score nor its margin predicts a live win rate.</p>
-    <p>Database imports supply stats and keywords. Custom rules cover selected IDs. Supply profiles for other effects. The report counts known estimates and omissions when they fire. Zero flags do not guarantee complete rules.</p>
-    <h3>On this device</h3>
-    <p>Rust runs in a WebAssembly worker. Loading your files never sends them to a server. Reloading the tab clears the session. The crab has no cloud account.</p>
-  </dialog>
-  <noscript>Enable JavaScript and WebAssembly to run the local simulator.</noscript>
-</body>
+      <form id="edit-form">
+        <p>
+          Use the visible position and your own hand. The simulator samples the hidden cards. Board and hand
+          slots start at 1.
+        </p>
+        <label>Opponent class<select id="vs"></select></label>
+        <div class="pair">
+          <label>Your health<input type="number" id="hp" min="1" max="1000" required></label
+          ><label>Opponent health<input type="number" id="foe-hp" min="1" max="1000" required></label>
+        </div>
+        <div class="pair">
+          <label>Turn<input type="number" id="turn" min="1" max="100" required></label
+          ><label>Available mana<input type="number" id="mana" min="0" max="15" required></label>
+        </div>
+        <div class="pair">
+          <label>Cards in opposing hand<input type="number" id="foe-hand" min="0" max="10" required></label
+          ><label>Opponent’s next mana<input type="number" id="foe-next" min="1" max="15" required></label>
+        </div>
+        <label
+          >Lines to compare<textarea
+            id="lines"
+            rows="4"
+            placeholder="Leave empty to generate first moves"
+            spellcheck="false"
+          ></textarea></label
+        >
+        <details>
+          <summary>How to write a line</summary>
+          <p>
+            Enter one sequence per line. <code>1 4 combat</code> plays the original first and fourth cards,
+            then attacks. <code>a1&gt;2</code> sends your first unit into the second enemy. Target
+            <code>0</code> for the opposing hero. Use <code>power</code> for a hero power or
+            <code>h&gt;0</code> for a hero attack.
+          </p>
+          <p>
+            Finish with <code>end</code> to stop, <code>combat</code> to attack only, or <code>auto</code> to
+            let your policy finish the turn. Omitting the ending also uses automatic play.
+          </p>
+        </details>
+        <details id="more-position">
+          <summary>Hand, boards and other fields</summary>
+          <p>
+            Enter the remaining fields as JSON. Prefix generated cards with <code>+</code>. A displayed unit
+            can use <code>3/2t</code> for a 3/2 with Taunt or <code>2/1x</code> for a spent 2/1. Include only
+            natural cards in the opposing hand count. Update <code>seen</code> and <code>theirs</code> if you
+            change the opposing class.
+          </p>
+          <textarea id="rest" rows="10" aria-label="Additional position fields" spellcheck="false"></textarea>
+        </details>
+        <p class="error" id="edit-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="link" data-close>Cancel</button
+          ><button type="submit" class="primary">Apply and run</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="spread">
+        <h2 id="detail-title">Line details</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="detail-body"></div>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="spread">
+        <h2 id="about-title">How it works</h2>
+        <button type="button" class="icon" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <h3>One deal, several decisions</h3>
+      <p>
+        Each trial gives every line the same starting hands, shuffled decks and random seed. Strategies see
+        their own hand and the public board. The order of later random events can change as play diverges.
+      </p>
+      <h3>What each game measures</h3>
+      <p>
+        <b>Five-card draw</b> compares standing pat and every discard of up to three cards. You draw first.
+        Your opponent keeps a straight or better, repeated ranks, four to a flush, four consecutive ranks open
+        at both ends, or the two highest cards, in that order. One showdown, no betting.
+      </p>
+      <p>
+        <b>Blackjack</b> uses one deck and an unknown hole card. You can compare standing with several hit
+        policies. A two-card natural beats an ordinary 21. Ties push. No splits, doubles, insurance or stakes.
+      </p>
+      <p>
+        <b>Cribbage</b> compares the net value of your hand and the crib, including heels. The other player
+        contributes two uniformly random unseen cards. Opponent hand points and pegging are excluded. The
+        exact option enumerates every possible opposing pair and starter.
+      </p>
+      <p>
+        <b>Hearthstone</b> uses your local files. One reply round includes the opponent’s turn and your
+        following turn. Set it to zero to inspect only the current turn. Self-play starts from the opening
+        draw and compares strategies over whole rounds.
+      </p>
+      <h3>Scores and uncertainty</h3>
+      <p>
+        Wins earn one point, losses zero, and draws and unfinished trials half a point. The score is the
+        average, expressed as a percentage. Select a row to inspect counts, the paired difference from the
+        leader and the first trial.
+      </p>
+      <p>
+        The approximate 95% margin covers sampling noise for a pair of lines. Picking a winner from many lines
+        adds uncertainty. Repeat a close result with a different seed and test a different opponent policy.
+      </p>
+      <h3>Model limits</h3>
+      <p>
+        Balanced mixes development and trades. Control prefers removing threats. Pressure favors hero damage.
+        These are heuristics. Neither the score nor its margin predicts a live win rate.
+      </p>
+      <p>
+        Database imports supply stats and keywords. Custom rules cover selected IDs. Supply profiles for other
+        effects. The report counts known estimates and omissions when they fire. Zero flags do not guarantee
+        complete rules.
+      </p>
+      <h3>On this device</h3>
+      <p>
+        Rust runs in a WebAssembly worker. Loading your files never sends them to a server. Reloading the tab
+        clears the session. The crab has no cloud account.
+      </p>
+    </dialog>
+    <noscript>Enable JavaScript and WebAssembly to run the local simulator.</noscript>
+  </body>
 </html>
