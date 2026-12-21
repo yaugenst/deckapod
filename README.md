@@ -31,11 +31,11 @@ From the repository root, serve the prebuilt site locally and open [localhost](h
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-For a single file you can open directly, install Node and the `esbuild` CLI, run `node scripts/build-offline.mjs`, and open `output/Deckapod.html`. This bundles the checked-in site and WebAssembly engine. Any database you choose remains separate.
+For a single file you can open directly, install Node 24, run `npm ci --ignore-scripts` and `npm run offline`, and open `output/Deckapod.html`. This bundles the checked-in site and WebAssembly engine. Any database you choose remains separate.
 
 ## A deal from the command line
 
-With a recent stable Rust toolchain, build the CLI and try the same draw hand as the browser.
+With [rustup](https://rustup.rs/) installed, build the CLI and try the same draw hand as the browser.
 
 ```sh
 cargo build --release --locked
@@ -83,17 +83,27 @@ To add a different deckbuilder, start with `paired::compare` or `paired::visit`.
 
 ## Build and check
 
+The crab checks every pull request with [GitHub Actions](https://github.com/yaugenst/deckapod/actions/workflows/ci.yml). To run the same checks locally, install rustup, Node 24, Google Chrome and ShellCheck. [The toolchain file](rust-toolchain.toml) selects the compiler, Rust components and WebAssembly target.
+
 ```sh
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
-rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.128 --locked
+npm ci --ignore-scripts
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings
+cargo test --locked
+npm run lint
+shellcheck scripts/build-web.sh
 ./scripts/build-web.sh
 cargo build --release --locked
-node scripts/check-web.mjs
+npm test
 ```
 
-The web build and checks use Node 22.7+. The last check compares full native and browser-engine JSON, including traces. GitHub Pages serves [`docs/`](docs/) from `main`. When changing the Rust engine or its dependencies, commit the rebuilt WebAssembly, bindings and license notices alongside the source.
+`npm run format` applies Rust and web formatting and safe lint fixes. Biome checks the JavaScript, HTML and CSS sources. The generated bindings in `docs/engine/` belong to wasm-bindgen.
+
+`npm test` compares full native and WebAssembly reports, builds the single-file app and tests both browser entry points. All public checks run on classic hands and synthetic inputs. Private regression data is optional and stays outside the repository.
+
+GitHub Pages serves [`docs/`](docs/) from `main`. When changing the engine or its dependencies, run `./scripts/build-web.sh` and include any changed bindings, WebAssembly and license notices in your pull request. CI rebuilds them and checks for differences.
 
 ## House rules
 

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+
+  web:
+    name: Web checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: shellcheck scripts/build-web.sh
+      - name: Install wasm-bindgen
+        working-directory: ${{ runner.temp }}
+        run: |
+          version=0.2.128
+          archive="wasm-bindgen-$version-x86_64-unknown-linux-musl"
+          curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$archive.tar.gz" -o bindgen.tar.gz
+          echo 'b51f0208fdff83515a787bd8ab9ac5865ed84dabb66d0c709957bb59793c645f  bindgen.tar.gz' | sha256sum --check
+          tar -xzf bindgen.tar.gz "$archive/wasm-bindgen"
+          echo "$PWD/$archive" >> "$GITHUB_PATH"
+      - name: Check committed browser assets
+        run: |
+          ./scripts/build-web.sh
+          git diff --exit-code -- docs/engine docs/licenses.txt
+      - run: cargo build --locked --release
+      - name: Compare native and WebAssembly results and test the browser
+        run: npm test

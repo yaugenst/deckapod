@@ -1,7 +1,10 @@
 /target/
 /data/
 /output/
+/node_modules/
 /.playwright-cli/
 .DS_Store
 *.json
+!/package.json
+!/package-lock.json
 *.jsonl

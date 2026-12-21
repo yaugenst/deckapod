@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["docs/**", "scripts/**", "package.json", "biome.jsonc", "!!docs/engine"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  // Component selectors reuse common elements such as buttons in unrelated containers.
+  "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true }
+  }
+}
