@@ -1,0 +1,101 @@
+<p align="center">
+  <img src="docs/deckapod.png" alt="A suspiciously confident crab hiding three cards" width="210">
+</p>
+
+<h1 align="center">Deckapod</h1>
+<p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
+
+**Deckapod is an offline card simulator written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
+
+You can misplay a hand once. The crab can misplay it 8,192 times and put error bars on it.
+
+## Take a seat
+
+From the repository root, serve the prebuilt site locally.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open [Deckapod](http://127.0.0.1:8000/) and choose **Games**. Try **Hide results until I play**, pick your move, then inspect the first deal and the ranking. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+
+For a single file you can open directly, install Node and the `esbuild` CLI, run `node scripts/build-offline.mjs`, and open `output/Deckapod.html`. This bundles the checked-in site and WebAssembly engine. Any database you choose remains separate.
+
+| Game | What you can compare | What's assumed |
+| --- | --- | --- |
+| [Five-card draw](http://127.0.0.1:8000/#draw) | All 26 ways to discard up to three cards, including standing pat | You draw first. One opponent follows a fixed keep policy. One showdown, no betting. |
+| [Blackjack](http://127.0.0.1:8000/#blackjack) | Stand, hit once, or hit and keep drawing toward 17 or 19 | One deck, no peek. Choose the dealer's soft 17 rule. No splits, doubles, insurance or stakes. |
+| [Cribbage](http://127.0.0.1:8000/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
+| [Hearthstone](http://127.0.0.1:8000/#hearthstone) | Candidate plays from a position, or strategy matchups from the opening draw | Bring a local card file. Experimental rules and heuristic policies. Special effects have partial coverage. |
+
+The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears the study. Exported JSON stays wherever you save it.
+
+## A deal from the command line
+
+With a recent stable Rust toolchain, build the CLI and try the same draw hand as the browser.
+
+```sh
+cargo build --release --locked
+target/release/deckapod demo --trace
+```
+
+Or pipe a request into `run`. Card codes use ranks `A23456789TJQK` and suits `CDHS`. Leave out `hand` to deal from the seed.
+
+```sh
+echo '{"game":"blackjack","hand":["9C","7H"],"dealer":"TS","trials":2048,"seed":1967}' |
+  target/release/deckapod run --trace
+
+echo '{"game":"cribbage","hand":["5C","5D","6H","7S","8D","JC"],"own":false,"exact":true}' |
+  target/release/deckapod run
+```
+
+The second hand is worth trying twice. Give the crib to the other player and the leading discard is **8♦ J♣**. Give it to yourself and the answer changes to **5♣ J♣**. Exact mode checks all 45,540 combinations of two unseen cards and a distinct starter for each discard.
+
+`run` accepts one JSON object or a batch of them. A browser export contains the input in `request` and the full result in `report`. Feed just `request` back to the CLI to replay it. Keep the same engine build, data and deck lists for reproducible results.
+
+## Bring your own Hearthstone data
+
+1. Choose a **numbered** build and locale from [HearthstoneJSON](https://api.hearthstonejson.com/v1/). Save [cards.collectible.json](https://hearthstonejson.com/docs/cards.html) locally. Record the build number from the path.
+2. Open **Games → Hearthstone → Load card database**. Choose your file and supply that build number. The importer also accepts `cards.json` and converted Deckapod archives.
+3. Start with the generated lists or paste one card ID per line. A prefix like `2x ` sets the copy count. With a raw file you can also use unambiguous exact names in the deck editor.
+4. Choose **Self-play** for policy matchups or **Compare lines** to edit a position. Select any result for a trace and known gaps.
+
+The importer projects IDs, stats and mechanical attributes. It does not derive effects from rules text, check deck legality or restrict the pool to the current Standard rotation. Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
+
+## How to read an argument with a crab
+
+Each trial starts from one hidden deal. Every candidate gets a separate copy. A win scores 1, a loss 0, and a tie or unfinished game ½. Cribbage uses net points. A short horizon with many unfinished positions can make very different lines look identical.
+
+The gap compares a move with the leader **on the same deals**. The approximate 95% margin describes sampling noise in that difference. Selecting a leader from many lines adds uncertainty. The margin cannot measure missing rules, a weak opponent model or the probability of winning on a live ladder. Try another seed and check how many trials scored differently.
+
+## Inside the shell
+
+The [paired runner](src/paired.rs) knows how to deal, copy a world, score alternatives and accumulate paired differences. Each game owns its rules, state, legal choices and definition of a good outcome. It needn't have two players, a mana pool or even turns.
+
+* [Classic cards](src/classic/) share a deck and parsing. Each game has its own typed decisions and evaluator.
+* [The combat model](src/engine/) resolves actions and effects. [Policies](src/policy.rs) choose from a [visible view](src/view.rs) that excludes hidden cards.
+* [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
+
+To add a different deckbuilder, start with `paired::compare` or `paired::visit`. Write the game's own deal and play functions. Reuse the classic deck only if the rules call for it. Register its browser entry in [the game library](docs/catalog.js) and supply its own controls.
+
+## Build and check
+
+```sh
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.128 --locked
+./scripts/build-web.sh
+cargo build --release --locked
+node scripts/check-web.mjs
+```
+
+The last check needs Node 22.7+ and compares full native and browser-engine JSON, including traces. The [static site](docs/) uses relative URLs and can be served directly from the [GitHub Pages `/docs` source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing is a separate decision.
+
+## House rules
+
+The classic variants draw on Pagat's [poker](https://www.pagat.com/poker/variants/5draw.html), [blackjack](https://www.pagat.com/banking/blackjack.html) and [cribbage](https://www.pagat.com/adders/crib6.html) references. [HearthSim](https://hearthsim.info/simulators/) maintains a useful list of related projects.
+
+Deckapod is independent and unaffiliated with Blizzard Entertainment, HearthSim or HearthstoneJSON. Hearthstone belongs to Blizzard Entertainment. No third-party card database, card text, game art or audio is distributed here. Check the applicable terms and database rights before distributing data or publishing a build.
+
+The crab has declined to comment on the allegations of card counting.

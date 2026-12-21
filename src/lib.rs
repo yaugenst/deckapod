@@ -1,0 +1,29 @@
+//! Offline, seeded comparisons of decisions across card games.
+
+mod belief;
+mod catalog;
+mod engine;
+pub mod import;
+mod opening;
+mod plans;
+mod policy;
+mod report;
+mod request;
+mod selfplay;
+mod study;
+pub use study::Study;
+pub mod classic;
+pub mod paired;
+mod state;
+mod view;
+#[cfg(target_arch = "wasm32")]
+mod web;
+
+use std::path::PathBuf;
+
+/// Optional local benchmark input. No external data is packaged with the engine.
+pub fn data_root() -> PathBuf {
+    std::env::var_os("DECKAPOD_DATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("data"))
+}

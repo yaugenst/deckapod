@@ -1,0 +1,132 @@
+// Run with Node 22.7+ after building the release CLI and web package.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Simulator, classic, initSync, project } from "../docs/engine/deckapod.js";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const { DECKAPOD_DATA: data, ...env } = process.env;
+const binary = resolve(root, env.CARGO_TARGET_DIR || "target", "release",
+  process.platform === "win32" ? "deckapod.exe" : "deckapod");
+const cli = (args, input) => execFileSync(binary, args, {
+  input, env, encoding: "utf8", maxBuffer: 8 << 20,
+}).trimEnd();
+const module = readFileSync(join(root, "docs/engine/deckapod_bg.wasm"));
+for (const path of [root, homedir(), "/Users/", "/home/", "C:\\Users\\"]) {
+  assert(!module.includes(path), "WASM contains a machine-specific path");
+}
+const { memory } = initSync({ module });
+const repeats = 5;
+const times = {}, capacity = {};
+
+// Compare the complete serialized reports, including traces and floating-point
+// margins. A single native batch amortizes process startup and catalog loading.
+function check(label, sim, request, flags = []) {
+  if (sim.info) assert(sim.info() === cli(["info", ...flags]), label + " metadata mismatch");
+  const input = JSON.stringify(request);
+  const expected = sim.run(input);
+  const batch = "[" + Array(repeats).fill(input).join(",") + "]";
+  const command = request.selfplay ? "selfplay" : "run";
+  const start = performance.now();
+  const native = cli([command, "-", ...flags], batch);
+  const split = performance.now();
+  const web = Array.from({ length: repeats }, () => sim.run(input));
+  const end = performance.now();
+  assert(web.every(result => result === expected), label + " WASM changed on repeat");
+  assert(native === "[" + web.join(",") + "]", label + " native/WASM mismatch");
+  times[label] = { native: +(split - start).toFixed(2), wasm: +(end - split).toFixed(2) };
+  capacity[label] = memory.buffer.byteLength / 2 ** 20;
+  const report = JSON.parse(expected);
+  assert.equal(report.seed, request.seed);
+  if (request.trace) assert(report.rows.every(row => row.trace.length > 0));
+  return report;
+}
+
+const deal = {game:"draw", hand:["9S","TD","JH","QS","QC"]};
+assert.equal(cli(["demo"]),classic(JSON.stringify(deal)));
+for (const [q, count] of [
+  [deal,26],
+  [{game:"blackjack",hand:["9H","7C"],dealer:"TD",hitSoft17:true},4],
+  [{game:"cribbage",own:true},15],
+  [{game:"cribbage",hand:["5C","5D","6H","7S","8D","JC"],exact:true},15],
+]) {
+  const result = check(q.game + (q.exact ? " exact" : ""), {run:classic}, {
+    ...q, seed:1967, trials:512, trace:true,
+  });
+  assert.equal(result.rows.length,count);
+  if (q.exact) {
+    assert.equal(result.trials,45540);
+    assert.equal(result.rows[0].line,"discard 8D JC");
+  }
+}
+
+// Only temporary mechanical projections and list IDs are needed by the CLI.
+const dir = mkdtempSync(join(tmpdir(), "deckapod-"));
+function file(name, content) {
+  const path = join(dir, name);
+  writeFileSync(path, content);
+  return path;
+}
+function imported(label, build, source, listsFor, request) {
+  const archive = project(build, readFileSync(source, "utf8"));
+  assert(archive === cli(["import", String(build), source]), label + " projection mismatch");
+  const { cards } = JSON.parse(archive);
+  assert(cards.every(card => !("name" in card || "text" in card || "art" in card)));
+  const lists = JSON.stringify(listsFor(cards));
+  const flags = ["--pool", file("pool.json", archive), "--decks", file("lists.json", lists)];
+  const sim = new Simulator(archive, lists);
+  try {
+    return check(label, sim, request, flags);
+  } finally {
+    sim.free();
+  }
+}
+
+try {
+  const fixture = file("synthetic.json", JSON.stringify([
+    { id: "SPRAY", type: "SPELL", cost: 1, collectible: true, name: "private", text: "private" },
+    { id: "BUOY", type: "MINION", cost: 1, attack: 1, health: 2, collectible: true },
+    { id: "SKIP", type: "SPELL", collectible: false },
+  ]));
+  const result = imported("synthetic", 42, fixture, cards => {
+    assert.deepEqual(cards.map(c => c.id), ["SPRAY", "BUOY"]);
+    return {
+      us: { hero: "Druid", cards: ["SPRAY", "BUOY"] },
+      opponents: [{ name: "Drift", hero: "Warrior", cards: ["BUOY", "BUOY"] }],
+      profiles: { SPRAY: { grade: "direct", face: 4 }, BUOY: { grade: "base" } },
+    };
+  }, {
+    vs: "Warrior", turn: 1, mana: 1, next: 1, n: 1, self: 30, life: 4,
+    hand: ["SPRAY"], lines: ["1 end", "end"], seed: 61, trials: 8, horizon: 0, trace: true,
+  });
+  assert.deepEqual(result.rows.map(row => row.first.win_now), [8, 0]);
+  imported("selfplay", 42, fixture, () => {
+    const us = { hero:"Hunter", cards:Array(16).fill("BUOY") };
+    return {us,opponents:[{...us,hero:"Warrior",name:"Mirror"}]};
+  }, {selfplay:true, seed:33, trials:32, horizon:8, trace:true});
+
+  if (data) {
+    const raw = join(data, "pool/cards.260263.json");
+    const opening = imported("local 260263", 260263, raw, cards => {
+      // The short Druid mirror exercises the opening without generated cards.
+      const costs = new Map(cards.map(c => [c.id, c.cost]));
+      const decks = JSON.parse(readFileSync(join(data, "meta/opponents.json"), "utf8"));
+      const deck = decks.find(d => d.hero === "Druid" && d.cards.length === 30 &&
+        d.cards.every(id => costs.get(id) <= 3));
+      assert(deck, "Expected a complete low-cost Druid list");
+      const us = { hero: deck.hero, cards: deck.cards };
+      return { us, opponents: [{ ...us, name: "Mirror" }] };
+    }, { selfplay: true, seed: 42, trials: 48, horizon: 1, trace: true });
+    assert(opening.rows.every(row => row.omitted === 0 && row.estimated === 0));
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
+
+console.log("Exact JSON parity over %d repeats. Wall time in ms includes one native CLI launch and load. WASM is warm.", repeats);
+console.table(times);
+console.log("WASM linear memory capacity in MiB after each case");
+console.table(capacity);

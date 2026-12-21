@@ -1,0 +1,7 @@
+/target/
+/data/
+/output/
+/.playwright-cli/
+.DS_Store
+*.json
+*.jsonl
