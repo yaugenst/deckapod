@@ -24,6 +24,8 @@ const REST = {
   wide: 1,
   clawL: 0, // Claws up.
   clawR: 0,
+  inL: 0, // Claws towards the middle.
+  inR: 0,
   turnL: 0,
   turnR: 0,
   gapL: 24, // Half the angle between the jaws of a claw.
@@ -61,6 +63,13 @@ const GESTURES = {
   wink: [[160, { lidR: 1, smirk: 1 }], [180, { lidR: 1, smirk: 1 }], [100, {}]],
   roll: [[200, { gy: -1.4, gx: -0.8 }], [180, { gy: -1.4, gx: 0.8 }], [160, {}]],
   dance: Array.from({ length: 9 }, (_, i) => [230, i < 8 ? { lean: i % 2 ? 9 : -9, y: i % 2 ? -46 : -20, clawL: i % 2 ? 200 : 20, clawR: i % 2 ? 20 : 200, gapL: i % 2 ? 44 : 4, gapR: i % 2 ? 4 : 44 } : {}]),
+  // Over the edge of the table, at your cards.
+  peek: [[500, { stalkL: 120, stalkR: 120, gy: 1, lidL: 0.2, lidR: 0.2, low: 0.2, lean: 4, gaze: 1.1 }], [900, { stalkL: 150, stalkR: 170, gy: 1, gx: -0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: 7 }], [900, { stalkL: 170, stalkR: 150, gy: 1, gx: 0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: -5 }], [500, {}]],
+  // Both claws over the eyes.
+  cover: [[220, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 20 }], [700, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 24 }], [260, { clawL: 230, clawR: 305, inL: 180, inR: 290, turnL: -30, turnR: -40, lidL: 0 }], [240, {}]],
+  bow: [[260, { y: 60, squash: 0.12, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }], [420, { y: 64, squash: 0.13, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }], [200, { y: -14 }], [160, {}]],
+  sway: Array.from({ length: 7 }, (_, i) => [420, i < 6 ? { lean: i % 2 ? 6 : -6, open: 0.3, wide: 0.5, gx: i % 2 ? 0.9 : -0.9, gy: -0.9 } : {}]),
+  faint: [[160, { y: -30, stalkL: 70, stalkR: 70, open: 1, clawL: 190, clawR: 190 }], [420, { y: -20, stalkL: 70, stalkR: 70, open: 1, clawL: 220, clawR: 160 }], [260, { y: 130, squash: 0.3, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1, clawL: -20, clawR: -20 }], [1300, { y: 120, squash: 0.26, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1 }], [400, {}]],
   lick: [[160, { open: 0.5, smile: 1 }], [240, { open: 0.2, smirk: 1 }], [120, {}]],
 };
 
@@ -194,7 +203,7 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
       set(`low${side}`, "transform", `translate(0 ${-s.low * 150 - shut * 10})`);
       const [up2, turn, gap] = [s[`claw${side}`], s[`turn${side}`], s[`gap${side}`]];
       const cx = side === "L" ? 372 : 1164;
-      const dx = sign * (-up2 * 0.32);
+      const dx = sign * (s[`in${side}`] - up2 * 0.32);
       set(`claw${side}`, "transform", `translate(${dx} ${-up2 * 1.5}) rotate(${sign * turn} ${cx} 612)`);
       jaw(side, gap);
       const arm = `M${side === "L" ? 440 : 1096} 640Q${cx + dx * 1.2 - sign * 60} ${660 - up2 * 0.7} ${cx + dx} ${612 - up2 * 1.5}`;
