@@ -214,7 +214,10 @@ pub fn run(args: &[String]) -> Result<Value> {
                 moves: vec![],
             })?;
             let moves = game.finish(number(4, 200)?.max(1) as usize)?;
-            Ok(json!({"moves": moves, "view": game.view()}))
+            let last = game.decisions().pop().context("You never had a choice")?;
+            let mut ranking = game.rank(Some(last))?;
+            ranking.run(200);
+            Ok(json!({"moves": moves, "view": game.view(), "ranking": ranking.view()}))
         }
         _ => bail!(
             "duel match [DECK] [DECK] [SEED] [ITERATIONS] | duel arena PLAYER PLAYER [GAMES] [SEED] | duel tune [PLAYER] [GAMES] [SEED]"

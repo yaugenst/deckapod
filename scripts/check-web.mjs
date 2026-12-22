@@ -99,7 +99,10 @@ for (let over = false; !over; ) {
   const split = performance.now();
   const match = new Match(JSON.stringify(setup));
   const moves = [...match.finish(100)];
-  const web = { moves, view: JSON.parse(match.view()) };
+  const ranking = match.rank(match.decisions().at(-1));
+  ranking.run(200);
+  const web = { moves, view: JSON.parse(match.view()), ranking: JSON.parse(ranking.view()) };
+  ranking.free();
   times.duel = { native: +(split - start).toFixed(2), wasm: +(performance.now() - split).toFixed(2) };
   capacity.duel = memory.buffer.byteLength / 2 ** 20;
   assert.equal(web.view.phase, "over");

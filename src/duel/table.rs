@@ -1,8 +1,8 @@
 //! A match between a person and the computer. Everything that leaves here is
 //! JSON filtered to what the person at seat 0 is allowed to know.
 use super::{cards::Library, rules::Event, *};
-use crate::search::{Search, Settings};
-use anyhow::{Context, Result, ensure};
+use crate::search::{Game, Search, Settings};
+use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -30,6 +30,15 @@ pub struct Match {
     seed: u64,
     steps: Vec<Step>,
     search: Option<Search<Duel>>,
+}
+
+/// Every legal move at one of your decisions, each searched equally long on the
+/// same hidden cards. It can continue in slices, like the search itself.
+pub struct Ranking {
+    step: usize,
+    g: Duel,
+    played: Option<u64>,
+    moves: Vec<(Action, Search<Duel>)>,
 }
 
 /// Card text and deck lists. The page asks once and refers to cards by number.
@@ -291,6 +300,37 @@ impl Match {
         out
     }
 
+    /// Rank the moves at an earlier step of yours, or at the decision you face
+    /// now. It judges from your seat, without the cards you cannot see.
+    pub fn rank(&self, step: Option<usize>) -> Result<Ranking> {
+        let step = step.unwrap_or(self.steps.len());
+        let (g, played) = match self.steps.get(step) {
+            Some(s) => (s.before, Some(s.before.key(s.action))),
+            None if step == self.steps.len() => (self.g, None),
+            None => bail!("No such decision"),
+        };
+        ensure!(g.actor() == Some(YOU), "That is not your decision");
+        let mut legal = vec![];
+        g.actions(&mut legal);
+        let mut seen = vec![];
+        // Two copies of a card are one move.
+        legal.retain(|&a| {
+            let key = g.key(a);
+            let fresh = !seen.contains(&key);
+            seen.push(key);
+            fresh
+        });
+        let seed = self.seed.wrapping_add(step as u64 * 7919);
+        let search = |a| Search::committed(g, usize::from(YOU), seed, Settings::default(), a);
+        let moves = legal.into_iter().map(|a| (a, search(a))).collect();
+        Ok(Ranking {
+            step,
+            g,
+            played,
+            moves,
+        })
+    }
+
     /// Compare the move you made with the one the computer prefers. It judges
     /// from your seat, without knowing the hidden cards you could not see.
     pub fn review(&self, step: usize, iterations: usize) -> Result<Value> {
@@ -306,7 +346,7 @@ impl Match {
         let worth = |action| {
             let mut search = Search::committed(g, seat, self.seed ^ 1, settings, action);
             search.run(iterations);
-            search.lines().iter().map(|l| l.value).fold(0., f64::max)
+            search.value()
         };
         let same = crate::search::Game::key(&g, best) == crate::search::Game::key(&g, step.action);
         let chosen = worth(step.action);
@@ -314,6 +354,30 @@ impl Match {
         Ok(json!({"turn": g.turn, "same": same,
             "played": {"action": describe(&g, step.action), "value": chosen},
             "best": {"action": describe(&g, best), "value": best_worth}}))
+    }
+}
+
+impl Ranking {
+    pub fn run(&mut self, iterations: usize) {
+        for (_, search) in &mut self.moves {
+            search.run(iterations);
+        }
+    }
+
+    /// Best first. Values are estimates that more iterations can still move, by
+    /// more than their sampling noise suggests, so no margin is claimed.
+    pub fn view(&self) -> Value {
+        let id = |key: u64| format!("{key:x}");
+        let mut rows: Vec<_> = self.moves.iter().collect();
+        rows.sort_by(|(_, a), (_, b)| b.value().total_cmp(&a.value()));
+        let moves: Vec<_> = rows
+            .iter()
+            .map(|(action, search)| {
+                json!({"id": id(self.g.key(*action)), "action": describe(&self.g, *action),
+                    "value": search.value(), "visits": search.iterations()})
+            })
+            .collect();
+        json!({"step": self.step, "turn": self.g.turn, "played": self.played.map(id), "moves": moves})
     }
 }
 
@@ -339,6 +403,64 @@ mod tests {
         let decision = game.decisions()[3];
         let review = game.review(decision, 100)?;
         assert!(review["best"]["value"].as_f64().unwrap() > 0.);
+        Ok(())
+    }
+
+    #[test]
+    fn a_ranking_gives_every_move_the_same_chance() -> Result<()> {
+        let mut game = Match::new(Setup {
+            decks: [1, 2],
+            seed: 8,
+            moves: vec![],
+        })?;
+        game.finish(20)?;
+        for step in game.decisions() {
+            let mut ranking = game.rank(Some(step))?;
+            ranking.run(10);
+            ranking.run(10);
+            let view = ranking.view();
+            let moves = view["moves"].as_array().unwrap();
+            let g = &game.steps[step].before;
+            let mut legal = vec![];
+            g.actions(&mut legal);
+            let mut keys: Vec<_> = legal.iter().map(|&a| format!("{:x}", g.key(a))).collect();
+            keys.sort_unstable();
+            keys.dedup();
+            let mut ids: Vec<_> = moves.iter().map(|m| m["id"].as_str().unwrap()).collect();
+            assert!(ids.contains(&view["played"].as_str().unwrap()));
+            ids.sort_unstable();
+            assert_eq!(ids, keys);
+            assert!(moves.iter().all(|m| m["visits"] == 20));
+            assert!(moves.is_sorted_by_key(|m| -m["value"].as_f64().unwrap()));
+        }
+        let crab = (0..game.steps.len()).find(|&i| game.steps[i].before.side == CRAB);
+        assert!(game.rank(crab).is_err(), "The crab's choices are secret");
+        assert!(game.rank(None).is_err(), "The match is over");
+        Ok(())
+    }
+
+    #[test]
+    fn a_decision_ranks_alike_before_and_after_it_is_made() -> Result<()> {
+        let mut game = Match::new(Setup {
+            decks: [0, 3],
+            seed: 5,
+            moves: vec![],
+        })?;
+        while game.g.actor() != Some(YOU) || game.g.phase == Phase::Opening {
+            game.play(0)?;
+        }
+        let rank = |game: &Match, step| -> Result<Value> {
+            let mut ranking = game.rank(step)?;
+            ranking.run(30);
+            Ok(ranking.view())
+        };
+        let mut before = rank(&game, None)?;
+        assert!(before["played"].is_null());
+        let step = before["step"].as_u64().unwrap() as usize;
+        game.play(0)?;
+        let after = rank(&game, Some(step))?;
+        before["played"] = after["played"].clone();
+        assert_eq!(before, after);
         Ok(())
     }
 
