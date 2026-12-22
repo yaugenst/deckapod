@@ -256,6 +256,21 @@ const GESTURES = {
     [1300, { y: 120, squash: 0.26, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1 }],
     [400, {}],
   ],
+  // Nobody home.
+  shell: [
+    [200, { stalkL: -90, stalkR: -90, lidL: 1, lidR: 1, clawL: -60, clawR: -60, y: 70, squash: 0.2 }],
+    [1300, { stalkL: -90, stalkR: -90, lidL: 1, lidR: 1, clawL: -60, clawR: -60, y: 70, squash: 0.2 }],
+    [300, { stalkL: 20, stalkR: -90, lidL: 0.3, lidR: 1, clawL: -60, clawR: -60, y: 60, squash: 0.16 }],
+    [
+      900,
+      { stalkL: 40, stalkR: -90, lidL: 0.2, lidR: 1, gx: 0.8, clawL: -60, clawR: -60, y: 56, squash: 0.15 },
+    ],
+    [260, {}],
+  ],
+  giggle: Array.from({ length: 7 }, (_, i) => [
+    90,
+    i < 6 ? { y: i % 2 ? -20 : 14, lean: i % 2 ? 3 : -3, lidL: 0.75, lidR: 0.75, open: 0.6, smile: 1 } : {},
+  ]),
   lick: [
     [160, { open: 0.5, smile: 1 }],
     [240, { open: 0.2, smirk: 1 }],
@@ -266,6 +281,7 @@ const GESTURES = {
 // Hats sit between the eyes. Each deck brings its own.
 const line = `stroke="${INK}" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"`;
 const HATS = {
+  crown: `<path ${line} fill="#ffc83d" d="M616 268 590 104 684 178 768 64 852 178 946 104 920 268Z"/><g ${line} stroke-width="12"><circle cx="590" cy="98" r="20" fill="#ff7a5c"/><circle cx="768" cy="56" r="22" fill="#7fd6e8"/><circle cx="946" cy="98" r="20" fill="#ff7a5c"/></g><path d="M640 232h256" stroke="#c98a12" stroke-width="16" stroke-linecap="round"/>`,
   claw: `<path ${line} fill="#12494c" d="M560 268C600 150 660 176 700 116 740 60 796 60 836 116 876 176 936 150 976 268 860 226 676 226 560 268Z"/><path d="M610 244C700 212 836 212 926 244" fill="none" stroke="#f3b545" stroke-width="16" stroke-linecap="round"/><g fill="${CREAM}"><circle cx="768" cy="146" r="30"/><rect x="750" y="164" width="36" height="24" rx="6"/></g><g fill="${INK}"><circle cx="757" cy="146" r="7"/><circle cx="779" cy="146" r="7"/></g>`,
   storm: `<path ${line} fill="#34539e" d="M640 262C690 190 706 70 800-34 812 70 846 190 896 262 820 240 716 240 640 262Z"/><path ${line} fill="#27407e" d="M580 276C680 226 856 226 956 276 880 300 656 300 580 276Z"/><path fill="#ffd35a" d="M792 74 742 158h34l-18 62 62-88h-36Z"/>`,
   deep: `<path ${line} fill="#1b8a78" d="M640 268C640 170 700 128 768 128S896 170 896 268C850 250 686 250 640 268Z"/><g ${line} stroke-width="14" fill="#8fd8c3"><circle cx="706" cy="206" r="24"/><circle cx="800" cy="176" r="32"/><circle cx="852" cy="226" r="20"/></g><g fill="${INK}"><circle cx="706" cy="206" r="8"/><circle cx="800" cy="176" r="12"/><circle cx="852" cy="226" r="6"/></g><path ${line} stroke-width="18" fill="none" stroke="#f49a6b" d="M742 126V60M742 92l-30-30M742 84l26-34"/>`,
@@ -529,6 +545,10 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
         card.firstElementChild.classList.toggle("up", n === i);
     },
     wear,
+    /** Its usual hat. */
+    dress: () => wear(hat),
+    /** Everything it could wear. */
+    wardrobe: Object.keys(HATS),
     remove() {
       cancelAnimationFrame(frame);
       eyeball.disconnect();

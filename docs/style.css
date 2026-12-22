@@ -522,6 +522,15 @@ header {
   font-size: 24px;
   color: var(--ink);
 }
+.dropped.pearl {
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle at 34% 30%, #fff 12%, #f3e9ff 40%, #c9b8dd);
+  border-radius: 50%;
+}
+.dropped.pearl::after {
+  content: none;
+}
 @keyframes crab-drop {
   15% {
     transform: translate(16px, -14px) rotate(30deg);

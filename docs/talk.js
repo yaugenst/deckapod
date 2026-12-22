@@ -21,24 +21,40 @@ function fill(line, words) {
   return whole ? text.replace(/([!?])\./g, "$1") : undefined;
 }
 
+// The lines it has used, by occasion, so that it takes many visits before one
+// comes back.
+const store = "deckapod.said";
+let said = {};
+try {
+  said = JSON.parse(localStorage.getItem(store)) ?? {};
+} catch {
+  // Without storage it starts over with every visit.
+}
+
 /** `rig` is the drawing and `bubble` the element that shows the words. */
 export function talker(rig, bubble) {
-  const used = {};
   let hush;
   let spoke = Number.NEGATIVE_INFINITY;
 
   // Go through every line of an occasion before one comes back.
   function choose(occasion, words) {
-    used[occasion] ??= new Set();
-    const fits = script[occasion].filter((line) => fill(line, words));
-    let left = fits.filter((line) => !used[occasion].has(line));
+    const lines = script[occasion];
+    const used = said[occasion] ?? [];
+    const fits = [...lines.keys()].filter((i) => fill(lines[i], words));
+    let left = fits.filter((i) => !used.includes(i));
     if (!left.length) {
-      used[occasion].clear();
-      left = fits;
+      left = fits.filter((i) => i !== used.at(-1) || fits.length === 1);
+      said[occasion] = used.filter((i) => !fits.includes(i));
     }
+    if (!left.length) return;
     const next = pick(left);
-    used[occasion].add(next);
-    return fill(next, words);
+    said[occasion] = [...(said[occasion] ?? []), next];
+    try {
+      localStorage.setItem(store, JSON.stringify(said));
+    } catch {
+      // See above.
+    }
+    return fill(lines[next], words);
   }
   /** Show `text` whatever was said before. */
   function show(text, stay = 2400 + text.length * 52) {
@@ -56,8 +72,9 @@ export function talker(rig, bubble) {
     /** Say something that fits, unless it only just spoke. `before` goes first. */
     say(occasion, words = {}, { force = false, before = "" } = {}) {
       if (!script[occasion] || (!force && performance.now() - spoke < 3600)) return false;
-      show(before + choose(occasion, words));
-      return true;
+      const line = choose(occasion, words);
+      if (line) show(before + line);
+      return Boolean(line);
     },
     hush() {
       clearTimeout(hush);

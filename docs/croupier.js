@@ -2,7 +2,8 @@
 // and how it takes being poked. Every screen with a crab builds on this, and
 // adds what the crab makes of the game.
 import { critter } from "./crab.js";
-import { script, talker } from "./talk.js";
+import { ticklish } from "./pokes.js";
+import { pick, talker } from "./talk.js";
 import { t } from "./text.js";
 
 /** `rig` is the drawing inside of `el`, and `bubble` shows the words. */
@@ -12,9 +13,11 @@ export function croupier(el, rig, bubble, mood = "smug") {
   let rest; // What it does meanwhile, such as thinking.
   let showing = 0; // When the feeling on its face passes.
   let calmDown, bored;
-  let yawns = 0;
-  let pokes = 0;
+  let plans = []; // What it still means to do while you think.
+  let asleep = false;
+  let waiting = 0; // Since when.
   let peeking = false;
+  let about = () => [];
 
   const idle = () => rig.mood(rest ?? base);
   function feel(name, gesture, ms = 2400) {
@@ -34,10 +37,9 @@ export function croupier(el, rig, bubble, mood = "smug") {
   }
   /** Stop idling. Answers whether that woke it up. */
   function wake() {
-    clearInterval(bored);
-    const slept = yawns > 5;
-    yawns = 0;
-    peeking = false;
+    clearTimeout(bored);
+    const slept = asleep;
+    asleep = peeking = false;
     rig.watch();
     if (slept) {
       feel("shocked", "jump");
@@ -45,15 +47,9 @@ export function croupier(el, rig, bubble, mood = "smug") {
     }
     return slept;
   }
-  // One of the three cards under its shell.
-  function drop() {
-    const card = document.createElement("span");
-    card.className = "dropped";
-    el.append(card);
-    setTimeout(() => card.remove(), 1500);
-  }
+  const skin = ticklish(el, { rig, feel, say: voice.say, about: () => about() });
 
-  // Things it does while you think, in this order.
+  // Things it does while you think, in any order, until it falls asleep.
   const pastimes = [
     () => feel("suspicious", "clack"),
     () => {
@@ -65,9 +61,27 @@ export function croupier(el, rig, bubble, mood = "smug") {
     },
     () => feel("suspicious", "roll"),
     () => feel("calm", "sway", 3000),
-    () => feel("sleepy", undefined, 60000),
-    () => voice.say("asleep") && feel("sleepy", undefined, 10 ** 8),
+    () => feel("happy", "giggle"),
+    () => feel("smug", "lick"),
+    () => feel("gloating", "wink"),
+    () => {
+      feel("suspicious", "shrug");
+      voice.say("bored", { n: Math.round((performance.now() - waiting) / 1000) });
+    },
+    () => {
+      feel("happy", "bow");
+      rig.wear(pick(rig.wardrobe));
+      setTimeout(rig.dress, 6000);
+    },
   ];
+  function linger() {
+    if (document.hidden) return;
+    if (plans.length) return plans.pop()();
+    if (rig.feeling !== "sleepy") return feel("sleepy", undefined, 60000);
+    asleep = true;
+    voice.say("asleep");
+    feel("sleepy", undefined, 10 ** 8);
+  }
 
   return {
     ...voice,
@@ -85,13 +99,26 @@ export function croupier(el, rig, bubble, mood = "smug") {
       rest = name;
       if (performance.now() >= showing) idle();
     },
-    /** Your turn. A crab left waiting gets bored, then nosy, then sleepy. */
+    /** Answers what else is on its mind when you poke it. See `ticklish`. */
+    set about(answer) {
+      about = answer;
+    },
+    /** Your turn. A crab left waiting keeps itself busy, and then falls asleep. */
     wait() {
-      clearInterval(bored);
+      clearTimeout(bored);
       relax();
-      bored = setInterval(() => {
-        if (!document.hidden) pastimes[yawns++]?.();
-      }, 16000);
+      waiting = performance.now();
+      plans = [...pastimes].sort(() => Math.random() - 0.5).slice(0, 5);
+      const next = () => {
+        bored = setTimeout(
+          () => {
+            linger();
+            if (!asleep) next();
+          },
+          9000 + Math.random() * 11000,
+        );
+      };
+      next();
     },
     poke() {
       if (peeking) {
@@ -100,19 +127,12 @@ export function croupier(el, rig, bubble, mood = "smug") {
         feel("shocked", "jump");
         return voice.say("caught", {}, { force: true });
       }
-      if (wake()) return;
-      const n = Math.min(pokes++, script.poke.length - 1);
-      if (n === 3) drop();
-      feel(
-        n === 6 ? "shocked" : n > 3 ? "angry" : "suspicious",
-        n === 6 ? "jump" : n > 3 ? "slam" : "nod",
-        1700,
-      );
-      voice.show(script.poke[n]);
+      if (!wake()) skin.poke();
     },
     leave() {
-      clearInterval(bored);
+      clearTimeout(bored);
       clearTimeout(calmDown);
+      skin.leave();
       voice.hush();
     },
   };

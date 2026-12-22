@@ -19,13 +19,15 @@ const levels = [
     name: t`Relaxed`,
     note: t`Plays on instinct. A good way to learn the cards.`,
     iterations: 40,
+    nerve: 1.5, // How much its feelings may cost it.
     mood: "sleepy",
   },
-  { name: t`Sharp`, note: t`Looks a few turns ahead.`, iterations: 1500, mood: "smug" },
+  { name: t`Sharp`, note: t`Looks a few turns ahead.`, iterations: 1500, nerve: 1, mood: "smug" },
   {
     name: t`Ruthless`,
     note: t`Thinks as long as it can. Expect to lose some.`,
     iterations: 20000,
+    nerve: 0.4,
     mood: "angry",
   },
 ];
@@ -72,6 +74,7 @@ export function mount(root, { ask }) {
   let scene, rig, crab, stage, panel;
   let small = []; // The little crabs on the setup screen.
   let busy = false;
+  let ended = false; // Your turn just ended, and the crab has yet to think about it.
   // Leaving a match outdates every answer still on its way from the worker.
   let round = 0;
   let dragged = false;
@@ -201,7 +204,9 @@ export function mount(root, { ask }) {
             (l, i) =>
               `<label class="deck level"><input type="radio" name="level" value="${i}"${i === last.level ? " checked" : ""}><span class="level-crab" data-mood="${l.mood}"></span><b>${l.name}</b><small>${l.note}</small></label>`,
           )
-          .join("")}</div></fieldset>
+          .join("")}</div>
+          <label class="inline cheats"><input type="checkbox" name="cheats"${last.cheats === false ? "" : " checked"}>
+            ${t`It may cheat once, when it is losing. Click the card to catch it.`}</label></fieldset>
         <button type="submit" class="primary huge">${t`Deal the cards`}</button>
       </form>`;
     small = [
@@ -242,6 +247,7 @@ export function mount(root, { ask }) {
       begin({
         decks: [Number(form.elements.mine.value), theirs < 0 ? random : theirs],
         level: Number(form.elements.level.value),
+        cheats: form.elements.cheats.checked,
         seed: Math.floor(Math.random() * 2 ** 32),
         moves: [],
       });
@@ -331,9 +337,6 @@ export function mount(root, { ask }) {
         mark();
       },
       peeked: () => crab.asked(),
-      judged({ cost, best: { move } }) {
-        crab.judged(cost, move.action.card ?? move.action.from?.card);
-      },
     });
   }
 
@@ -364,17 +367,21 @@ export function mount(root, { ask }) {
     }
   }
   // List what happened beside the table, and in the match for later.
+  function note(text, kind) {
+    panel.note(text, kind);
+    match.diary.log.push({ text, kind });
+  }
   function record({ seat, action, events }) {
-    const { log } = match.diary;
-    const note = (text, kind) => {
-      panel.note(text, kind);
-      log.push({ text, kind });
-    };
     const fell = events.filter((e) => e.event === "death");
     if (seat === YOU) {
       if (panel.deciding) {
         const text = phrase(action);
-        log.push({ step: match.moves.length - 1, title: t`Turn ${view.turn}`, id: action.id, text });
+        match.diary.log.push({
+          step: match.moves.length - 1,
+          title: t`Turn ${view.turn}`,
+          id: action.id,
+          text,
+        });
         panel.played(action.id, text);
       }
     } else if (view.phase !== "opening" && action?.type !== "end")
@@ -683,7 +690,9 @@ export function mount(root, { ask }) {
   function end() {
     const { outcome } = view;
     const winner = outcome === "draw" ? "" : outcome.won === YOU ? "you" : "crab";
-    crab.finish(winner);
+    const cheated = match.diary.cheat === "free";
+    if (cheated) note(t`The crab had helped itself to an extra card`, "fell");
+    crab.finish(winner, cheated);
     panel.finish();
     play(winner === "you" ? "win" : "lose");
     if (winner === "you") {
@@ -695,6 +704,34 @@ export function mount(root, { ask }) {
       sea.rain("♦", "#ff4b33");
     }
   }
+  // Once a match, a crab that is losing helps itself to a card. The engine takes
+  // it back if you catch it in time.
+  async function cheat() {
+    const now = round;
+    let step;
+    try {
+      step = await ask("duel.cheat");
+    } catch {
+      return; // There was nothing to take.
+    }
+    if (now !== round) return;
+    match.moves.push(step.index);
+    match.diary.cheat = "free";
+    save();
+    const caught = await crab.sneak();
+    if (now !== round) return;
+    if (caught) {
+      match.moves.pop();
+      match.diary.cheat = "caught";
+      view = await ask("duel.caught");
+      if (now !== round) return;
+      note(t`You caught the crab with an extra card`, "fell");
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    } else ({ view } = step);
+    if (now !== round) return;
+    save();
+    render();
+  }
   async function turn() {
     const now = round;
     const theirs = view.actor === 1;
@@ -702,11 +739,24 @@ export function mount(root, { ask }) {
       wait(true);
       render();
       if (view.phase !== "opening") crab.think();
+      if (ended) {
+        ended = false;
+        crab.reflect(await ask("duel.recap", {}));
+        if (now !== round) return;
+      }
+      if (match.cheats && !match.diary.cheat && view.phase === "main" && crab.tempted) {
+        await cheat();
+        if (now !== round) return;
+        crab.think();
+      }
       // Nobody decides in no time at all.
+      const { iterations, nerve } = levels[match.level];
       const [step] = await Promise.all([
-        ask("duel.respond", { iterations: levels[match.level].iterations }),
-        new Promise((resolve) => setTimeout(resolve, view.phase === "opening" ? 0 : 650)),
+        ask("duel.respond", { iterations, lean: crab.temper(nerve) }),
+        new Promise((resolve) => setTimeout(resolve, view.phase === "opening" ? 0 : 550)),
       ]);
+      if (now !== round) return;
+      await crab.decide(step.thought);
       if (now !== round) return;
       await show(step);
       if (now !== round) return;
@@ -725,6 +775,7 @@ export function mount(root, { ask }) {
     try {
       const step = await ask("duel.act", { index });
       if (now !== round) return;
+      ended = step.action?.type === "end" && step.view.actor === 1;
       await show(step);
       if (now !== round) return;
       await turn();
@@ -901,6 +952,7 @@ export function mount(root, { ask }) {
     if (options[0].to && id && aimAt(id)) return;
     selected = undefined;
     crab?.eye();
+    crab?.dither();
     mark();
   };
   const key = (e) => {
@@ -908,6 +960,7 @@ export function mount(root, { ask }) {
     selected = undefined;
     release();
     crab?.eye();
+    crab?.dither();
     mark();
   };
   document.addEventListener("pointerup", letGo);

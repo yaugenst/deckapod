@@ -127,7 +127,7 @@ function opponent(el) {
   const crab = seat(el, { hat: "cat", cards: 5 });
   let quiet = 0; // Moves since its last remark.
   let fenced = false;
-  let missed; // The card you should have played, until it is the crab's turn to talk.
+  let missed; // The card you should have played, until you do.
   const say = (occasion, words, force) => {
     if (!force && quiet < 3) return false;
     if (!crab.say(occasion, words, { force: true })) return false;
@@ -180,9 +180,15 @@ function opponent(el) {
       if (move === "draw") return crab.feel("suspicious", "shrug", 1300);
       return crab.rig.gesture("play");
     }
+    const late = missed && spoken(move) === missed;
+    if (late) missed = undefined;
     if (hand.length === 1 && move !== "draw" && move !== "pass") {
       crab.feel("shocked", "jump");
       return say("mauYourOne", { n: mine > 1 ? mine : undefined }, true);
+    }
+    if (late) {
+      crab.feel("suspicious", "roll");
+      return say("mauMissed", { card: spoken(move) });
     }
     if (move[0] === "7") {
       crab.feel(owed > 2 ? "shocked" : "worried", owed > 2 ? "cover" : "hurt");
@@ -204,6 +210,11 @@ function opponent(el) {
     else crab.relax();
     return false;
   }
+  let counts = {}; // How many cards each side holds.
+  crab.about = () => [
+    ["pokeCat", {}],
+    ["pokeCards", counts],
+  ];
   return {
     el,
     feel: crab.feel,
@@ -212,6 +223,7 @@ function opponent(el) {
     react(report, news) {
       const { crab: mine, hand, turn, winner } = report;
       crab.wake();
+      counts = { mine, n: hand.length };
       crab.rig.hold(winner ? 0 : mine);
       crab.base =
         mine === 1
@@ -226,13 +238,11 @@ function opponent(el) {
       sea.tint(winner === "you" ? "victory" : winner || hand.length === 1 || mine === 1 ? "danger" : "sea");
       quiet += news;
       // One move is news. More means that you came back to a round.
-      let spoke = news === 1 && take(report);
+      const spoke = news === 1 && take(report);
       if (winner && news === 1) {
         sound(winner === "you" ? "win" : "lose");
         if (winner === "you") sea.confetti();
       }
-      if (!spoke && turn === "crab" && missed) spoke = say("mauMissed", { card: missed });
-      if (turn === "crab") missed = undefined;
       if (turn === "you") crab.wait();
       else if (turn) crab.stay("thinking");
       return Boolean(spoke);
