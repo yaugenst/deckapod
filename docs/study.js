@@ -1,4 +1,6 @@
-// The comparison screen: a table, its settings and a live ranking beside it.
+// The screen for single decisions: a table, its settings and the analysis.
+import { analysis } from "./analysis.js";
+import { icon } from "./art.js";
 import {
   base,
   cancel,
@@ -13,13 +15,13 @@ import {
 import { games, picker, renderDeal, renderHand } from "./classic.js";
 import { editor } from "./editor.js";
 import { library, restore } from "./library.js";
-import { results, standing } from "./results.js";
+import { moveName, ranking, situation, standing } from "./results.js";
 import { $, ask, message } from "./ui.js";
 
 const settings = $("settings");
 const classic = (id) => Object.hasOwn(games, id);
 const randomSeed = () => Math.floor(Math.random() * 1e8);
-let mode, study, position, current, picked, all, drawn;
+let mode, study, position, current, picked, drawn;
 let latest = 0;
 let labMode = "position";
 let mine = [];
@@ -28,6 +30,10 @@ const hands = Object.fromEntries(
   Object.entries(games).map(([id, { hand, dealer }]) => [id, { hand, dealer }]),
 );
 const horizons = { position: 5, selfplay: 20 };
+
+const panel = analysis($("analysis"), {
+  foot: `<button type="button" class="link" id="download" disabled>${icon("download")}Export JSON</button>`,
+});
 
 // Editors take the table's place on the page and hand it back when done.
 let place;
@@ -47,7 +53,7 @@ function swap(id) {
 function configure(id) {
   mode = id;
   current = picked = undefined;
-  all = false;
+  panel.clear();
   if (!$("seed").validity.valid) $("seed").value = 1967;
   const lab = !classic(id);
   const self = id === "selfplay";
@@ -65,7 +71,6 @@ function configure(id) {
   $("horizon").min = self ? 1 : 0;
   $("horizon").max = self ? 100 : 30;
   $("horizon").value = horizons[id] ?? 5;
-  $("practice-label").hidden = self;
   $("exact-label").hidden = $("crib-rule").hidden = id !== "cribbage";
   $("dealer-rule").hidden = id !== "blackjack";
   $("rule").textContent = lab
@@ -121,15 +126,29 @@ function request(input = {}) {
 const words = () => ({
   name: (id) => study.pool.get(id).name,
   line: (line) => sayLine(study.pool, base(), line),
-  show: (row) => {
-    picked = undefined;
-    swap("table");
-    onTable = undefined;
-    showLine(row.line);
-    $("table").scrollIntoView({ block: "nearest" });
-  },
-  watch: (row) => watchGame(row),
 });
+
+// Links in an open row of the ranking.
+const find = (line) => current.report.rows.find((row) => row.line === line);
+const acts = {
+  play: { label: "Play this", before: true, run: (line) => choose(line) },
+  show: {
+    label: "Show on the table",
+    run(line) {
+      if (picked) panel.undo();
+      picked = undefined;
+      swap("table");
+      onTable = undefined;
+      showLine(line);
+      $("table").scrollIntoView({ block: "nearest" });
+    },
+  },
+  watch: { label: "Watch a game", run: (line) => watchGame(find(line)) },
+};
+const actsFor = {
+  position: { show: acts.show, watch: acts.watch },
+  selfplay: { watch: acts.watch },
+};
 
 // Watch one of the simulated games. The first is the one behind the first trial.
 async function watchGame(row, offset = 0) {
@@ -164,23 +183,16 @@ async function watchGame(row, offset = 0) {
 // What the table asks for: compare this turn, take it back, or deal a new board.
 async function onTurn(act, line) {
   if (act === "next") return deal();
-  if (act === "again") {
-    picked = undefined;
-    return show();
-  }
+  if (act === "again") return choose();
   if (!mine.includes(line) && !base().suggested.includes(line)) mine.push(line);
-  if (!current?.report.rows.some((row) => row.line === line)) await run();
-  if (current?.report.rows.some((row) => row.line === line)) choose(line);
+  if (current && !find(line)) await run();
+  if (current && find(line)) choose(line);
 }
 
 function show() {
   if (!current) return;
   const { report } = current;
-  const covered = mode !== "selfplay" && $("practice").checked && !picked;
-  $("covered").hidden = !covered;
-  $("ranking").hidden = covered;
-  results(current, classic(mode) ? undefined : words(), all, picked);
-  const row = report.rows.find((row) => row.line === picked);
+  const row = find(picked);
   if (!classic(mode)) {
     drawn = undefined;
     if (onTable === "game") return;
@@ -211,6 +223,8 @@ function show() {
 // Play a line on the table, or take the last one back.
 function choose(line) {
   if (!current) return;
+  if (line) panel.played(line, moveName(current.report, find(line), classic(mode) ? undefined : words()));
+  else panel.undo();
   picked = line;
   show();
   $("table")
@@ -237,7 +251,7 @@ async function run(input = {}) {
   $("workbench").ariaBusy = "true";
   // Quick runs finish before the status could be read.
   const slow = setTimeout(() => {
-    $("meta").textContent = "Simulating…";
+    panel.status("Simulating…");
   }, 200);
   try {
     if (input.deal) {
@@ -262,8 +276,20 @@ async function run(input = {}) {
       hands[mode] = { hand: report.hand, dealer: report.dealer };
       Object.assign(q, hands[mode]);
     } else horizons[mode] = q.horizon;
+    // The same hand with new settings keeps its place in the analysis.
+    const fresh = !current || input.hand || mode === "selfplay";
     if (input.hand) picked = undefined;
     current = { ...out, q };
+    const ranked = ranking(out, classic(mode) ? undefined : words());
+    if (fresh)
+      panel.decide({
+        ranking: ranked,
+        title: situation({ ...report, turn: q.turn }, q.vs),
+        acts: actsFor[mode] || { play: acts.play },
+        always: mode === "selfplay",
+      });
+    else panel.update(ranked);
+    $("memory").textContent = `Seed ${report.seed} · ${(out.memory / 1048576).toFixed(1)} MiB WASM memory`;
     $("download").disabled = false;
     show();
   } catch (e) {
@@ -272,8 +298,7 @@ async function run(input = {}) {
     message("error", e.message);
     $("table").textContent = "Adjust the settings to run this again.";
     onTable = undefined;
-    $("meta").textContent = "No results";
-    $("rows").replaceChildren();
+    panel.clear();
     $("download").disabled = true;
     drawn = current = undefined;
   } finally {
@@ -369,11 +394,6 @@ $("study").onkeydown = (event) => {
   else if (mode === "position") cancel();
 };
 $("reset").onclick = deal;
-$("toggle-rows").onclick = () => {
-  all = !all;
-  show();
-};
-$("practice").onchange = show;
 $("shuffle").onclick = () => {
   $("seed").value = randomSeed();
   run();

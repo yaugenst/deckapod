@@ -1,9 +1,11 @@
 // The Mau-Mau table. The engine replays a round from its seed and moves, so
 // this module keeps nothing else and a round survives a visit to another tab.
-import { back, face, icon, crab as portrait, spoken, waves } from "./art.js";
+import { analysis, estimates } from "./analysis.js";
+import { back, face, icon, mini, crab as portrait, spoken, waves } from "./art.js";
 import { escapeHtml } from "./ui.js";
 
 const PAUSE = 950; // Long enough to follow each of the crab's moves.
+const EFFORT = 2000; // Rounds played out for each move in the analysis.
 const suits = { C: ["♣", "clubs"], D: ["♦", "diamonds"], S: ["♠", "spades"], H: ["♥", "hearts"] };
 const ranks = {
   7: "a seven",
@@ -26,6 +28,14 @@ let round = deal("you");
 
 function deal(first) {
   return { seed: Math.floor(Math.random() * 2 ** 32), first, moves: [], counted: false };
+}
+
+// Name a move for the analysis.
+function named(move, drew) {
+  if (move === "pass") return "Keep the drawn card";
+  if (move === "draw") return drew > 1 ? `Draw ${drew}` : "Draw";
+  const wish = move.split(":")[1];
+  return `${mini(move)}${wish ? `, wants ${suitName(wish)}` : ""}`;
 }
 
 // What the crab says about its own last move.
@@ -137,15 +147,61 @@ export function mount(root, { ask }) {
       <div><h1 tabindex="-1">Mau-Mau</h1><p class="note mm-score"></p></div>
       <button type="button" class="btn" data-next>Deal again</button></div>
     <p class="error" role="alert" hidden></p>
-    <div class="felt mm-table"></div>
+    <div class="workbench"><div class="play"><div class="felt mm-table"></div>
     <p class="note mm-rules">Get rid of your cards first. Match the suit or the rank on the pile, or draw. A 7
       makes the other player draw two unless they answer with a 7, and then it adds up. An 8 skips them. A
-      Jack goes on anything but a Jack, and you pick the suit. <a href="#about/playing">All the details</a></p>`;
+      Jack goes on anything but a Jack, and you pick the suit. <a href="#about/playing">All the details</a></p></div><section aria-label="Analysis"></section></div>`;
   const table = root.querySelector(".mm-table");
   const problem = root.querySelector(".error");
   let timer;
   let adrift = false; // The focus was here, but the crab's turn left it nowhere to go.
   let turn = 0; // Replies to an older request are dropped.
+  let shown = 0; // How much of the round the analysis lists already.
+  let best; // The move to point out, while the analysis shows it.
+  const panel = analysis(root.querySelector("section"), {
+    flow: true,
+    shown(ranking) {
+      best = ranking?.rows[0].id;
+      point();
+    },
+  });
+  function point() {
+    for (const el of table.querySelectorAll(".best")) el.classList.remove("best");
+    if (!best) return;
+    const [card, wish] = best.split(":");
+    for (const at of [`[data-card="${card}"]`, `[data-move="${best}"]`, wish && `[data-move="${card}:${wish}"]`])
+      if (at) table.querySelector(at)?.classList.add("best");
+  }
+
+  // List what happened since the last look, and put your next decision up.
+  function analyse({ log, turn: actor, winner, legal, owed }) {
+    const { seed, first, moves } = round;
+    const decide = (n, drew) =>
+      panel.decide({
+        title: `Move ${n + 1}`,
+        acts: { play: { label: "Play this", before: true, run: play } },
+        async rank() {
+          const q = { game: "maumau", seed, first, moves: moves.slice(0, n), rank: EFFORT };
+          const { report } = await ask("run", { q });
+          return estimates(
+            report.rows.map((move) => ({ ...move, id: move.move })),
+            { label: ({ move }) => named(move, report.owed || drew) },
+          );
+        },
+      });
+    for (; shown < log.length; shown++) {
+      const { by, move, drew } = log[shown];
+      if (by === "crab") {
+        panel.note(`The crab: ${named(move, drew)}`);
+        continue;
+      }
+      // After a visit to another tab the panel starts empty.
+      if (!panel.deciding) decide(shown);
+      panel.played(move, named(move, drew));
+    }
+    if (winner) panel.finish();
+    else if (actor === "you" && legal.length) decide(moves.length, owed);
+  }
 
   function draw(report, wishing) {
     const at = document.activeElement;
@@ -168,6 +224,7 @@ export function mount(root, { ask }) {
       };
     for (const button of table.querySelectorAll("[data-next]")) button.onclick = next;
     table.ariaBusy = "false";
+    point();
     // Redrawing drops the focus, so hand it to the next thing to do.
     if (!typing) return;
     const target = [".mm-suits button", ".mm-prompt button", ".fits", ".mm-stock button:enabled"]
@@ -194,6 +251,7 @@ export function mount(root, { ask }) {
         tally[report.winner]++;
       }
       draw(report);
+      analyse(report);
       if (report.reply) timer = setTimeout(play, PAUSE, report.reply);
     } catch (e) {
       if (id !== turn) return;
@@ -203,6 +261,8 @@ export function mount(root, { ask }) {
   }
   function next() {
     round = deal(round.first === "you" ? "crab" : "you");
+    shown = 0;
+    panel.clear();
     problem.hidden = true;
     advance();
   }

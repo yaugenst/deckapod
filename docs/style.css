@@ -919,35 +919,52 @@ button.card[aria-pressed="true"]:hover {
 }
 
 /* Ranking */
-.results {
+.analysis {
   padding: 20px 20px 14px;
   font-variant-numeric: tabular-nums;
 }
-#meta {
+.meta {
   margin: 3px 0 14px;
 }
-#ranking {
+.ranking {
   transition: opacity 0.2s;
 }
-[aria-busy="true"] #ranking {
+[aria-busy="true"] .ranking {
   opacity: 0.45;
   transition-delay: 0.2s;
 }
-#covered {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  padding: 46px 20px 58px;
-  text-align: center;
+.covered {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 16px;
   color: var(--text);
+  background: #f3f3ec;
+  border-radius: 11px;
 }
-#covered .back {
-  width: 92px;
-  height: 129px;
-  border-radius: 8px;
+.covered .back {
+  flex: none;
+  width: 46px;
+  height: 64px;
+  border-width: 3px;
+  border-radius: 6px;
   transform: rotate(-6deg);
 }
-#notice,
+.covered .back i {
+  font-size: 15px;
+}
+.covered .link {
+  margin-top: 6px;
+}
+.which {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.notice,
 .error,
 .file-status {
   font-size: 13.5px;
@@ -957,7 +974,7 @@ button.card[aria-pressed="true"]:hover {
   border-radius: 9px;
   overflow-wrap: anywhere;
 }
-#notice {
+.notice {
   margin-bottom: 14px;
 }
 .error {
@@ -975,9 +992,6 @@ button.card[aria-pressed="true"]:hover {
   margin: 0 10px 8px;
   color: var(--muted);
   font-size: 12.5px;
-}
-.points .legend {
-  display: none;
 }
 .legend span {
   display: flex;
@@ -1120,12 +1134,12 @@ button.card[aria-pressed="true"]:hover {
 .detail p + p {
   margin-top: 8px;
 }
-#toggle-rows {
+.more {
   display: block;
   margin: 6px auto 0;
   padding: 8px 12px;
 }
-#hint {
+.analysis .hint {
   margin: 10px 10px 0;
   font-size: 12.5px;
 }
@@ -1144,6 +1158,77 @@ button.card[aria-pressed="true"]:hover {
 }
 .results-foot .i {
   width: 16px;
+}
+/* Search estimates look softer than counted deals. */
+.soft .bar :nth-child(2),
+.soft .legend :nth-child(2) {
+  display: none;
+}
+.soft .bar {
+  opacity: 0.62;
+}
+.timeline {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.timeline h3 {
+  margin: 0;
+}
+.timeline ol {
+  max-height: 340px;
+  margin: 8px -8px 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  font-size: 13.5px;
+}
+.timeline li {
+  padding: 4px 10px;
+  color: var(--muted);
+}
+.timeline li.turn {
+  padding-top: 10px;
+  font-weight: 650;
+}
+.timeline li.you {
+  padding: 0;
+}
+.timeline li button {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 550;
+  text-align: left;
+  white-space: normal;
+}
+.timeline li button:hover {
+  background: #f3f3ec;
+}
+.timeline li button[aria-pressed="true"] {
+  background: #ffefdc;
+}
+.timeline li small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.timeline li button b {
+  flex: none;
+  font-weight: 650;
+  color: var(--muted);
+}
+.timeline .good {
+  color: #05665a;
+}
+.timeline .bad {
+  color: #b5432b;
 }
 .trace {
   padding-left: 22px;
@@ -1280,7 +1365,7 @@ footer {
     grid-template-columns: minmax(0, 1fr) 350px;
     gap: 16px;
   }
-  .results {
+  .analysis {
     padding: 18px 14px 12px;
   }
   .verdict {
