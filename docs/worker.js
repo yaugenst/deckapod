@@ -1,5 +1,6 @@
 // Local files and the engine live inside this worker. Only static application
 // assets are fetched. Nothing from a user's study is sent over the network.
+import { duel } from "./duel/engine.js";
 import init, { classic, project, Simulator } from "./engine/deckapod.js";
 
 const ready = init();
@@ -131,6 +132,7 @@ function activate({ lists, us, them }) {
 
 async function handle(request) {
   const wasm = await ready;
+  if (request.type.startsWith("duel.")) return duel(request);
   switch (request.type) {
     case "stage":
       return stage(request);

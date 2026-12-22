@@ -14,6 +14,7 @@ mod selfplay;
 mod study;
 pub use study::Study;
 pub mod classic;
+pub mod duel;
 pub mod paired;
 mod state;
 mod view;
