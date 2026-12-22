@@ -13,6 +13,13 @@ export const catalog = {
     description: "Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.",
     load: () => import("./duel/duel.js"),
   },
+  maumau: {
+    title: "Mau-Mau",
+    description: "A full game against the crab. Shed your cards, and mind the sevens.",
+    cards: ["7S", "8H", "QC", "JD"],
+    raised: [3],
+    load: () => import("./maumau.js"),
+  },
   ...games,
   hearthstone: {
     title: "Hearthstone",

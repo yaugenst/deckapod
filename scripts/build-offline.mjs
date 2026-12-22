@@ -38,11 +38,9 @@ let app = embed(
   'new Worker(new URL("./worker.js", import.meta.url), { type: "module" })',
   `new Worker(${url})`,
 );
-// biome-ignore lint/suspicious/noTemplateCurlyInString: The generated script interpolates this at runtime.
-app = embed(app, '<image href="./deckapod.png"', '<image href="${inlineCrab}"');
+if (app.includes("deckapod.png")) throw Error("Use the crab from art.js, which works offline");
 app = [
-  'const inlineCrab=document.querySelector("link[rel=icon]").href;',
-  'for(const img of document.querySelectorAll("img.crab"))img.src=inlineCrab;',
+  'for(const img of document.querySelectorAll("img.crab"))img.src=document.querySelector("link[rel=icon]").href;',
   app,
 ]
   .join("\n")

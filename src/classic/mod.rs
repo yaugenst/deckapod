@@ -1,9 +1,11 @@
-//! Independent, one-decision studies on a 52-card deck. Rules choose their
+//! Mau-Mau is a full game with its own module. The others are independent,
+//! one-decision studies on a 52-card deck. Rules choose their
 //! own plans, evaluation and private card consumption. The trial runner deals
 //! once for each seed and presents the same hidden order to every plan.
 mod blackjack;
 mod cribbage;
 mod draw;
+mod maumau;
 
 use crate::paired::{self, Ranking, Sample};
 use anyhow::{Context, Result, bail, ensure};
@@ -245,6 +247,9 @@ fn take(deck: &mut Vec<Card>, code: &str) -> Result<Card> {
 /// Run one of the classic decision models with no external library or decks.
 /// Card codes use A23456789TJQK and CDHS. Omitting the hand deals one.
 pub fn run(input: Value) -> Result<Value> {
+    if input["game"] == "maumau" {
+        return maumau::run(input);
+    }
     let q: Request = serde_json::from_value(input)?;
     let seed = q.seed.unwrap_or(1967);
     let mut deck: Vec<_> = (0..4)

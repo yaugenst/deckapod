@@ -20,7 +20,7 @@ deckapod duel match | arena | tune
 Source options
   --data DIR                       Local benchmark (or DECKAPOD_DATA)
   --pool ARCHIVE --decks LISTS     Imported cards and user-supplied ID lists
-  Five-card draw, blackjack and cribbage need no files.
+  Five-card draw, blackjack, cribbage and Mau-Mau need no files.
 
 Run options
   --trials N   --seed N   --horizon N   --trace
