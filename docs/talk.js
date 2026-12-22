@@ -18,7 +18,7 @@ function fill(line, words) {
     return words[key];
   });
   // Some card names bring their own exclamation mark.
-  return whole ? text.replace(/([!?])\./g, "$1") : undefined;
+  return whole ? text.replace(/([!?])\.|(!)!/g, "$1$2") : undefined;
 }
 
 // The lines it has used, by occasion, so that it takes many visits before one
