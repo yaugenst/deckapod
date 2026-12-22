@@ -4,7 +4,7 @@
 // file. `npm run words` names every text it still lacks.
 export const languages = {
   en: { name: "English" },
-  de: { name: "Deutsch", load: () => import("./lang/de.js"), draft: true },
+  de: { name: "Deutsch", load: () => import("./lang/de.js") },
 };
 
 // A link with ?lang=de decides, then the last choice, then the browser. A draft

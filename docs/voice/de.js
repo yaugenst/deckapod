@@ -473,8 +473,8 @@ export const lines = {
   ],
   pokeCat: ["Schnurr. … Du hast nichts gehört.", "Die Ohren sind angeklebt. ANGEKLEBT. Aua."],
   pokeCards: [
-    "Du hast {n} Karten und einen Finger frei. Ich sehe das Problem.",
-    "Runter auf {mine} Karten, und das ganz OHNE Stupsen.",
+    "Noch {n} auf der Hand, und ein Finger ist frei. Ich sehe das Problem.",
+    "{mine} habe ich noch auf der Hand. Und stupse ICH hier irgendwen?",
   ],
   drawPoke: [
     "Sachte, Partner. Das ist mein Ziehbein.",

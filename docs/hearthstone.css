@@ -370,7 +370,7 @@
     font: italic 24px var(--display);
     color: #ffdfae;
   }
-  .pile {
+  .contender {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -379,16 +379,16 @@
     width: 33%;
     text-align: center;
   }
-  .pile strong {
+  .contender strong {
     font: 700 clamp(20px, 2.4vw, 36px) / 1.1 var(--display);
     letter-spacing: -0.7px;
     overflow-wrap: anywhere;
   }
-  .pile small {
+  .contender small {
     color: #b3dcd0;
   }
-  .pile span,
-  .pile p {
+  .contender span,
+  .contender p {
     font-size: 13px;
     color: #dcf2eb;
   }
@@ -412,7 +412,7 @@
     margin-bottom: 5px;
     min-height: 1px;
   }
-  .pile:last-child b {
+  .contender:last-child b {
     background: #8ad6be;
   }
   .i-mana {
@@ -698,7 +698,7 @@
     .turn-bar .actions {
       flex: 1;
     }
-    .pile {
+    .contender {
       width: 42%;
     }
     .curve {
