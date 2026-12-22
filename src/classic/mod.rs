@@ -134,6 +134,8 @@ struct Record {
     draws: usize,
     trace: Vec<String>,
     deal: Option<Deal>,
+    /// The score of that deal.
+    dealt: f64,
     hand: f64,
     crib: f64,
     heels: f64,
@@ -205,6 +207,7 @@ fn evaluate<G: Game>(game: &G, deck: &[Card], q: &Request, seed: u64) -> Result<
                 if !detail.trace.is_empty() {
                     r.trace = detail.trace;
                     r.deal = detail.deal;
+                    r.dealt = detail.score;
                 }
             })
         },
@@ -219,6 +222,7 @@ fn evaluate<G: Game>(game: &G, deck: &[Card], q: &Request, seed: u64) -> Result<
         if q.trace {
             v["trace"] = json!(r.trace);
             v["deal"] = json!(r.deal);
+            v["deal"]["score"] = json!(r.dealt);
         }
         v
     });

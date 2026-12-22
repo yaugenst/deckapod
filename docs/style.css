@@ -458,6 +458,34 @@ header {
     transform: scale(0.3) rotate(-9deg);
   }
 }
+/* Behind the table, with its legs over the edge. */
+.booth {
+  --crab: 232px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: 124px;
+  margin-top: -34px;
+  pointer-events: none;
+}
+.booth[hidden] {
+  display: none;
+}
+.booth .poke {
+  z-index: 2;
+  width: var(--crab);
+  margin-bottom: -30px;
+  border-radius: 40px;
+  pointer-events: auto;
+}
+.poke:hover,
+.poke:focus-visible {
+  background: none;
+}
+.rig {
+  display: block;
+}
 .dropped {
   position: absolute;
   left: 46%;
@@ -888,6 +916,7 @@ code {
   border-radius: 20px;
 }
 .waves {
+  border-radius: inherit;
   position: absolute;
   inset: 0;
   width: 100%;

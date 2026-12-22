@@ -15,6 +15,7 @@ import {
 import { games, picker, renderDeal, renderHand } from "./classic.js";
 import { editor } from "./editor.js";
 import { library, restore } from "./library.js";
+import { parlor } from "./parlor.js";
 import { heroName } from "./pool.js";
 import { moveName, ranking, situation, standing } from "./results.js";
 import { number, t } from "./text.js";
@@ -33,6 +34,7 @@ const hands = Object.fromEntries(
 );
 const horizons = { position: 5, selfplay: 20 };
 
+const crab = parlor($("booth"));
 const panel = analysis($("analysis"), {
   foot: `<button type="button" class="link" id="download" disabled>${icon("download")}${t`Export JSON`}</button>`,
 });
@@ -219,8 +221,18 @@ function show() {
   // New settings leave a half-chosen discard alone.
   const { hand, dealer, own, hitSoft17 } = report;
   const same = JSON.stringify([mode, hand, dealer, own, hitSoft17]);
-  if (same !== drawn) renderHand(report, choose);
+  if (same !== drawn) {
+    renderHand(report, choose);
+    crab.dealt();
+  }
   drawn = same;
+}
+// The points a move clearly gave away, or nothing if it was close to the best.
+function waste({ vs_best: vs }) {
+  const crib = mode === "cribbage";
+  const gap = Math.abs(vs?.gap || 0);
+  if (gap <= (current.report.exact ? 0 : vs?.margin || 0) || gap < (crib ? 2.5 : 0.08)) return 0;
+  return Math.round(crib ? gap : 100 * gap);
 }
 // Play a line on the table, or take the last one back.
 function choose(line) {
@@ -229,6 +241,7 @@ function choose(line) {
   else panel.undo();
   picked = line;
   show();
+  if (line && classic(mode)) crab.over(find(line), waste(find(line)));
   $("table")
     .querySelector(line ? ".verdict" : "button")
     ?.focus({ preventScroll: !classic(mode) });
@@ -354,7 +367,12 @@ function load() {
   for (const b of document.querySelectorAll("#library [data-cancel]")) b.hidden = !study;
   library(begin);
 }
+export function leaveStudy() {
+  stopWatching();
+  crab.leave();
+}
 export async function openStudy(id) {
+  crab.sit(id);
   if (classic(id)) return change(id);
   if (study) return change(labMode);
   // Nothing to compare until there are cards.

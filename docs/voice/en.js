@@ -247,4 +247,105 @@ export const lines = {
     "I demand a recount. Count my legs. Count everything.",
   ],
   even: ["Nobody wins? NOBODY? I don’t have a face for this."],
+
+  // ── Mau-Mau: it wears cat ears for this one ──────────────────
+  mauHello: [
+    "Welcome to Mau-Mau. The ears are mandatory. For me.",
+    "Don’t mention the ears. They were on sale.",
+    "Mau. That’s cat for ‘you’re in trouble’.",
+  ],
+  mauWish: [
+    "{Suit}, please. And a towel.",
+    "{Suit}. It goes with my ears.",
+    "I’d like {suit}. I have my reasons. They’re not your reasons.",
+    "{Suit}! It came to me in a dream. The Lobster was crying in it.",
+  ],
+  mauYourWish: [
+    "{Suit}? My favorite. My absolute fav– WHO likes {suit}?!",
+    "{Suit}. You’ve been talking to the Lobster.",
+  ],
+  // Sevens that add up: on you, and on the crab.
+  mauTake: [
+    "Take {n}. TAKE {n}! Oh, this is better than the opera.",
+    "{n} cards. I’ll fetch you a wheelbarrow.",
+  ],
+  mauStacked: ["You had one TOO? That’s {n}! That was MY joke!", "{n}?! I only have so many claws!"],
+  mauPaid: [
+    "{n} cards. Fine. You’re going in the book. The OTHER book.",
+    "I ordered {n} cards. That was me. On purpose.",
+  ],
+  mauSkips: ["ANOTHER eight. Sit. Stay. Good guest."],
+  mauYouSkip: ["Skipped? In my OWN casino? With MY eight?"],
+  mauOne: [
+    "MAU! One card. Can you smell it? It smells like winning.",
+    "Mau. Casual. Like it’s nothing. IT’S EVERYTHING.",
+    "Mau. Purr. Whatever cats do. ONE CARD!",
+  ],
+  mauYourOne: [
+    "One card? You have ONE card? Nobody told me about this.",
+    "You’ve got one card. I’ve got {n}, and a bad feeling.",
+  ],
+  mauFence: ["{n} cards. That’s not a hand. That’s a fence."],
+  mauMissed: [
+    "You had the {card}. I mean. You LOOKED like somebody with the {card}.",
+    "Not the {card}? Lucky guess, that you have one. I can’t see your cards. Nobody can.",
+  ],
+  mauWon: [
+    "MAU-MAU! And you still have {left}! Look at me! LOOK AT MY EARS!",
+    "Mau-Mau! That’s {won} for the House. I’m having it engraved.",
+    "Mau-Mau! I’d shake your hand, but there are {left} cards in it.",
+  ],
+  mauLost: [
+    "The {card}. Of ALL cards. The {card}!",
+    "I had {left} left. That’s practically none. That’s practically a WIN.",
+    "That’s it, the ears come off. …No. No, I need them.",
+  ],
+
+  // ── Five-card draw: it has seen one western ──────────────────
+  // {mine} is the crab’s hand and {yours} is yours.
+  drawHello: [
+    "Howdy. That’s cowboy for ‘give me your pearls’.",
+    "This table ain’t big enough for the two of us. It’s a small table.",
+  ],
+  drawWon: [
+    "{mine}! Yeehaw! Is it ‘yeehaw’? It’s ‘yeehaw’.",
+    "{mine}, partner. *tips hat* *drops hat* *picks up hat*",
+  ],
+  drawLost: ["{yours}?! Well, butter my shell.", "{yours}. This town was better before you came."],
+  drawClose: ["We BOTH have that. {yours}. And you win it by one card? I’m eating the hat."],
+  drawTie: ["Same hand. So we draw. No, I mean DRAW! Reach for the– oh, forget it."],
+
+  // ── Blackjack: the dealer is a cousin, and no relation ───────
+  // {mine} and {yours} are totals.
+  blackjackHello: [
+    "I’m Lou. The cousin. Never met the crab. I hear he’s very handsome.",
+    "The crab? On his break. I’m Lou. Look: mustache.",
+  ],
+  blackjackBust: [
+    "{yours}. The limit is twenty-one. It’s on the sign. We don’t have a sign.",
+    "{yours}. You were so close to stopping.",
+  ],
+  blackjackDealerBust: [
+    "{mine}. That’s… too many. Don’t tell the crab. He takes it personally. SO I’VE HEARD.",
+    "{mine}. This comes out of my mustache budget.",
+  ],
+  blackjackNatural: ["Twenty-one. In two cards. Turn out your pockets, please."],
+  blackjackClose: ["{mine} to {yours}. One point. My contract says I’m not sorry."],
+
+  // ── Cribbage: Mother taught it this one ──────────────────────
+  cribbageHello: [
+    "Cribbage. Mother taught me. Mother cheats.",
+    "I knitted the hat myself. With ten legs. It’s more of a tangle.",
+  ],
+  cribbageGood: [
+    "{n} points! In this house? At this hour?",
+    "{n} points. Mother is going to want to meet you. RUN.",
+  ],
+  cribbageBad: ["Minus {n}! At cribbage! That takes talent.", "You gave ME {n} points. I’ll treasure them."],
+
+  // ── A clearly worse move at one of the small tables ──────────
+  sheet: [
+    "The sheet says that cost you {n} points. The sheet is being kind.",
+    "Minus {n}, it says. Even the sheet winced.",
+  ],
 };

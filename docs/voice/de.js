@@ -256,4 +256,111 @@ export const lines = {
     "Ich verlange eine Nachzählung. Zähl meine Beine. Zähl alles.",
   ],
   even: ["Keiner gewinnt? KEINER? Dafür habe ich gar kein Gesicht."],
+
+  // ── Mau-Mau: it wears cat ears for this one ──────────────────
+  mauHello: [
+    "Willkommen beim Mau-Mau. Ohren sind Pflicht. Also für mich.",
+    "Kein Wort über die Ohren. Die waren im Angebot.",
+    "Mau. Das ist Katzisch und heißt: Du hast ein Problem.",
+  ],
+  mauWish: [
+    "{Suit}, bitte. Und ein Handtuch.",
+    "{Suit}. Passt zu meinen Ohren.",
+    "Ich wünsche mir {suit}. Ich habe meine Gründe. Die gehen dich nichts an.",
+    "{Suit}! Das kam mir im Traum. Der Hummer hat darin geweint.",
+  ],
+  mauYourWish: [
+    "{Suit}? Meine Lieblingsfarbe. Meine absolute Lieb– WER mag denn {suit}?!",
+    "{Suit}. Du hast mit dem Hummer gesprochen.",
+  ],
+  // Sevens that add up: on you, and on the crab.
+  mauTake: [
+    "Nimm {n}. NIMM {n}! Ach, das ist schöner als Oper.",
+    "{n} Karten. Ich hole dir eine Schubkarre.",
+  ],
+  mauStacked: ["Du hattest AUCH eine? Das macht {n}! Das war MEIN Witz!", "{n}?! Ich habe nur zwei Scheren!"],
+  mauPaid: [
+    "{n} Karten. Schön. Du kommst in das Buch. In das ANDERE Buch.",
+    "Die {n} Karten hatte ich bestellt. Das war Absicht.",
+  ],
+  mauSkips: ["NOCH eine Acht. Sitz. Bleib. Feiner Gast."],
+  mauYouSkip: ["Aussetzen? In meiner EIGENEN Spielbank? Mit MEINER Acht?"],
+  mauOne: [
+    "MAU! Eine Karte. Riechst du das? So riecht Gewinnen.",
+    "Mau. Ganz lässig. Als wäre nichts. ES IST ALLES.",
+    "Mau. Schnurr. Was Katzen eben so sagen. EINE KARTE!",
+  ],
+  mauYourOne: [
+    "Eine Karte? Du hast nur noch EINE? Davon hat mir keiner was gesagt.",
+    "Du hast eine Karte. Ich habe {n} und ein ungutes Gefühl.",
+  ],
+  mauFence: ["{n} Karten. Das ist keine Hand. Das ist ein Gartenzaun."],
+  mauMissed: [
+    "Du hattest doch {card}. Also. Du SIEHST aus wie jemand mit {card}.",
+    "Nicht {card}? Gut geraten, dass du die hast. Ich sehe deine Karten ja nicht. Keiner sieht die.",
+  ],
+  mauWon: [
+    "MAU-MAU! Und du hast noch {left}! Guck mich an! GUCK DIR DIE OHREN AN!",
+    "Mau-Mau! Das macht {won} fürs Haus. Das lasse ich gravieren.",
+    "Mau-Mau! Ich würde dir die Hand geben, aber da sind noch {left} Karten drin.",
+  ],
+  mauLost: [
+    "{card}. Ausgerechnet. {card}!",
+    "Ich hatte noch {left}. Das ist praktisch nichts. Das ist praktisch GEWONNEN.",
+    "Jetzt reicht’s, die Ohren kommen ab. … Nein. Nein, ich brauche sie.",
+  ],
+
+  // ── Five-card draw: it has seen one western ──────────────────
+  // {mine} is the crab’s hand and {yours} is yours.
+  drawHello: [
+    "Howdy. Das heißt auf Cowboy: Perlen her.",
+    "Dieser Tisch ist zu klein für uns beide. Er ist wirklich sehr klein.",
+  ],
+  drawWon: [
+    "{mine}! Yippie-ya-yeah! Sagt man das so? Das sagt man so.",
+    "{mine}, Partner. *lüpft den Hut* *verliert den Hut* *sucht den Hut*",
+  ],
+  drawLost: [
+    "{yours}?! Da brat mir einer eine Krabbe. Moment. NEIN.",
+    "{yours}. Diese Stadt war schöner, bevor du kamst.",
+  ],
+  drawClose: ["Das haben wir BEIDE. {yours}. Und du gewinnst mit einer einzigen Karte? Ich esse den Hut."],
+  drawTie: ["Gleichstand. Dann wird gezogen. Nein, ich meine: ZIEH! Hände an die– ach, vergiss es."],
+
+  // ── Blackjack: the dealer is a cousin, and no relation ───────
+  // {mine} and {yours} are totals.
+  blackjackHello: [
+    "Ich bin Lutz. Der Cousin. Die Krabbe kenne ich gar nicht. Soll ja sehr gut aussehen.",
+    "Die Krabbe? Hat Pause. Ich bin Lutz. Hier: Schnurrbart.",
+  ],
+  blackjackBust: [
+    "{yours}. Bei einundzwanzig ist Schluss. Steht auf dem Schild. Wir haben kein Schild.",
+    "{yours}. Du warst so kurz davor aufzuhören.",
+  ],
+  blackjackDealerBust: [
+    "{mine}. Das ist … zu viel. Sag’s nicht der Krabbe. Die nimmt das persönlich. HABE ICH GEHÖRT.",
+    "{mine}. Das geht von meinem Schnurrbartgeld ab.",
+  ],
+  blackjackNatural: ["Einundzwanzig. Mit zwei Karten. Einmal die Taschen leeren, bitte."],
+  blackjackClose: ["{mine} zu {yours}. Ein Punkt. Laut Vertrag tut es mir nicht leid."],
+
+  // ── Cribbage: Mother taught it this one ──────────────────────
+  cribbageHello: [
+    "Cribbage. Hat mir Mutti beigebracht. Mutti schummelt.",
+    "Die Mütze habe ich selbst gestrickt. Mit zehn Beinen. Es ist mehr so ein Knoten.",
+  ],
+  cribbageGood: [
+    "{n} Punkte! In diesem Haus? Um diese Uhrzeit?",
+    "{n} Punkte. Mutti will dich kennenlernen. LAUF.",
+  ],
+  cribbageBad: [
+    "Minus {n}! Beim Cribbage! Das muss man erst mal können.",
+    "Du hast MIR {n} Punkte gegeben. Ich werde sie in Ehren halten.",
+  ],
+
+  // ── A clearly worse move at one of the small tables ──────────
+  sheet: [
+    "Der Zettel sagt, das hat dich {n} Punkte gekostet. Der Zettel ist noch höflich.",
+    "Minus {n}, steht da. Sogar der Zettel hat gezuckt.",
+  ],
 };

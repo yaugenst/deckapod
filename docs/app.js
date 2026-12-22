@@ -5,7 +5,7 @@ import { icon } from "./art.js";
 import { catalog, markTab, renderCatalog } from "./catalog.js";
 import { welcome } from "./home.js";
 import { soundButtons } from "./sound.js";
-import { openStudy } from "./study.js";
+import { leaveStudy, openStudy } from "./study.js";
 import { language, languages, offered, t } from "./text.js";
 import { $, ask } from "./ui.js";
 import { flood } from "./water.js";
@@ -49,6 +49,7 @@ function open() {
   else if (entry) {
     show("study", entry.title);
     openStudy(id);
+    goodbye = leaveStudy;
   } else if (id === "about") show("guide", t`How it works`);
   else {
     show("home");
