@@ -131,6 +131,16 @@ const effects = {
     tone(jitter(120 - force * 30), { to: 48, length: 0.1 + force * 0.06, gain: 0.15 + force * 0.12 });
     noise({ f: 520, type: "lowpass", length: 0.05, gain: 0.07 + force * 0.05 });
   },
+  // One step of a count. Each is a little higher than the last.
+  count(n = 0, what) {
+    const f = 294 * 2 ** ((12 * Math.floor(Math.min(n, 19) / 5) + [0, 2, 4, 7, 9][Math.min(n, 19) % 5]) / 12);
+    mallet(f, 0, 0.035);
+    if (what === "times") mallet(f * 1.5, 0.03, 0.035);
+  },
+  splash(force = 1) {
+    noise({ f: 1100, to: 260, type: "lowpass", length: 0.22 + force * 0.12, gain: 0.04 + force * 0.03 });
+    tone(jitter(110), { to: 60, length: 0.12, gain: 0.08 + force * 0.05 });
+  },
   turn() {
     mallet(392, 0, 0.05);
     mallet(523, 0.1, 0.05);
@@ -144,11 +154,12 @@ const effects = {
 };
 
 const heard = {};
+const gaps = { count: 0.045 };
 /** Play an effect by name. Before the first click there is nothing to hear. */
 export function play(name, ...args) {
   if (!ctx || !wants.effects || document.hidden) return;
   // Several blows at once make one sound.
-  if (ctx.currentTime - (heard[name] ?? -1) < 0.15) return;
+  if (ctx.currentTime - (heard[name] ?? -1) < (gaps[name] ?? 0.15)) return;
   heard[name] = ctx.currentTime;
   effects[name](...args);
 }

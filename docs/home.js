@@ -6,6 +6,7 @@ import { $ } from "./ui.js";
 const costumes = {
   duel: ["claw", "storm", "deep", "ghost"],
   maumau: ["cat"],
+  tide: ["rain"],
   draw: ["cowboy"],
   blackjack: ["cousin"],
   cribbage: ["knit"],

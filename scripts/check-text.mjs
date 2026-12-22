@@ -5,7 +5,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { chromium } from "playwright-core";
-import { Cards, classic, duel_library, initSync } from "../docs/engine/deckapod.js";
+import { Cards, classic, duel_library, initSync, tide_library } from "../docs/engine/deckapod.js";
+import { sentencesOf } from "../docs/text.js";
 
 const docs = new URL("../docs/", import.meta.url);
 const read = (file) => readFileSync(new URL(file, docs), "utf8");
@@ -28,7 +29,7 @@ function visit(node, worker) {
 for (const file of readdirSync(docs, { recursive: true })) {
   if (!file.endsWith(".js") || /^(engine|lang)\b/.test(file)) continue;
   const tree = parse(read(file), { ecmaVersion: "latest", sourceType: "module" });
-  visit(tree, ["worker.js", "duel/engine.js"].includes(file));
+  visit(tree, ["worker.js", "duel/engine.js", "tide/engine.js"].includes(file));
 }
 
 // What the engine says: the duel's cards, and a spread of classic hands.
@@ -50,6 +51,13 @@ JSON.parse(readFileSync(new URL("../cards/low-tide.json", import.meta.url)), (ke
   if (key === "choose") for (const { name } of value) printed.add(name);
   return value;
 });
+// High Tide says its texts sentence by sentence. A shell that grows and a guest
+// that takes a suit say more than the library shows.
+const { kinds, shells, bottles, coats, guests } = JSON.parse(tide_library());
+for (const { name, text = "" } of [...kinds, ...shells, ...bottles, ...coats, ...guests])
+  for (const said of [name, ...sentencesOf(text)]) printed.add(said);
+for (const said of ["+55 points.", "+7 mult.", "×2.35 mult."]) printed.add(said);
+for (const ink of ["Clubs", "Spades", "Diamonds", "Hearts"]) printed.add(`${ink} score nothing.`);
 printed.delete("");
 const rare = ["TS JS QS KS AS", "5H 6H 7H 8H 9H", "9C 9D 9H 9S 2D", "9C 9D 9H 2S 2D", "2H 6H 7H 8H 9H"];
 const hands = rare.map((hand) => ({ game: "draw", hand: hand.split(" ") }));

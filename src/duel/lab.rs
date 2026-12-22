@@ -256,10 +256,10 @@ fn tune(cards: Option<&str>, name: &str, games: u64, seed: u64) -> Result<Value>
 }
 
 /// Solve `a * x = b` for a positive definite matrix by elimination.
-fn solve(mut a: [[f64; FEATURES]; FEATURES], mut b: [f64; FEATURES]) -> [f64; FEATURES] {
-    for i in 0..FEATURES {
+pub fn solve<const N: usize>(mut a: [[f64; N]; N], mut b: [f64; N]) -> [f64; N] {
+    for i in 0..N {
         let (row, right) = (a[i], b[i]);
-        for j in (0..FEATURES).filter(|&j| j != i) {
+        for j in (0..N).filter(|&j| j != i) {
             let factor = a[j][i] / row[i];
             for (x, y) in a[j].iter_mut().zip(&row) {
                 *x -= factor * y;

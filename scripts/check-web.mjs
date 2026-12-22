@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCard } from "../docs/cardtext.js";
 import { readDeck } from "../docs/deckcode.js";
-import { classic, initSync, Match, project, Simulator } from "../docs/engine/deckapod.js";
+import { classic, initSync, Match, project, Rival, Simulator, Voyage } from "../docs/engine/deckapod.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { DECKAPOD_DATA: data, ...env } = process.env;
@@ -110,6 +110,26 @@ for (let over = false; !over; ) {
   assert.equal(web.view.phase, "over");
   assert.deepEqual(web, JSON.parse(native), "duel native/WASM mismatch");
   match.free();
+}
+
+// The crab plays a run of High Tide, and its last decision is compared.
+{
+  const setup = { seed: 1967, moves: [] };
+  const start = performance.now();
+  const native = cli(["tide", "watch", 10, setup.seed].map(String));
+  const split = performance.now();
+  const rival = new Rival(JSON.stringify(setup), 10);
+  while (rival.step());
+  const run = JSON.parse(rival.view());
+  const voyage = new Voyage(JSON.stringify({ ...setup, moves: run.moves }));
+  const comparison = voyage.weigh(run.moves.length - 1);
+  comparison.run(40);
+  const web = { run, ranking: JSON.parse(comparison.view()) };
+  times.tide = { native: +(split - start).toFixed(2), wasm: +(performance.now() - split).toFixed(2) };
+  capacity.tide = memory.buffer.byteLength / 2 ** 20;
+  assert(run.results.length > 0);
+  assert.deepEqual(web, JSON.parse(native), "High Tide native/WASM mismatch");
+  for (const it of [comparison, voyage, rival]) it.free();
 }
 
 // Invented wordings. Whatever the reader does not know must stay marked, and one

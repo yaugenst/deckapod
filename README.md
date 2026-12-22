@@ -14,6 +14,8 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
 
+**[High Tide](https://yaugenst.github.io/deckapod/#tide)** is a run of your own. Pile up poker hands against 18 rising tides. Between them the crab sells you shells that change what your hands are worth, and what the other shells do. It plays the same cards at the next table, so bad luck is no excuse.
+
 Every table has the same analysis beside it. Make your move, and it shows what the others were worth. Tick **Show before I move** if you'd rather know first. Your moves stay listed with what each one cost you.
 
 The smaller tables ask for one decision a hand. Make your move and watch the first deal play out. The ranking shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
@@ -125,6 +127,7 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
 * [The card reader](src/duel/reader.rs) turns the printed text of a card file into the same kind of entry, and says which sentence stopped it. [The importer](src/duel/import.rs) builds a playable library from the result. Hero powers, tokens and nine classic decks, as lists of card ids, are in [a small file of our own](cards/classic.json).
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
+* [High Tide](src/tide/) is driven by data too. [A shell](cards/high-tide.json) lists when it acts and what it does, and shells act on each other from left to right. [The crab](src/tide/weigh.rs) plays its most promising moves out on the same reshuffled decks and keeps the one that beats the most tides.
 * [The learning layer](src/learn.rs) turns positions into numbers and moves into a fixed list, and runs a batch of games in parallel. It only shows what a player could see, which a test checks by dealing the hidden cards again. [Python](python/src/lib.rs) just passes the arrays on.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
@@ -137,7 +140,15 @@ target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 
 target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
 ```
 
-After each move the engine also names the [moments](src/duel/moments.rs) worth a remark, such as a lopsided fight, a missed win or a card the crab had been dreading. The page's crab reacts to those. It can also be given a temper, which is a preference among moves of nearly equal worth.
+High Tide has its own bench.
+
+```sh
+target/release/deckapod tide runs weigh/60 100         # How many tides does the sharp crab beat?
+target/release/deckapod tide gifts instinct 1000       # What is each shell worth to a new run?
+target/release/deckapod tide watch 60 1967             # Every move of one run
+```
+
+After each move of a duel the engine also names the [moments](src/duel/moments.rs) worth a remark, such as a lopsided fight, a missed win or a card the crab had been dreading. The page's crab reacts to those. It can also be given a temper, which is a preference among moves of nearly equal worth.
 
 Real cards work in the same commands. The file stays on your disk.
 
