@@ -83,6 +83,44 @@ async function speechless(code) {
     .concat(unknown.map((occasion) => `${occasion}: never comes up`));
 }
 
+// Card texts have to fit between the name and the numbers in the corners.
+async function crowded(page) {
+  await page.evaluate(() => {
+    location.hash = "duel";
+  });
+  const found = new Set();
+  const decks = page.locator("[name=mine]");
+  await decks.first().waitFor({ state: "attached" });
+  for (const deck of await decks.all()) {
+    await deck.check({ force: true });
+    const names = await page.locator(".deck-list").evaluate((list) => {
+      list.querySelector("details").open = true;
+      const range = document.createRange();
+      const boxes = (el) => {
+        range.selectNodeContents(el);
+        return [...range.getClientRects()];
+      };
+      const meet = (a, b) =>
+        a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+      const fits = (card) => {
+        const [text, name] = [".text", ".name"].map((part) => boxes(card.querySelector(part)));
+        const others = [...name, ...boxes(card.querySelector(".tribe"))];
+        for (const stat of card.querySelectorAll(".stat")) others.push(stat.getBoundingClientRect());
+        const edge = card.getBoundingClientRect();
+        return (
+          !text.some((line) => line.bottom > edge.bottom || others.some((other) => meet(line, other))) &&
+          !name.some((line) => line.left < edge.left || line.right > edge.right)
+        );
+      };
+      return [...list.querySelectorAll(".dcard")]
+        .filter((card) => !fits(card))
+        .map((card) => card.querySelector(".name").textContent);
+    });
+    for (const name of names) found.add(name);
+  }
+  return [...found];
+}
+
 const base = "https://example.test/";
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = false;
@@ -162,7 +200,8 @@ try {
     const slots = (text) => [...new Set(text.match(/\{\d+\}/g))].sort().join();
     const uneven = entries.filter(([key, value]) => slots(key) !== slots(value));
     const silent = await speechless(code);
-    const problems = lacks.size + stale.length + uneven.length + silent.length;
+    const full = await crowded(page);
+    const problems = lacks.size + stale.length + uneven.length + silent.length + full.length;
     console.log(`${name}${draft ? " (draft)" : ""}: ${problems ? `${problems} to fix` : "complete"}`);
     const list = (title, texts) => {
       if (texts.length) console.log(`\n${title}\n${texts.map((text) => `  ${text}`).join("\n")}`);
@@ -180,6 +219,7 @@ try {
       uneven.map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`),
     );
     list("The crab’s lines", silent);
+    list("Too much text on the card", full);
     failed ||= problems && !draft;
   }
 } finally {

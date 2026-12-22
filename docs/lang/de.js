@@ -889,7 +889,7 @@ export const cards = {
     "Stelle am Ende deines Zuges bei allen Verbündeten 2 Leben wieder her.",
   "Destroy an enemy unit.": "Vernichte eine feindliche Einheit.",
   "Guard. After this takes damage and survives, gain 3 armor.":
-    "Wache. Wenn diese Einheit Schaden nimmt und überlebt, erhalte 3 Rüstung.",
+    "Wache. Wenn diese Einheit Schaden überlebt, erhalte 3 Rüstung.",
   "Destroy all units.": "Vernichte alle Einheiten.",
   "Death: Deal 1 damage to a random enemy.": "Tod: Füge einem zufälligen Feind 1 Schaden zu.",
   "Destroy a friendly unit. Draw 2 cards.": "Vernichte eine eigene Einheit. Zieh 2 Karten.",
