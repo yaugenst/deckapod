@@ -102,6 +102,7 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [The hidden-card search](src/search.rs) picks moves in full games such as [Mau-Mau](src/classic/maumau.rs). It redeals what a player cannot see before every playout. A game only supplies its rules and a rough instinct.
 * [The combat model](src/engine/) resolves actions and effects. [Policies](src/policy.rs) choose from a [visible view](src/view.rs) that excludes hidden cards.
 * [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
+* [The card reader](src/duel/reader.rs) turns the printed text of a card file into the same kind of entry, and says which sentence stopped it. [The importer](src/duel/import.rs) builds a playable library from the result. Hero powers, tokens and nine classic decks, as lists of card ids, are in [a small file of our own](cards/classic.json).
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
@@ -111,6 +112,13 @@ To add a card to the duel, add an entry to the set. The engine checks it when it
 target/release/deckapod duel arena 1500 instinct 100   # Think for 1,500 iterations a move, or play on instinct
 target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 2
 target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
+```
+
+Real cards work in the same commands. The file stays on your disk.
+
+```sh
+target/release/deckapod duel read cards.json                   # Compare each printed text with what the duel plays
+target/release/deckapod duel --cards cards.json arena 200 instinct 72
 ```
 
 `arena` reports the score of the first player with a 95% margin, how each deck fared and whether the crab's forecasts came true.

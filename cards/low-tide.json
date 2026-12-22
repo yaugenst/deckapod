@@ -18,7 +18,7 @@
     { "id": "mudskipper", "name": "Mudskipper", "cost": 2, "body": [3, 1], "keys": ["rush"], "tribe": "fish", "art": "fish" },
     { "id": "lookout_gull", "name": "Lookout Gull", "cost": 2, "body": [1, 2], "tribe": "bird", "art": "gull", "play": [{ "draw": 1 }] },
     { "id": "reef_sentry", "name": "Reef Sentry", "cost": 2, "body": [2, 3], "keys": ["guard"], "tribe": "fish", "art": "puffer" },
-    { "id": "drummer", "name": "Deck Drummer", "cost": 2, "body": [2, 2], "aura": { "attack": { "n": 1, "neighbors": true } }, "art": "drum" },
+    { "id": "drummer", "name": "Deck Drummer", "cost": 2, "body": [2, 2], "aura": [{ "bonus": { "attack": 1, "to": "neighbors" } }], "art": "drum" },
     { "id": "harpooner", "name": "Harpooner", "cost": 3, "body": [3, 2], "aim": "units", "art": "harpoon", "play": [{ "damage": { "n": 2, "to": "picked" } }] },
     { "id": "surgeon", "name": "Ship’s Surgeon", "cost": 3, "body": [3, 3], "aim": "allies", "art": "bottle", "play": [{ "heal": { "n": 4, "to": "picked" } }] },
     { "id": "sea_witch", "name": "Sea Witch", "cost": 3, "body": [3, 3], "aim": "units", "art": "hat", "play": [{ "silence": "picked" }] },
@@ -36,7 +36,7 @@
 
     { "id": "hatch", "name": "Hatch", "kind": "spell", "cost": 1, "crew": "claw", "art": "eggs", "play": [{ "summon": { "card": "hatchling", "n": 2 } }] },
     { "id": "fiddler", "name": "Fiddler Crab", "cost": 2, "body": [2, 3], "tribe": "crab", "crew": "claw", "art": "crab", "on": [{ "when": "summon", "tribe": "crab", "do": [{ "buff": { "attack": 1, "to": "this" } }] }] },
-    { "id": "sergeant", "name": "Shore Sergeant", "cost": 3, "body": [2, 4], "tribe": "crab", "crew": "claw", "aura": { "attack": { "n": 1, "tribe": "crab" } }, "art": "helmet" },
+    { "id": "sergeant", "name": "Shore Sergeant", "cost": 3, "body": [2, 4], "tribe": "crab", "crew": "claw", "aura": [{ "bonus": { "attack": 1, "to": { "all": { "group": "other_ally_units", "tribe": "crab" } } } }], "art": "helmet" },
     { "id": "hermit", "name": "Hermit Crab", "cost": 3, "body": [3, 3], "keys": ["regrow"], "tribe": "crab", "crew": "claw", "art": "hermit" },
     { "id": "ambusher", "name": "Ambush Crab", "cost": 3, "body": [4, 2], "keys": ["stealth"], "tribe": "crab", "crew": "claw", "art": "crab" },
     { "id": "brood_mother", "name": "Brood Mother", "cost": 4, "body": [3, 5], "tribe": "crab", "crew": "claw", "art": "eggs", "on": [{ "when": "turn_end", "do": [{ "summon": { "card": "hatchling" } }] }] },
@@ -46,8 +46,8 @@
 
     { "id": "spark", "name": "Spark", "kind": "spell", "cost": 1, "aim": "characters", "crew": "storm", "art": "bolt", "play": [{ "damage": { "n": 2, "to": "picked" } }] },
     { "id": "storm_jelly", "name": "Storm Jelly", "cost": 2, "body": [1, 3], "tribe": "jelly", "crew": "storm", "art": "jelly", "on": [{ "when": "cast", "do": [{ "damage": { "n": 1, "to": { "random": "enemies" } } }] }] },
-    { "id": "undertow", "name": "Undertow", "kind": "spell", "cost": 2, "aim": "enemy_units", "crew": "storm", "art": "wave", "play": [{ "return": "picked" }] },
-    { "id": "weather_witch", "name": "Weather Witch", "cost": 3, "body": [2, 4], "crew": "storm", "aura": { "cheaper": { "n": 1, "kind": "spell" } }, "art": "hat" },
+    { "id": "undertow", "name": "Undertow", "kind": "spell", "cost": 2, "aim": "enemy_units", "crew": "storm", "art": "wave", "play": [{ "return": { "to": "picked" } }] },
+    { "id": "weather_witch", "name": "Weather Witch", "cost": 3, "body": [2, 4], "crew": "storm", "aura": [{ "cheaper": { "n": 1, "kind": "spell" } }], "art": "hat" },
     { "id": "read_tides", "name": "Read the Tides", "kind": "spell", "cost": 3, "crew": "storm", "art": "map", "play": [{ "draw": 2 }] },
     { "id": "cold_snap", "name": "Cold Snap", "kind": "spell", "cost": 3, "crew": "storm", "art": "ice", "play": [{ "freeze": { "all": "enemy_units" } }, { "draw": 1 }] },
     { "id": "lightning", "name": "Chain Lightning", "kind": "spell", "cost": 4, "aim": "characters", "crew": "storm", "art": "bolt", "play": [{ "damage": { "n": 6, "to": "picked" } }] },
