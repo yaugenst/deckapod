@@ -10,11 +10,22 @@ import { t } from "./text.js";
 import { shellArt } from "./tide/art.js";
 import { $, escapeHtml } from "./ui.js";
 
+// The first three get the big tables on the front page.
 export const catalog = {
   duel: {
     title: t`Duel`,
     description: t`Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.`,
     load: () => import("./duel/duel.js"),
+  },
+  hearthstone: {
+    title: "Hearthstone",
+    description: t`Bring your own card file and fight the crab with a deck you know.`,
+    load: () => import("./duel/hearthstone.js"),
+  },
+  tide: {
+    title: t`High Tide`,
+    description: t`Pile up poker hands against the sea and collect shells that bend the rules.`,
+    load: () => import("./tide/tide.js"),
   },
   maumau: {
     title: t`Mau-Mau`,
@@ -23,29 +34,24 @@ export const catalog = {
     raised: [3],
     load: () => import("./maumau.js"),
   },
-  tide: {
-    title: t`High Tide`,
-    description: t`Pile up poker hands against the sea and collect shells that bend the rules.`,
-    load: () => import("./tide/tide.js"),
-  },
   ...games,
-  hearthstone: {
-    title: "Hearthstone",
-    description: t`Bring your own card file and fight the crab with a deck you know.`,
-    cards: ["", "", ""],
-    load: () => import("./duel/hearthstone.js"),
-  },
   // Single boards and matchups in the older simulator. The Hearthstone table
   // links here.
   simulator: { title: "Hearthstone", within: "hearthstone" },
 };
 const listed = Object.entries(catalog).filter(([, { within }]) => !within);
 
-// The crews of the duel and what the tide brings in, dealt as a hand.
+// The crews of the duels and what the tide brings in, dealt as a hand.
 const emblem = (crew, art) => `<span class="emblem crew-${crew}">${glyph(art)}</span>`;
 const washed = (...look) => `<span class="ht-washed">${shellArt(look)}</span>`;
 const emblems = {
   duel: [emblem("storm", "bolt"), emblem("claw", "crab"), emblem("ghost", "ship"), emblem("deep", "turtle")],
+  hearthstone: [
+    emblem("mage", "bolt"),
+    emblem("warrior", "anchor"),
+    emblem("hunter", "gull"),
+    emblem("warlock", "squid"),
+  ],
   tide: [
     face("KH"),
     washed("nautilus", "#c8573a", "#fff0dc"),
