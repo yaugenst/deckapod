@@ -91,7 +91,7 @@ export function parlor(el) {
       crab.feel(...(won > 0 ? ["gloating", "clack"] : won < 0 ? ["angry", "slam"] : ["suspicious", "shrug"]));
       silent++;
       if (cost) say("sheet", { n: cost });
-      else if (notable && silent > 1) say(occasion, words);
+      else if (silent > (notable ? 1 : 2)) say(occasion, words);
     },
     leave() {
       crab?.remove();

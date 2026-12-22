@@ -34,7 +34,7 @@ The smaller tables ask for one decision a hand. Make your move and watch the fir
 * **Deep Wardens** hide behind walls until the whales arrive.
 * **Ghost Fleet** profits from its own losses.
 
-Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. It mostly keeps quiet until something happens. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
+Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. When it's losing, it may help itself to one extra card. Click that card in time and it has to put it back, or forbid it before the match. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
 
 An unfinished match stays in your browser's storage so you can resume it. It never leaves your machine.
 

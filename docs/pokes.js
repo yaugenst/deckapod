@@ -160,8 +160,9 @@ export function ticklish(el, { rig, feel, say, about }) {
         // Every poke is its first.
       }
       if (!words) return;
-      told[words[0]] = (told[words[0]] ?? 0) + 1;
-      say(...words, { force: true });
+      const [occasion, facts = {}] = words;
+      told[occasion] = (told[occasion] ?? 0) + 1;
+      say(occasion, facts, { force: true });
     },
     leave: () => clearInterval(outfit),
   };
