@@ -1,6 +1,6 @@
 //! An acting policy never receives a deck, an opponent hand or a random stream.
 //! Manual sequences, the policy and the menu all use these legality checks.
-use crate::catalog::{Class, Definitions, Kind, Resource, Tags};
+use crate::catalog::{Aim, Class, Definitions, Kind, Resource, Tags};
 use crate::state::*;
 use anyhow::{Result, bail, ensure};
 
@@ -181,14 +181,16 @@ impl View<'_> {
                     "{} is unavailable or unaffordable",
                     self.cat[h.card.def].name
                 );
-                let key = self.cat[h.card.def].key.as_str();
+                let d = &self.cat[h.card.def];
+                let (key, aim) = (d.key.as_str(), d.profile.aim);
                 ensure!(
-                    self.targeted(h.card) == target.is_some() || key == "EDR_813",
+                    self.targeted(h.card) == target.is_some() || key == "EDR_813" || aim.is_some(),
                     "Check the target for {}",
                     self.cat[h.card.def].name
                 );
                 if let Some(t) = target {
-                    if self.requires_minion(h.card) || key == "EDR_813" {
+                    if self.requires_minion(h.card) || key == "EDR_813" || aim == Some(Aim::Minion)
+                    {
                         ensure!(
                             matches!(t, Character::Minion(_)),
                             "A minion target is required"
@@ -199,7 +201,10 @@ impl View<'_> {
                         );
                     }
                     ensure!(self.exposed(t), "Target is hidden, missing or dormant");
-                    if let Character::Minion(i) = t {
+                    // Only spells respect Elusive.
+                    if let Character::Minion(i) = t
+                        && (aim.is_none() || d.kind == Kind::Spell)
+                    {
                         ensure!(
                             self.can_target_minion(h.card, self.enemy.unit(i).unwrap()),
                             "Elusive or ineligible target"

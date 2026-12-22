@@ -10,6 +10,7 @@ use crate::{
     plans,
     request::{Request, alias},
     state::*,
+    table,
 };
 use Side::Us;
 use anyhow::{Context, Result, ensure};
@@ -48,25 +49,6 @@ pub(crate) fn read(study: &Study, q: &Request) -> Result<Value> {
         answer["keep"] = json!(slots.into_iter().map(|i| i + 1).collect::<Vec<_>>());
     }
     Ok(answer)
-}
-
-pub(crate) fn snapshot(w: &World<'_>) -> Value {
-    let players = BOTH.map(|s| {
-        let p = &w[s];
-        let board: Vec<_> = p
-            .board
-            .iter()
-            .map(|u| {
-                json!({
-                    "id":u.id,"card":w.cat[u.card.def].key,"attack":u.card.attack,"hp":u.hp,
-                    "tags":u.card.tags.iter_names().map(|(name,_)|name).collect::<Vec<_>>()
-                })
-            })
-            .collect();
-        json!({"side":s,"hp":p.hp,"armor":p.armor,"corpses":p.corpses,"husk":p.husk,
-            "hand":w.players[s as usize].hand.len(),"board":board})
-    });
-    json!(players)
 }
 
 #[derive(Default, Serialize)]
@@ -204,7 +186,12 @@ pub(crate) fn compare(study: &Study, q: &Request) -> Result<Value> {
     );
     let plans = lines
         .iter()
-        .map(|line| plans::parse(view, line).with_context(|| format!("Invalid line {line:?}")))
+        .map(|line| {
+            let mut plan =
+                plans::parse(view, line).with_context(|| format!("Invalid line {line:?}"))?;
+            plan.lenient = q.lenient;
+            Ok(plan)
+        })
         .collect::<Result<Vec<_>>>()?;
     let mut summary = Summary::new(lines.into_iter().zip(plans.iter().map(|p| p.label.clone())));
     paired::visit(
@@ -215,13 +202,15 @@ pub(crate) fn compare(study: &Study, q: &Request) -> Result<Value> {
             let mut w = position.deal(seed)?;
             if q.trace && seed == q.seed {
                 w.trace = Some(vec![]);
+                w.frames = q.frames;
+                w.frame();
             }
             Ok(w)
         },
         |mut w, plan| {
             plans::play(&mut w, plan, q.style)
                 .with_context(|| format!("Check line {}", plan.label))?;
-            let after = w.trace.as_ref().map(|_| snapshot(&w));
+            let after = w.trace.as_ref().map(|_| w.snapshot());
             let present = !w[Us].board.is_empty();
             let mut f = Immediate {
                 win_now: usize::from(w.outcome == Outcome::Win),
@@ -259,15 +248,12 @@ pub(crate) fn compare(study: &Study, q: &Request) -> Result<Value> {
     answer["families"] = json!(position.belief.families);
     answer["watch"] = watch(&study.cat, &position.belief, q)?;
     if q.trace {
-        answer["before"] = snapshot(&position.base);
+        answer["before"] = position.base.snapshot();
         // Keep displayed costs and legality in sync with the same acting view
         // used by the policy. No sampled opponent hand enters this report.
-        answer["held"] = Value::Array(view.hand.iter().map(|h|{
-            let c = h.card;
-            let d = &view.cat[c.def];
-            json!({"card":d.key,"type":d.kind,"cost":view.cost(c),"playable":view.playable(c),
-                "attack":c.attack,"health":c.health,"tags":c.tags.iter_names().map(|(name,_)|name).collect::<Vec<_>>()})
-        }).collect());
+        answer["held"] = (view.hand.iter())
+            .map(|h| table::held(view, h.card))
+            .collect();
     }
     Ok(answer)
 }

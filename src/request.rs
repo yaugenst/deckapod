@@ -53,7 +53,7 @@ pub(crate) fn balanced() -> Style {
     Style::Balanced
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct Request {
     pub vs: Class,
@@ -127,6 +127,15 @@ pub(crate) struct Request {
     pub horizon: Option<usize>,
     #[serde(default)]
     pub trace: bool,
+    /// Add the table after every action to the trace.
+    #[serde(default)]
+    pub frames: bool,
+    /// Show the first line's result and the moves that are legal after it.
+    #[serde(default)]
+    pub explore: bool,
+    /// Drop the steps that a particular deal made impossible.
+    #[serde(default)]
+    pub lenient: bool,
     #[serde(default = "balanced")]
     pub style: Style,
     #[serde(default = "balanced")]

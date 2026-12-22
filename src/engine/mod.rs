@@ -13,6 +13,7 @@ use crate::view::{Cost, View};
 use anyhow::{Result, ensure};
 use rand::{Rng, SeedableRng, rngs::StdRng, seq::IndexedRandom};
 use serde::Serialize;
+use serde_json::{Value, json};
 use std::ops::{Index, IndexMut};
 
 #[derive(Clone, Debug)]
@@ -90,6 +91,11 @@ pub enum Event {
     End {
         side: Side,
     },
+    /// The visible table after an action, for stepping through one game.
+    Table {
+        players: Value,
+        hand: Vec<String>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -108,6 +114,8 @@ pub struct World<'a> {
     pub deaths: u16,
     pub outcome: Outcome,
     pub trace: Option<Vec<Event>>,
+    /// Record the table after every action as well as the events.
+    pub frames: bool,
     pub gaps: Vec<(CardId, Fidelity)>,
     pub replies: Vec<CardId>,
     pub record_replies: bool,
@@ -117,6 +125,7 @@ pub struct World<'a> {
 }
 
 pub use choices::Pools;
+pub use effects::SCRIPTED;
 impl Index<Side> for World<'_> {
     type Output = Public;
     fn index(&self, side: Side) -> &Public {
@@ -142,6 +151,7 @@ impl<'a> World<'a> {
             next: 0,
             rng: StdRng::seed_from_u64(seed),
             trace: None,
+            frames: false,
             gaps: vec![],
             delayed: vec![],
             replies: vec![],
@@ -183,6 +193,43 @@ impl<'a> World<'a> {
     fn emit(&mut self, event: Event) {
         if let Some(log) = &mut self.trace {
             log.push(event);
+        }
+    }
+
+    /// Both sides of the table. Only our own hand is ever listed by card.
+    pub(crate) fn snapshot(&self) -> Value {
+        let players = BOTH.map(|s| {
+            let p = &self[s];
+            let board: Vec<_> = p
+                .board
+                .iter()
+                .map(|u| {
+                    json!({
+                        "id":u.id,"card":self.cat[u.card.def].key,"attack":u.card.attack,"hp":u.hp,
+                        "health":u.card.health,"frozen":u.frozen,"dormant":u.dormant,"silent":u.silent,
+                        "tags":u.card.tags.iter_names().map(|(name,_)|name).collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            let weapon = p.weapon.map(|w| {
+                json!({"card":self.cat[w.def].key,"attack":w.attack,"durability":w.durability})
+            });
+            json!({"side":s,"hp":p.hp,"armor":p.armor,"corpses":p.corpses,"husk":p.husk,
+                "mana":p.mana,"crystals":p.crystals,"attack":p.attack(self.cat),"weapon":weapon,
+                "hand":self.players[s as usize].hand.len(),"board":board})
+        });
+        json!(players)
+    }
+
+    pub(crate) fn frame(&mut self) {
+        if self.frames {
+            let players = self.snapshot();
+            let hand = self.players[Side::Us as usize]
+                .hand
+                .iter()
+                .map(|h| self.cat[h.card.def].key.clone())
+                .collect();
+            self.emit(Event::Table { players, hand });
         }
     }
 
@@ -316,6 +363,7 @@ impl<'a> World<'a> {
         }
         // A whole attack (including forced follow-ups) resolves before this.
         self.settle(s);
+        self.frame();
         if action == Action::End {
             self.side = s.other();
         }
@@ -357,10 +405,11 @@ impl<'a> World<'a> {
             .position(|&(who, when, _, _)| who == s && when <= turn)
         {
             let (_, _, k, e) = self.delayed.remove(i);
-            self.effect(s, k, None, e, true);
+            self.effect(s, k, None, e, None, true);
         }
         self.draw(s);
         self.settle(s);
+        self.frame();
     }
 
     fn power(&mut self, s: Side) {

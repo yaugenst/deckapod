@@ -493,3 +493,23 @@ fn power_trigger_works_for_played_and_summoned_bodies() {
         assert!(w.gaps.is_empty());
     });
 }
+
+#[test]
+fn every_card_named_in_the_rules_is_listed_as_scripted() {
+    let rules = [
+        include_str!("effects.rs"),
+        include_str!("combat.rs"),
+        include_str!("mod.rs"),
+        include_str!("../view.rs"),
+        include_str!("../state.rs"),
+    ];
+    for text in rules
+        .iter()
+        .flat_map(|source| source.split('"').skip(1).step_by(2))
+    {
+        let id = text.contains('_')
+            && text.starts_with(|c: char| c.is_ascii_uppercase())
+            && text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+        assert!(!id || SCRIPTED.contains(&text), "{text}");
+    }
+}
