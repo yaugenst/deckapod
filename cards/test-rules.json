@@ -14,6 +14,7 @@
     { "id": "smith", "name": "Smith", "cost": 3, "body": [2, 3], "art": "", "aura": [{ "weapon": { "n": 2, "have": { "each": { "group": "this", "damaged": true } } } }] },
     { "id": "sage", "name": "Sage", "cost": 2, "body": [1, 2], "art": "", "aura": [{ "spells": 1 }] },
     { "id": "bolt", "name": "Bolt", "kind": "spell", "cost": 1, "overload": 2, "art": "", "aim": "characters", "play": [{ "damage": { "n": 3, "to": "picked" } }] },
+    { "id": "quake", "name": "Quake", "kind": "spell", "cost": 4, "art": "", "play": [{ "damage": { "n": 3, "to": { "all": "enemy_units" } } }] },
     { "id": "shards", "name": "Shards", "kind": "spell", "cost": 1, "art": "", "play": [{ "split": { "n": 3, "among": "enemies" } }] },
     { "id": "ambush", "name": "Ambush", "kind": "spell", "cost": 1, "art": "", "aim": "characters", "play": [{ "if": { "have": "played", "at_least": 1, "then": [{ "damage": { "n": 4, "to": "picked" } }], "else": [{ "damage": { "n": 2, "to": "picked" } }] } }] },
     { "id": "ghostly", "name": "Ghostly", "cost": 2, "body": [2, 2], "keys": "elusive", "art": "" },

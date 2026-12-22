@@ -1,5 +1,6 @@
 use super::{
     arena::{Bot, think},
+    moments::{Recap, Story, win},
     rules::Event,
     *,
 };
@@ -645,4 +646,165 @@ fn hidden_secrets_are_guessed_among_the_secrets_left() {
         assert_eq!(all(&before), all(&g));
     }
     assert_eq!(seen.len(), 4);
+}
+
+/// Follow a line of moves and collect the moments of each.
+fn told(g: &mut Duel, story: &mut Story, actions: &[Action]) -> Vec<Vec<serde_json::Value>> {
+    let mut out = vec![];
+    for &action in actions {
+        let before = *g;
+        let mut events: Vec<Event> = vec![];
+        g.play(action, &mut events).unwrap();
+        out.push(story.watch(&before, action, false, &events, g));
+    }
+    out
+}
+fn kinds(moments: &[serde_json::Value]) -> Vec<&str> {
+    moments
+        .iter()
+        .map(|m| m["kind"].as_str().unwrap())
+        .collect()
+}
+fn deal(g: &mut Duel, seat: u8, key: &str) -> u8 {
+    let card = Card::new(id_in(g.lib, key), Origin::Deck);
+    g.player_mut(seat).hand.push(card);
+    g.player(seat).hand.len() as u8 - 1
+}
+
+#[test]
+fn quiet_moves_pass_without_a_word() {
+    let mut g = table();
+    let unit = put(&mut g, 0, "old_snapper");
+    let mut story = Story::new(&g);
+    let steps = [Action::Attack(Who::Unit(unit), Who::Hero(1)), Action::End];
+    for moments in told(&mut g, &mut story, &steps) {
+        assert!(moments.is_empty(), "{moments:?}");
+    }
+}
+
+#[test]
+fn a_veteran_is_missed_and_a_bad_fight_is_noticed() {
+    let mut g = arena();
+    let hero = put(&mut g, 0, "plain");
+    g.unit_mut(hero).unwrap().attack = 9;
+    g.unit_mut(hero).unwrap().health = 9;
+    let foes: Vec<_> = (0..3).map(|_| put(&mut g, 1, "plain")).collect();
+    let mut story = Story::new(&g);
+    for &foe in &foes {
+        g.unit_mut(hero).unwrap().swings = 0;
+        told(
+            &mut g,
+            &mut story,
+            &[Action::Attack(Who::Unit(hero), Who::Unit(foe))],
+        );
+    }
+    assert!(body(&g, hero).is_some());
+    let giant = put(&mut g, 1, "plain");
+    g.unit_mut(giant).unwrap().attack = 9;
+    g.unit_mut(giant).unwrap().health = 20;
+    g.unit_mut(hero).unwrap().swings = 0;
+    let last = Action::Attack(Who::Unit(hero), Who::Unit(giant));
+    let moments = told(&mut g, &mut story, &[last]).remove(0);
+    let fall = moments.iter().find(|m| m["kind"] == "fall").unwrap();
+    assert_eq!((&fall["kills"], &fall["who"]), (&3.into(), &"you".into()));
+    assert_eq!(fall["by"]["id"], format!("u{giant}"));
+    let trade = moments.iter().find(|m| m["kind"] == "trade").unwrap();
+    assert!(trade["gain"].as_f64() < Some(0.));
+}
+
+#[test]
+fn close_calls_and_looming_defeat_are_told_once() {
+    let mut g = arena();
+    g.players[1].health = 7;
+    let units: Vec<_> = (0..3).map(|_| put(&mut g, 0, "plain")).collect();
+    for &uid in &units {
+        g.unit_mut(uid).unwrap().attack = 3;
+    }
+    let mut story = Story::new(&g);
+    let hit = |uid| Action::Attack(Who::Unit(uid), Who::Hero(1));
+    let steps = [
+        hit(units[0]),
+        hit(units[1]),
+        Action::End,
+        Action::End,
+        Action::End,
+    ];
+    let told = told(&mut g, &mut story, &steps);
+    assert!(kinds(&told[0]).is_empty());
+    assert_eq!(kinds(&told[1]), ["close"]);
+    assert_eq!(
+        (&told[1][0]["who"], &told[1][0]["health"]),
+        (&"you".into(), &1.into())
+    );
+    assert!(kinds(&told[2]).contains(&"threat"));
+    assert!(told[3..].iter().all(|m| !kinds(m).contains(&"threat")));
+}
+
+#[test]
+fn the_computer_fears_a_card_without_knowing_your_hand() {
+    // The computer owns the board, and one card in your list sweeps it.
+    let position = |held: &str, left: &str| {
+        let mut g = arena();
+        for _ in 0..5 {
+            let foe = put(&mut g, 1, "plain");
+            g.unit_mut(foe).unwrap().attack = 5;
+        }
+        g.players[0].deck[0] = id_in(g.lib, left);
+        deal(&mut g, 0, held);
+        act(&mut g, Action::End);
+        g
+    };
+    let mut seen = vec![];
+    for (held, left) in [("quake", "plain"), ("plain", "quake")] {
+        let mut g = position(held, left);
+        let mut story = Story::new(&g);
+        let end = told(&mut g, &mut story, &[Action::End]).remove(0);
+        let fear = end.iter().find(|m| m["kind"] == "fear").unwrap();
+        assert_eq!(fear["card"], serde_json::json!(id_in(g.lib, "quake")));
+        seen.push(fear.clone());
+        let i = g.players[0]
+            .hand
+            .iter()
+            .position(|c| c.def == id_in(g.lib, "quake"));
+        let next = match i {
+            Some(i) => Action::Play(i as u8, None, 0),
+            None => Action::End,
+        };
+        let after = told(&mut g, &mut story, &[next]).remove(0);
+        let word = if i.is_some() { "dreaded" } else { "relief" };
+        assert!(kinds(&after).contains(&word), "{after:?}");
+    }
+    assert_eq!(
+        seen[0], seen[1],
+        "It must not matter where the card really is"
+    );
+}
+
+#[test]
+fn a_sure_win_is_found_and_a_lucky_one_is_not() {
+    let mut g = arena();
+    g.players[1].health = 6;
+    let unit = put(&mut g, 0, "plain");
+    g.unit_mut(unit).unwrap().attack = 3;
+    assert!(win(&g).is_none());
+    deal(&mut g, 0, "bolt");
+    let line = win(&g).expect("three from the unit and three from the bolt");
+    let mut world = g;
+    for &action in &line {
+        act(&mut world, action);
+    }
+    assert_eq!(world.outcome, Outcome::Won(0));
+    // Passing instead is what the look back finds.
+    let mut recap = Recap::new(&[(g, Action::End)], false, 5);
+    recap.run(200);
+    recap.focus();
+    recap.run(200);
+    let moments = recap.moments(&|_, action| format!("{action:?}").into());
+    assert_eq!(moments[0]["kind"], "missed_win");
+    assert_eq!(moments[0]["private"], true);
+    // A guard in the way that the bolt cannot remove as well.
+    let wall = put(&mut g, 1, "plain");
+    let wall = g.unit_mut(wall).unwrap();
+    (wall.health, wall.keys) = (9, Keys::GUARD);
+    assert!(win(&g).is_none());
 }

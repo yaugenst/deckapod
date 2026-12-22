@@ -114,6 +114,8 @@ target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 
 target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
 ```
 
+After each move the engine also names the [moments](src/duel/moments.rs) worth a remark, such as a lopsided fight, a missed win or a card the crab had been dreading. The page's crab reacts to those. It can also be given a temper, which is a preference among moves of nearly equal worth.
+
 Real cards work in the same commands. The file stays on your disk.
 
 ```sh

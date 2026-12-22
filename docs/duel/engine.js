@@ -31,9 +31,32 @@ const handlers = {
     return JSON.parse(match.view());
   },
   act: ({ index }) => JSON.parse(match.act(index)),
-  respond({ iterations }) {
+  // `lean` gives the crab a preference among moves that are about as good:
+  // { slack, face, trade, show, guard, grudge }.
+  respond({ iterations, lean }) {
     think(iterations);
-    return JSON.parse(match.respond());
+    return JSON.parse(match.respond(lean ? JSON.stringify(lean) : ""));
+  },
+  // The crab draws a card it has no right to. Until its next move, `caught` puts
+  // it back and answers with the view.
+  cheat: () => JSON.parse(match.cheat()),
+  caught: () => JSON.parse(match.caught()),
+  // Moments of your last turn that take some thought to notice.
+  recap({ within = 300 }) {
+    const recap = match.recap();
+    try {
+      const start = performance.now();
+      const until = (part) => {
+        do recap.run(25);
+        while (performance.now() - start < within * part);
+      };
+      until(0.5);
+      recap.focus();
+      until(1);
+      return JSON.parse(recap.moments());
+    } finally {
+      recap.free();
+    }
   },
   hint({ iterations }) {
     think(iterations);

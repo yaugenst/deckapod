@@ -9,6 +9,7 @@ pub mod import;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod lab;
 mod list;
+mod moments;
 mod reader;
 mod rules;
 pub mod table;
@@ -421,6 +422,17 @@ impl Duel {
     fn unit_mut(&mut self, uid: u16) -> Option<&mut Unit> {
         let (seat, slot) = self.find(uid)?;
         Some(&mut self.player_mut(seat).board[slot])
+    }
+
+    /// Move the next card of the deck to the hand, outside of any rule. False if
+    /// there is no card or no room.
+    fn slip(&mut self, seat: u8) -> bool {
+        let p = self.player_mut(seat);
+        if p.hand.full() {
+            return false;
+        }
+        let card = p.deck.pop();
+        card.is_some_and(|id| p.hand.push(Card::new(id, Origin::Deck)))
     }
 
     /// Attack including temporary bonuses and other units' auras.

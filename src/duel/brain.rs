@@ -84,7 +84,7 @@ pub fn estimate(g: &Duel, weights: &[f32; FEATURES]) -> f32 {
 }
 
 /// What a unit is worth on the board, in rough mana-free stat points.
-fn worth(g: &Duel, seat: u8, slot: usize) -> f32 {
+pub(super) fn worth(g: &Duel, seat: u8, slot: usize) -> f32 {
     let u = &g.player(seat).board[slot];
     let def = &g.lib[u.def];
     let extra = !u.silent && (!def.on.is_empty() || !def.aura.is_empty());
