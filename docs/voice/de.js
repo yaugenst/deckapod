@@ -110,6 +110,63 @@ export const lines = {
     "Tote Matrosen. Zwei von denen haben hier noch einen Deckel offen.",
     "Gespenster also. Die sind durchsichtig und schummeln TROTZDEM.",
   ],
+  // With real cards it knows your class, and dresses up as its own.
+  yourWarlock: [
+    "Hexenmeister. Du zahlst mit deinem eigenen Leben. Ich hätte dir einen DECKEL gemacht.",
+    "Dämonen am Tisch. Meinetwegen. Aber mit Untersetzer.",
+  ],
+  yourHunter: [
+    "Jäger also. Alles, was du hast, hat Zähne. Hast du die VORHER gefüttert?",
+    "Keine Haustiere. Steht an der Tür. … WIE viele Haustiere?",
+  ],
+  yourWarrior: [
+    "Krieger. So viel Rüstung. Ich bin mit meiner GEBOREN.",
+    "Waffen bitte in den Schirmständer. Alle. Ich warte.",
+  ],
+  yourDruid: [
+    "Druide. Du wirst nachher ein Bär. Bitte ein STUBENREINER Bär.",
+    "Druide. Red nicht mit meinem Seetang. Der hatte ein schweres Jahr.",
+  ],
+  yourRogue: [
+    "Schurke. Ich zähle jetzt die Löffel. Jetzt. Vor deinen Augen.",
+    "Du bist Schurke? Mir fehlt nämlich ein Hut.",
+  ],
+  yourMage: [
+    "Magier. Kein Feuer bei den Gardinen. Und keins bei MIR.",
+    "Magier. Falls ich nachher ein Schaf bin, will ich das schriftlich.",
+  ],
+  yourShaman: [
+    "Schamane. Du zahlst erst NÄCHSTEN Zug? Günther, können WIR das auch?",
+    "Totems. Auf dem guten Filz.",
+  ],
+  yourPriest: [
+    "Priester. Du klaust mir gleich das Personal und bist auch noch NETT dabei.",
+    "Versteckt euch! ALLE! Da sitzt ein Priester!",
+  ],
+  yourPaladin: [
+    "Paladin. Wie das glänzt. Ich kann mich in dir spiegeln. Ich sehe fantastisch aus.",
+    "Paladin. Du verzeihst mir das hier alles, ja? Du musst. Das ist dein Beruf.",
+  ],
+  yourDeathknight: [
+    "Todesritter. Der letzte hat Fußspuren aus EIS hinterlassen. Rat mal, wer ausgerutscht ist.",
+    "Du weckst die Toten? Lass mal. Einigen schulde ich noch Geld.",
+  ],
+  yourDemonhunter: ["Dämonenjäger. Mit Augenbinde. Am Kartentisch. Na dann. Zieh eine Karte."],
+  asWarlock: ["Heute bin ich Hexenmeister. Die Kerzen sind fürs Ritual. Und die Stromrechnung war hoch."],
+  asHunter: ["Heute bin ich Jäger. Das sind meine wilden Tiere. Das da ist Günther im Mantel."],
+  asWarrior: ["Heute bin ich Krieger. Die Hörner sind vom Karneval. Die WUT ist echt."],
+  asDruid: ["Heute bin ich Druide. Ich bin eins mit dem Wald. Ich habe noch nie einen Wald GESEHEN."],
+  asRogue: ["Heute bin ich Schurke. In meinem Hut steckt keine Karte. Die gehört dem Hut."],
+  asMage: ["Heute bin ich Magier. Sieben Jahre studiert. Minuten. Sieben Minuten. Volkshochschule."],
+  asShaman: ["Heute bin ich Schamane. Die Wolke war dabei. Es regnet auf mich. Unter WASSER."],
+  asPriest: [
+    "Heute bin ich Priester. Der Heiligenschein ist echt. Das ist kein Draht. Das ist ein dünner Segen.",
+  ],
+  asPaladin: [
+    "Heute bin ich Paladin. Das ist ein Helm. Das ist kein Putzeimer. Den Henkel bitte ignorieren.",
+  ],
+  asDeathknight: ["Heute bin ich Todesritter. Eiskalt. Gnadenlos. Mit Kopfschmerzen. Daher der Beutel."],
+  asDemonhunter: ["Heute bin ich Dämonenjäger. Die Augenbinde sitzt etwas tief. Meine Augen sind hier OBEN."],
 
   // ── Its own creatures ────────────────────────────────────────
   // One that had been around for a while, or had done something, is dead.
@@ -277,6 +334,86 @@ export const lines = {
     "{unit} macht {n} Schaden. Und mir die Steuer.",
   ],
   kill: ["{card} ist weg. Die nächste Runde geht auf {unit}.", "Tschüs, {card}. {unit}, Scheren abputzen."],
+
+  // ── Tricks of real cards ─────────────────────────────────────
+  // Someone hides a secret. The crab must not say what its own is.
+  yourSecret: [
+    "Was liegt da drunter? … Ist das für mich?",
+    "Du hast was versteckt. Ich hab’s GESEHEN. Ich mache das beruflich.",
+    "Ein Fragezeichen. Auf MEINEM Tisch. Ich tippe auf Bombe. Oder Nudelsalat.",
+  ],
+  secret: [
+    "Das ist eine Serviette. Nicht unter die Serviette gucken.",
+    "Da liegt nichts. Da bewahre ich mein Nichts auf.",
+    "Ein Geheimnis! Ich gebe dir einen Tipp. Nein. Günther sagt nein.",
+  ],
+  // And it goes off.
+  sprung: [
+    "{card}! Das lag DA! Ich habe die ganze Zeit draufgeguckt!",
+    "DAS war das also. {card}. Ich hatte auf Suppe getippt.",
+    "{card}?! Wer versteckt denn so was? Wer hat dich ERZOGEN?",
+  ],
+  trap: [
+    "ÜBERRASCHUNG! {card}! Ich hätte es fast zweimal verraten!",
+    "{card}! Die ganze Zeit! Hast du die Spannung gespürt? Ich hatte SO eine Spannung!",
+  ],
+  // One of its people changes sides, comes back to hurt it, or dies over there.
+  poached: [
+    "{unit}? {unit}! Komm zurück! Du MAGST die doch gar nicht!",
+    "Du kannst {unit} nicht einfach MITNEHMEN! {unit} hat hier einen Spind!",
+    "Schön. Geh, {unit}. Aber die Stempelkarte bleibt hier. … Und der Hut.",
+  ],
+  betrayed: [
+    "{unit}! {n} Schaden! Ich war beim SCHLÜPFEN dabei!",
+    "{unit}, ich bin’s! ICH bin’s– AUA!",
+    "{unit}. Und ich habe jedes Jahr eine Geburtstagskarte geschickt.",
+  ],
+  poachedFall: [
+    "{unit} ist auf der falschen Seite gefallen. Beerdigt wird trotzdem hier. Bring Kuchen mit.",
+    "Ich hatte {unit} längst verziehen. Ich wollte es am Donnerstag sagen.",
+  ],
+  adopted: [
+    "{card}? Nein. Du siehst mir eher nach {unit} aus.",
+    "Du heißt jetzt {unit}. Steht schon am Spind.",
+    "{card}, sagen die Papiere. {unit}, sagen wir. Papiere liest hier keiner.",
+  ],
+  // Turned into something else. It keeps its name.
+  sheep: [
+    "{unit}?! Was haben die mit dir GEMACHT?",
+    "{unit} ist jetzt: {card}. Wir unterstützen das. Keiner glotzt.",
+    "Das ist immer noch {unit}. Die Augen erkenne ich überall. … Sind das Augen?",
+  ],
+  yourSheep: ["So. {into}. Schon viel besser als {card}.", "{card}? Nie gehört. Ich sehe nur {into}."],
+  sentBack: [
+    "{unit}, wieso bist du zurück? Deine Schicht geht bis sechs.",
+    "Wer hat {unit} nach Hause geschickt? {unit} hatte GERADE erst eingestempelt.",
+  ],
+  silenced: [
+    "{unit} sagt nichts mehr. Du hast {unit} kaputt gemacht. So viele schöne Geschichten.",
+    "Du sagst {unit}, dass hier Ruhe ist? In MEINER Spielbank?",
+  ],
+  chilled: [
+    "Du hast {unit} eingefroren! {unit} ist ein SOMMERTYP!",
+    "Holt mal jemand {unit} eine Decke? Eine trockene. … Wir haben keine trockene.",
+  ],
+  // Weapons, and heroes who do their own hitting.
+  yourWeapon: ["{card} kommt bitte in den Schirmständer.", "{card}? Ist das echt? Ist das VERSICHERT?"],
+  armed: [
+    "{card}. Lag in der Garderobe. Wer’s findet, dem gehört’s.",
+    "{card}! Ich weiß nicht, wo da vorne ist. ALLE ZURÜCKTRETEN.",
+  ],
+  slapped: [
+    "Du haust mich SELBST? {n} Schaden? Dafür hat man doch PERSONAL!",
+    "{card}! Mitten ins GESICHT! Die Delle bleibt drin. Als Beweis!",
+  ],
+  swung: [
+    "{n} Schaden! Ich! Höchstpersönlich! Haben das alle gesehen?",
+    "{card} macht {n} Schaden. Ich habe mir was gezerrt. Das war es wert.",
+  ],
+  yourDiscard: [
+    "{card}? Einfach WEGGEWORFEN? Andere Krabben hungern!",
+    "{card} liegt jetzt in der Tonne. Ich gucke später mal in die Tonne.",
+  ],
 
   // ── The extra card ───────────────────────────────────────────
   cheat: [

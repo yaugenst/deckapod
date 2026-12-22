@@ -112,6 +112,56 @@ export const lines = {
     "Dead sailors. At least two of them owe me money.",
     "Ghosts, is it? They cheat, you know. They’re see-through and they still cheat.",
   ],
+  // With real cards it knows your class, and dresses up as its own.
+  yourWarlock: [
+    "A warlock. You pay with your own health. I’d have offered you a TAB.",
+    "Demons at the table. Fine. Coasters, please.",
+  ],
+  yourHunter: [
+    "A hunter. Everything you own has teeth. Did you feed them BEFORE you came?",
+    "No pets. That’s the rule. …How many pets?",
+  ],
+  yourWarrior: [
+    "A warrior. All that armor. I was BORN with mine.",
+    "Weapons go in the umbrella stand. All of them. I’ll wait.",
+  ],
+  yourDruid: [
+    "A druid. You’ll be a bear later. Please be a HOUSETRAINED bear.",
+    "A druid. Don’t talk to my seaweed. It’s had a hard year.",
+  ],
+  yourRogue: [
+    "A rogue. I’m going to count the spoons. Now. While you watch.",
+    "You’re a rogue? I’m missing a hat.",
+  ],
+  yourMage: [
+    "A mage. No fireballs near the curtains. No fireballs near ME.",
+    "A mage. If I’m a sheep by the end of this, I want it in writing.",
+  ],
+  yourShaman: ["A shaman. You pay for things NEXT turn? Kevin, can WE do that?", "Totems. On my good felt."],
+  yourPriest: [
+    "A priest. You’ll steal my people and be NICE about it.",
+    "Hide the staff. ALL the staff. It’s a priest.",
+  ],
+  yourPaladin: [
+    "A paladin. So shiny. I can see myself in you. I look fantastic.",
+    "A paladin. You’ll forgive me for all this, right? You have to. It’s your job.",
+  ],
+  yourDeathknight: [
+    "A death knight. The last one left footprints of ICE. Guess who slipped.",
+    "You raise the dead? I owe some of them money. Let’s not.",
+  ],
+  yourDemonhunter: ["A demon hunter. In a blindfold. At a card table. Go on. Pick a card."],
+  asWarlock: ["Tonight I’m a warlock. The candles are for the ritual. And the power’s out."],
+  asHunter: ["Tonight I’m a hunter. These are my beasts. That one is Kevin in a coat."],
+  asWarrior: ["Tonight I’m a warrior. The horns are fake. The RAGE is real."],
+  asDruid: ["Tonight I’m a druid. I’m one with the forest. I’ve never SEEN a forest."],
+  asRogue: ["Tonight I’m a rogue. There’s no card in my hat. That’s the hat’s own card."],
+  asMage: ["Tonight I’m a mage. I studied for seven years. Minutes. Seven minutes."],
+  asShaman: ["Tonight I’m a shaman. The cloud came with it. It’s raining on me. Under WATER."],
+  asPriest: ["Tonight I’m a priest. The halo is real. That’s not a wire. That’s a thin blessing."],
+  asPaladin: ["Tonight I’m a paladin. This is a helmet. It is not a bucket. Ignore the handle."],
+  asDeathknight: ["Tonight I’m a death knight. Cold. Merciless. With a headache. Hence the bag."],
+  asDemonhunter: ["Tonight I’m a demon hunter. The blindfold is a bit low. My eyes are up HERE."],
 
   // ── Its own creatures ────────────────────────────────────────
   // One that had been around for a while, or had done something, is dead.
@@ -254,6 +304,89 @@ export const lines = {
     "{unit} does {n}. {unit} does crosswords, too.",
   ],
   kill: ["{unit} got {card}. Drinks are on {unit}.", "Goodbye, {card}. {unit}, wipe your claws."],
+
+  // ── Tricks of real cards ─────────────────────────────────────
+  // Someone hides a secret. The crab must not say what its own is.
+  yourSecret: [
+    "What’s under there? …Is it for me?",
+    "You hid something. I SAW you. I hide things for a living.",
+    "A question mark. On MY table. I have three guesses, and they’re all ‘bomb’.",
+  ],
+  secret: [
+    "That’s a napkin. Don’t look under the napkin.",
+    "Nothing to see there. That’s just where I keep my nothing.",
+    "A secret! I’ll give you a hint. No. No, I won’t. Kevin said no.",
+  ],
+  // And it goes off.
+  sprung: [
+    "{card}! It was right THERE! I looked at it the whole time!",
+    "So THAT’S what that was. {card}. I’d guessed soup.",
+    "{card}?! Who hides {card}? Who RAISED you?",
+  ],
+  trap: [
+    "SURPRISE! {card}! I almost told you twice!",
+    "It was {card} all along! Did you feel the tension? I felt SO much tension!",
+  ],
+  // One of its people changes sides, comes back to hurt it, or dies over there.
+  poached: [
+    "{unit}? {unit}! Come back! You don’t even LIKE them!",
+    "You can’t just TAKE {unit}! {unit} has a locker here!",
+    "Fine. Go, {unit}. Leave the badge. …And the hat.",
+  ],
+  betrayed: [
+    "{unit}! {n} damage! I was at your HATCHING!",
+    "{unit}, it’s ME! It’s– OW!",
+    "{unit}. After all those birthday cards.",
+  ],
+  poachedFall: [
+    "{unit} fell on the wrong side. The funeral’s still here. Bring chairs.",
+    "I’d already forgiven {unit}. I was going to say so on Thursday.",
+  ],
+  adopted: [
+    "You don’t look like {card} to me. You look like {unit}.",
+    "Your name is {unit} now. It’s on the locker.",
+    "The papers say {card}. We say {unit}. Nobody reads papers.",
+  ],
+  // Turned into something else. It keeps its name.
+  sheep: [
+    "{unit}?! What did they DO to you?",
+    "{unit} is {card} now. We’re being supportive. Nobody stare.",
+    "That’s still {unit}. I’d know those eyes anywhere. …Are those eyes?",
+  ],
+  yourSheep: [
+    "There. {into}. A clear improvement on {card}.",
+    "{card}? Never heard of it. I only see {into}.",
+  ],
+  sentBack: [
+    "{unit}, why are you back? Your shift runs until six.",
+    "Who sent {unit} home? {unit} JUST got here.",
+  ],
+  silenced: [
+    "{unit} stopped talking. You broke {unit}. {unit} had so many stories.",
+    "You SHUSHED {unit}? In MY casino?",
+  ],
+  chilled: [
+    "You froze {unit}! {unit} is a SUMMER person!",
+    "Somebody get {unit} a blanket. A dry one. …We don’t have a dry one.",
+  ],
+  // Weapons, and heroes who do their own hitting.
+  yourWeapon: ["{card} goes in the umbrella stand, please.", "Is that {card}? Is it real? Is it INSURED?"],
+  armed: [
+    "{card}. Somebody left it in the cloakroom. Finders keepers.",
+    "I’m holding {card}. I don’t know which end is the front. STAND BACK.",
+  ],
+  slapped: [
+    "You hit me YOURSELF? {n} damage? We have PEOPLE for that!",
+    "{card}! To the FACE! I’m keeping the dent as evidence!",
+  ],
+  swung: [
+    "{n} damage! Me! Personally! Did everybody see that?",
+    "{card} does {n}. I pulled something. It was worth it.",
+  ],
+  yourDiscard: [
+    "You threw {card} AWAY? There are hungry crabs, you know.",
+    "{card} is in the bin now. I’ll be checking the bin later.",
+  ],
 
   // ── The extra card ───────────────────────────────────────────
   cheat: [
