@@ -8,6 +8,13 @@ import { games } from "./classic.js";
 import { $, escapeHtml } from "./ui.js";
 
 export const catalog = {
+  maumau: {
+    title: "Mau-Mau",
+    description: "A full game against the crab. Shed your cards, and mind the sevens.",
+    cards: ["7S", "8H", "QC", "JD"],
+    raised: [3],
+    load: () => import("./maumau.js"),
+  },
   ...games,
   hearthstone: {
     title: "Hearthstone",

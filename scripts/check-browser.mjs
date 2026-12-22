@@ -43,6 +43,41 @@ try {
   await page.goForward();
   await results(26);
 
+  // Play a whole round of Mau-Mau, leaving the table once on the way.
+  const table = await context.newPage();
+  table.on("pageerror", (e) => failures.push(e.message));
+  await table.addInitScript(() => {
+    Math.random = () => 0.25; // The same deal every time.
+  });
+  await table.clock.install();
+  await table.goto(`${base}#maumau`);
+  const mine = table.locator(
+    [".mm-suits button", ".mm-hand .fits", ".mm-stock button:enabled"]
+      .map((button) => `.mm-table[aria-busy=false] ${button}`)
+      .join(),
+  );
+  const over = table.locator(".mm-prompt [data-next]");
+  for (let moves = 0; !(await over.count()); ) {
+    await table.locator(".mm-table[aria-busy=false]").waitFor();
+    if (!(await mine.count())) {
+      await table.clock.fastForward(1000);
+      continue;
+    }
+    if (++moves === 3) {
+      const held = await table.locator(".mm-hand .card").count();
+      await table.locator("#tabs [href='#draw']").click();
+      await table.locator("#tabs [href='#maumau']").click();
+      await mine.first().waitFor();
+      assert.equal(await table.locator(".mm-hand .card").count(), held);
+    }
+    await mine.first().click();
+    assert(moves < 200, "Mau-Mau did not finish");
+  }
+  assert.match(await table.locator(".mm-score").innerText(), /you 1, crab 0|you 0, crab 1/);
+  await over.click();
+  await table.locator(".mm-hand .card").nth(4).waitFor();
+  await table.close();
+
   // Play on the table, take the move back, then read a line in the ranking.
   await page.locator("#practice").check();
   assert.equal(await page.locator("#rows").isVisible(), false);
@@ -120,12 +155,14 @@ try {
   assert.equal(await page.locator("#error").isVisible(), false);
   await fits();
 
+  await page.goto(new URL("../output/Deckapod.html#maumau", import.meta.url).href);
+  await page.locator(".mm-hand .card").nth(4).waitFor();
   await page.goto(new URL("../output/Deckapod.html#draw", import.meta.url).href);
   await results(26);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();
   assert.deepEqual(failures, []);
-  console.log("Browser checks passed for all four studies and the offline bundle.");
+  console.log("Browser checks passed for Mau-Mau, all four studies and the offline bundle.");
 } finally {
   await browser.close();
 }

@@ -1,4 +1,5 @@
-//! Independent, one-decision studies on a 52-card deck. Rules choose their
+//! Mau-Mau is a full game with its own module. The others are independent,
+//! one-decision studies on a 52-card deck. Rules choose their
 //! own plans, evaluation and private card consumption. The trial runner deals
 //! once for each seed and presents the same hidden order to every plan.
 mod blackjack;
