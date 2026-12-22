@@ -1,4 +1,5 @@
 import { icon } from "./art.js";
+import { number, t, translate } from "./text.js";
 
 export const $ = (id) => document.getElementById(id);
 export const escapeHtml = (text) =>
@@ -8,7 +9,7 @@ export const escapeHtml = (text) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 export const signed = (text) => text.replace("-", "−");
-export const count = (n) => n.toLocaleString("en-US");
+export const count = (n) => number(n);
 export function message(id, text = "") {
   $(id).textContent = text;
   $(id).hidden = !text;
@@ -30,11 +31,11 @@ export function ask(type, args = {}) {
 worker.onmessage = ({ data: { id, result, error } }) => {
   const waiter = pending.get(id);
   pending.delete(id);
-  if (error) waiter.reject(Error(error));
+  if (error) waiter.reject(Error(translate(error)));
   else waiter.resolve(result);
 };
 worker.onerror = () => {
   for (const { reject } of pending.values())
-    reject(Error("The simulation worker could not start. Serve the site over HTTP and reload."));
+    reject(Error(t`The simulation worker could not start. Serve the site over HTTP and reload.`));
   pending.clear();
 };

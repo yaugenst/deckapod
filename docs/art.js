@@ -1,3 +1,5 @@
+import { letter, t } from "./text.js";
+
 // The page icon, which the offline edition carries inside the file. Use this
 // address for every crab a script draws.
 export const crab = document.querySelector("link[rel=icon]").href;
@@ -42,10 +44,10 @@ const shapes = {
   D: "M0-12 9 0 0 12-9 0Z",
   C: "M0-11A5.6 5.6 0 0 1 4-1.5A5.5 5.5 0 1 1 1.6 7Q2 10 5 12H-5Q-2 10-1.6 7A5.5 5.5 0 1 1-4-1.5A5.6 5.6 0 0 1 0-11",
 };
-const suits = { S: "spades", D: "diamonds", H: "hearts", C: "clubs" };
-const ranks = { A: "Ace", T: "10", J: "Jack", Q: "Queen", K: "King" };
-export const spoken = ([r, s]) => `${ranks[r] || r} of ${suits[s]}`;
-const figure = (r) => (r === "T" ? 10 : r);
+const suits = { S: t`spades`, D: t`diamonds`, H: t`hearts`, C: t`clubs` };
+const ranks = { A: t`Ace`, T: "10", J: t`Jack`, Q: t`Queen`, K: t`King` };
+export const spoken = ([r, s]) => t`${ranks[r] || r} of ${suits[s]}`;
+const figure = (r) => (r === "T" ? "10" : letter(r));
 const color = (s) => ("HD".includes(s) ? "red" : "black");
 function pip(s, x, y, size, down = false) {
   return `<path transform="translate(${x} ${y}) scale(${down ? -size : size})" d="${shapes[s]}" fill="currentColor"/>`;
@@ -55,7 +57,7 @@ export function mini([r, s]) {
 }
 
 function numbers(r, s) {
-  const count = Number(figure(r));
+  const count = r === "T" ? 10 : Number(r);
   if (r === "A") return pip(s, 60, 84, 2.7);
   const rows = count < 4 ? [32, 136] : count < 6 ? [32, 136] : count < 9 ? [32, 84, 136] : [32, 67, 101, 136];
   let out = "";

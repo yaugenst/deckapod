@@ -119,6 +119,19 @@ To add a different kind of study, start with `paired::compare` or `paired::visit
 
 A game you play rather than study brings its own screen. Give its library entry a `load` function that imports a module exporting `mount(root, { ask })`. It draws inside `root`, starts with its own `h1` and returns `{ unmount() }`, which the page calls when you leave. `ask` sends a message to the worker. Everything happens on the page, so there are no dialogs. Link its stylesheet from `index.html` and the offline build will pick it up.
 
+## Speak another language
+
+The site is written in English, in place. Scripts wrap what people read in `` t`Take ${n}.` `` from [text.js](docs/text.js), and sentences from the engine go through `translate`. `index.html` needs no markup, since its texts are matched when the page loads. Pass numbers as numbers and they come out the way the language writes them.
+
+Every other language is one file in [docs/lang](docs/lang/) that maps the English to its own words. To add one:
+
+1. List it in `languages` at the top of [text.js](docs/text.js), with `draft: true`.
+2. Create its file with the exports of [de.js](docs/lang/de.js). `letters` holds the corners of the court cards, so a German Jack shows a B.
+3. Run `npm run words fr` after a build. It prints every text without a translation, ready to paste, and every translation the site no longer uses.
+4. Open the site with `?lang=fr`. When it reads well, remove `draft` to offer it in the header and to browsers set to that language.
+
+A translation is a text with `{0}` for the first value. Where grammar needs more, use one text per plural form, such as `{ one, few, other }`, or a function of the values. Anything missing falls back to English. The text on the duel's cards comes from their effects, so a changed effect asks for a new translation instead of keeping a wrong one. `npm test` fails on a missing or outdated text, unless the language is still a draft.
+
 ## Build and check
 
 The crab checks every pull request with [GitHub Actions](https://github.com/yaugenst/deckapod/actions/workflows/ci.yml). To run the same checks locally, install rustup, Node 24, Google Chrome and ShellCheck. [The toolchain file](rust-toolchain.toml) selects the compiler, Rust components and WebAssembly target.

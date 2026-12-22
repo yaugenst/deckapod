@@ -113,7 +113,7 @@ try {
   const failures = [];
   await context.route("**/*", (route) => {
     const url = route.request().url();
-    const file = url.slice(base.length) || "index.html";
+    const file = url.split("?")[0].slice(base.length) || "index.html";
     if (url.startsWith(base) && assets.has(file)) {
       return route.fulfill({ path: fileURLToPath(new URL(file, docs)) });
     }
@@ -296,10 +296,18 @@ try {
   await page.locator("#decks-step button[type=submit]").click();
   await results(3);
 
-  await page.goto(new URL("../output/Deckapod.html#maumau", import.meta.url).href);
+  // Another language opens by its link, and switching keeps the place. The
+  // offline file carries every language.
+  const offline = new URL("../output/Deckapod.html", import.meta.url).href;
+  await page.goto(`${offline}?lang=de#about`);
+  await page.locator("html[lang=de] #about-title", { hasText: "So geht’s" }).waitFor();
+  await page.locator("#languages [lang=en]").click();
+  await page.locator("html[lang=en] #about-title", { hasText: "How it works" }).waitFor();
+
+  await page.goto(`${offline}#maumau`);
   await page.locator(".mm-hand .card").nth(4).waitFor();
   assert(await page.locator(".mm-crab img").evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
-  await page.goto(new URL("../output/Deckapod.html#draw", import.meta.url).href);
+  await page.goto(`${offline}#draw`);
   await results(26);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();

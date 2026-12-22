@@ -19,16 +19,17 @@
     <link rel="stylesheet" href="./duel/duel.css">
     <link rel="stylesheet" href="./hearthstone.css">
     <link rel="stylesheet" href="./maumau.css">
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./start.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
-        <a class="logo" href="#home"
+        <a class="logo" href="#home" translate="no"
           ><img class="crab" src="./deckapod.png" width="62" height="42" alt="">Deckapod</a
         >
         <nav id="tabs" aria-label="Games"></nav>
         <a class="help" href="#about" data-icon="help">How it works</a>
+        <nav id="languages" aria-label="Language" hidden></nav>
       </div>
     </header>
     <main class="wrap">
@@ -192,6 +193,7 @@
                       rows="3"
                       placeholder="2&gt;1 a1&gt;0 end"
                       spellcheck="false"
+                      translate="no"
                     ></textarea></label
                   >
                   <p class="note">
@@ -398,7 +400,10 @@
       <noscript>Enable JavaScript and WebAssembly to run the local simulator.</noscript>
       <footer>
         <span
-          ><a href="https://github.com/yaugenst/deckapod" target="_blank" rel="noopener">GitHub</a> ·
+          ><a href="https://github.com/yaugenst/deckapod" target="_blank" rel="noopener" translate="no"
+            >GitHub</a
+          >
+          ·
           <a href="./licenses.txt" target="_blank" rel="noopener">Licenses</a> · Independent project. No
           affiliation with Blizzard Entertainment.</span
         >

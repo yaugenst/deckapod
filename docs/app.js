@@ -2,6 +2,7 @@
 // button all work: `#draw` opens a game and `#about/scores` a part of the guide.
 import { catalog, markTab, renderCatalog } from "./catalog.js";
 import { openStudy } from "./study.js";
+import { language, languages, offered, t } from "./text.js";
 import { $, ask } from "./ui.js";
 
 const views = ["home", "study", "guide", "stage"];
@@ -23,7 +24,7 @@ async function play({ title, load }) {
   } catch (e) {
     if (!root.isConnected) return;
     root.className = "error";
-    root.textContent = `${title} could not start. ${e.message}`;
+    root.textContent = t`${title} could not start. ${e.message}`;
   }
 }
 
@@ -41,7 +42,7 @@ function open() {
   else if (entry) {
     show("study", entry.title);
     openStudy(id);
-  } else if (id === "about") show("guide", "How it works");
+  } else if (id === "about") show("guide", t`How it works`);
   else show("home");
 
   // Start each view at its top, and let a keyboard or screen reader follow.
@@ -52,6 +53,27 @@ function open() {
   if (part) $(part)?.scrollIntoView();
 }
 
+// Switching loads the page again in the other language, at the same place.
+function renderLanguages() {
+  const nav = $("languages");
+  nav.hidden = offered.length < 2;
+  nav.replaceChildren(
+    ...offered.map((code) => {
+      const link = document.createElement("a");
+      link.href = `?lang=${code}`;
+      link.lang = link.hreflang = code;
+      link.textContent = code.toUpperCase();
+      link.title = link.ariaLabel = languages[code].name;
+      if (code === language) link.setAttribute("aria-current", "true");
+      link.onclick = () => {
+        link.hash = location.hash;
+      };
+      return link;
+    }),
+  );
+}
+
+renderLanguages();
 renderCatalog();
 addEventListener("hashchange", open);
 open();
