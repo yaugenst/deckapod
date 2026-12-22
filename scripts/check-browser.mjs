@@ -23,6 +23,8 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on("pageerror", (e) => failures.push(e.message));
+  // A picture the page may not load only shows up here.
+  page.on("console", (entry) => entry.type() === "error" && failures.push(entry.text()));
   const settled = () => page.locator("#workbench[aria-busy=false]").waitFor();
   const results = async (count) => {
     await page.locator("#meta", { hasText: new RegExp(`\\b${count} lines\\b`) }).waitFor();
@@ -157,6 +159,7 @@ try {
 
   await page.goto(new URL("../output/Deckapod.html#maumau", import.meta.url).href);
   await page.locator(".mm-hand .card").nth(4).waitFor();
+  assert(await page.locator(".mm-crab img").evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
   await page.goto(new URL("../output/Deckapod.html#draw", import.meta.url).href);
   await results(26);
   await page.locator("#take").click();

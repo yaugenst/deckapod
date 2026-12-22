@@ -1,3 +1,7 @@
+// The page icon, which the offline edition carries inside the file. Use this
+// address for every crab a script draws.
+export const crab = document.querySelector("link[rel=icon]").href;
+
 const icons = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
@@ -75,7 +79,7 @@ function court(r, s) {
     <path d="M26 101Q36 92 44 101T61 101T78 101T94 101V118A34 34 0 0 1 26 118Z" fill="currentColor" opacity=".12"/>
     <path d="M27 109q8-6 16 0t17 0t17 0t16 0M40 134l2 2 2-2-2-2ZM76 134l2 2 2-2-2-2Z" fill="none" stroke="currentColor" opacity=".6"/>
     ${pip(s, 60, 129, 1.1)}
-    <image href="./deckapod.png" x="16" y="54" width="88" height="59"/>
+    <image href="${crab}" x="16" y="54" width="88" height="59"/>
     <g fill="#fabc47" stroke="#112f2c" stroke-width="1.7" stroke-linejoin="round">${cap}</g>`;
 }
 

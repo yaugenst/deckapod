@@ -1,6 +1,6 @@
 // The Mau-Mau table. The engine replays a round from its seed and moves, so
 // this module keeps nothing else and a round survives a visit to another tab.
-import { back, face, icon, spoken, waves } from "./art.js";
+import { back, face, icon, crab as portrait, spoken, waves } from "./art.js";
 import { escapeHtml } from "./ui.js";
 
 const PAUSE = 950; // Long enough to follow each of the crab's moves.
@@ -68,7 +68,7 @@ function seat(report) {
     ? left.map((card) => `<span class="card" role="img" aria-label="${spoken(card)}">${face(card)}</span>`)
     : Array(crab).fill(`<span class="card" aria-hidden="true">${back}</span>`);
   return `<div class="mm-crab">
-    <img class="crab" src="./deckapod.png" width="96" height="65" alt="">
+    <img class="crab" src="${portrait}" width="96" height="65" alt="">
     <div class="mm-says">${says && `<p>${escapeHtml(says)}</p>`}
       <span class="table-title"><span>${winner && !crab ? "Out" : cards(crab)}</span></span></div>
     <div class="mm-held${left?.length ? " shown" : ""}">${held.map((card) => `<span>${card}</span>`).join("")}</div></div>`;
