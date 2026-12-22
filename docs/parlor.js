@@ -71,6 +71,7 @@ export function parlor(el) {
       game = Object.hasOwn(costumes, id) ? id : undefined;
       el.hidden = !game;
       crab = game && seat(el, costumes[game]);
+      if (crab) crab.about = () => [[`${id}Poke`, {}]];
       silent = 0;
       if (!game || met.has(game)) return;
       met.add(game);
@@ -90,7 +91,7 @@ export function parlor(el) {
       crab.feel(...(won > 0 ? ["gloating", "clack"] : won < 0 ? ["angry", "slam"] : ["suspicious", "shrug"]));
       silent++;
       if (cost) say("sheet", { n: cost });
-      else if (notable && silent > 1) say(occasion, words);
+      else if (silent > (notable ? 1 : 2)) say(occasion, words);
     },
     leave() {
       crab?.remove();

@@ -6,9 +6,9 @@
 // every creature it plays and mourns the good ones. It is writing a memoir. The
 // Lobster is its nemesis, Mother has opinions, and the tab is in pearls.
 //
-// It is quiet unless something happened. A line is about the card, the creature
-// or the number that made the crab speak. One that would fit any turn of any
-// match does not belong here.
+// It speaks when something happened. A line is about the card, the creature, the
+// number or the finger that made the crab speak. One that would fit any turn of
+// any match does not belong here.
 //
 // Lines are grouped by occasion. {words} in braces are filled in, and a line is
 // left out while its words are unknown. A translation should tell its own jokes
@@ -154,6 +154,131 @@ export const lines = {
   tradeYou: ["{unit} for a {card}? That’s robbery. I know robbery."],
   tradeCrab: ["Your {card} for my {unit}. I’d do that all night."],
 
+  // It fears one card more than any other, and looks for it in your hand.
+  fear: [
+    "You don’t have {card}. Do you? …Do you?",
+    "Please tell me that isn’t {card}. The third one. It LOOKS like {card}.",
+    "I dreamed about {card} last night. I was a buffet.",
+    "If you had {card}, you’d have played it. Right? That’s how that works. Right?",
+  ],
+  // The unit that killed its friend is about to get it.
+  revenge: [
+    "This one is for {unit}.",
+    "{killer}! {unit} says HELLO!",
+    "{unit} never got to finish the crossword. Say goodbye, {killer}.",
+  ],
+  // Its turn is over, and that unit still stands.
+  glare: [
+    "{killer}. I know where you live. It’s right there. On the table.",
+    "Look at {killer}, just standing there. {unit} used to stand there.",
+    "{killer} and I are going to have a talk.",
+  ],
+  // The card you should have played last turn.
+  late: ["Oh, NOW {card}. Last turn I’d have cried.", "{card}, one turn late. Like my brother-in-law."],
+
+  // ── Ordinary moves, yours ────────────────────────────────────
+  yourUnit: [
+    "{card}. We had one of those. It ate the curtains.",
+    "Who invited {card}?",
+    "{card}, is it? Shoes off, please.",
+    "Hm. {card}. I’ll be polite until it moves.",
+    "Is {card} with you? I’ll need a name for the guest book.",
+  ],
+  yourSpell: [
+    "{card}! Indoors!",
+    "{unit}! Are you all right? Did {card} touch you?",
+    "{card}. My insurance has a page about {card}.",
+    "You just carry {card} around with you? In your pocket?",
+  ],
+  yourTiny: [
+    "One mana. For {card}. Is everything all right at home?",
+    "Aww. {card}. Did it come with the box?",
+    "{card}! I nearly stepped on it.",
+  ],
+  yourBig: [
+    "{n} mana! What do you FEED {card}?",
+    "{card}. That’s not a card, that’s a building.",
+    "I’ll need {card} to use the other entrance.",
+  ],
+  yourWall: [
+    "{card}, right in the way. I’ll go around. Sideways is what I DO.",
+    "A guard. {card}. Do I get one? Kevin, why don’t I get one?",
+  ],
+  yourTwin: ["ANOTHER {card}? How many of those are there?", "{card} again. I liked the first one better."],
+  yourSpree: ["{n} cards in one turn. Slow down. Kevin is taking notes.", "{n} cards! Is the shop closing?"],
+  yourCrowd: ["{n} of them. This table seats five.", "{n}! Is this a bus? Did a BUS stop here?"],
+  yourHabit: [
+    "{card} again. That’s {n} times. It’s not a personality.",
+    "{card}, number {n}. The button is still warm.",
+  ],
+  yourPass: [
+    "Nothing? {n} cards, and nothing?",
+    "{n} cards in your hand, and you came all this way to look at me. Understandable.",
+  ],
+  bitten: [
+    "OW! {n}! {card} BIT me!",
+    "{n} damage! That was my good side!",
+    "{n}! From {card}! I had it down as a pet!",
+    "{health} left. That’s fine. I only use about nine.",
+  ],
+  tickled: ["One. {card} did ONE. I felt a draft.", "Was that {card}, or did somebody open a window?"],
+
+  // ── Ordinary moves, its own ──────────────────────────────────
+  meet: [
+    "Everybody, this is {unit}. {unit}, this is the enemy.",
+    "{unit} is new. Be nice. {unit} has had a week.",
+    "Come on in, {unit}. Mind the wet floor. It’s all wet floor.",
+    "{unit} starts today. No pressure. The last three died.",
+    "That’s {unit}. Don’t ask about the tattoo.",
+    "{unit}! You made it! How was the current?",
+    "Meet {unit}. It says {card} on the card, but we’re not formal here.",
+    "{unit} owes me nine pearls and is working it off.",
+  ],
+  meetBig: [
+    "Nobody sit down. {unit} needs the whole bench.",
+    "THIS is {unit}. {unit} is why we don’t have a door any more.",
+    "I’ve been feeding {unit} for YEARS. Go on. Look up.",
+  ],
+  crowd: [
+    "{n} on my side! Is it a party? {unit}, is it a PARTY?",
+    "{n} of us. We could start a band. We won’t.",
+  ],
+  spell: [
+    "{card}. I read the instructions and everything.",
+    "Watch closely. {card}. I do weddings, too.",
+    "{card}! From the good drawer!",
+  ],
+  bite: [
+    "{n} damage! {unit}, that was BEAUTIFUL!",
+    "Down to {health}. {unit}, take a bow.",
+    "{unit} does {n}. {unit} does crosswords, too.",
+  ],
+  kill: ["{unit} got {card}. Drinks are on {unit}.", "Goodbye, {card}. {unit}, wipe your claws."],
+
+  // ── The extra card ───────────────────────────────────────────
+  cheat: [
+    "That’s not mine. I’ve never seen that card. I’ve never seen CARDS.",
+    "It fell. Upwards. Into my shell.",
+    "I was going to TELL you. In the memoir.",
+    "Fine. FINE. Two hidden cards. That’s the last– three. It’s three.",
+  ],
+  wonCheating: [
+    "I had an extra card! You didn’t SEE it! It was RIGHT THERE!",
+    "The House wins, with a little help from the House.",
+  ],
+  lostCheating: [
+    "I CHEATED. I cheated and I STILL lost. Do you know what that does to a crab?",
+    "I had an extra card, and it was BAD. I stole a BAD card!",
+  ],
+  cheater: [
+    "Tonight I play fair. Look at my claws. Not THAT claw.",
+    "Last time doesn’t count. The extra card was moral support.",
+  ],
+  regular: [
+    "Match number {n}. You get a loyalty card. I keep the card.",
+    "Our {n}th evening together. The Lobster is asking questions.",
+  ],
+
   // ── The match turns ──────────────────────────────────────────
   swingYou: [
     "I was fine until {card}. Ask anyone. I was FINE.",
@@ -184,6 +309,7 @@ export const lines = {
   mistake: [
     "You had {card}. I was hiding from {card}. Under the table.",
     "Not {card}? I’d braced for {card}. I’m still braced.",
+    "The sheet says {card}. I agree with the sheet, and we don’t speak.",
   ],
   brilliant: [
     "I went through that three times. {card} just works. I hate it.",
@@ -191,8 +317,9 @@ export const lines = {
   ],
   // It is not supposed to know what you hold.
   unspent: [
-    "{mana} mana left, and you’re keeping {card}? I mean. IF you had a {card}. I wouldn’t know.",
-    "Why not {card}? …Hypothetically. I can’t see your hand. Nobody can.",
+    "{mana} mana, just lying there. May I?",
+    "You left {mana} mana on the table. Around here we call that a tip.",
+    "{mana} mana unspent. I’ve buried cousins with less.",
   ],
   burn: ["There goes {card}. It would have been the good one, too."],
 
@@ -219,18 +346,134 @@ export const lines = {
     "Zzz… Gary… run… zzz…",
   ],
   woken: ["I wasn’t asleep. I was resting my stalks.", "WHO’S THERE? Oh. You. You moved. Finally."],
-  // In this order. A card falls out at the fourth.
   poke: [
     "Hey.",
     "Do you poke everyone you gamble with?",
     "Stop that. I bruise.",
-    "That was already there. That card was ALREADY THERE.",
     "I have claws, you know. Two. One for each of your problems.",
-    "Once more. I dare you. I’ll scream.",
-    "AAAAAAAAH!",
-    "I’m telling the Lobster you were mean. We don’t talk. I’ll START.",
-    "Fine. Poke away. Ten legs, no rights.",
+    "That’s my face.",
+    "Is this a medical thing?",
+    "Again? In front of the customers?",
+    "Boop yourself.",
+    "That was the soft spot. We don’t talk about the soft spot.",
+    "I felt that in leg six.",
+    "You could have just said hello.",
+    "I charge for this. It’s going on the tab.",
+    "Careful. I’m mostly butter.",
+    "Left a bit. LEFT a bit. …Oh, that’s the spot.",
+    "Somebody trimmed their nails.",
+    "This is a listed shell.",
+    "My lawyer is an eel. He’s very slippery, and he’s on his way.",
+    "There’s a bell for service. That isn’t the bell.",
+    "I’m not a button. I’m not even round.",
+    "Mother said this would happen if I opened a casino.",
+    "Yes? Can I help you? With that finger?",
+    "I’m telling the Lobster. We don’t speak. I’ll START.",
+    "Not in the shell. I just had it polished.",
+    "You know who pokes people? Herons.",
+    "I used to be a hermit. I see why now.",
   ],
+
+  // Quick ones, one after the other.
+  pokeFast: [
+    "Stop. Stop. Stop. St– stop. STOP.",
+    "That’s {n}! I counted! On LEGS!",
+    "WHAT. WHAT. WHAT. WHAT.",
+    "I’m going to feel this when it rains. It’s always raining. I live in WATER.",
+    "{n} pokes. Is there a prize you’re hoping for?",
+  ],
+  pokeSulk: ["That’s it. I’m not talking to you.", "I have nothing to say. Starting now. …Now."],
+  pokeForgive: ["Fine. I missed you. Don’t make it weird.", "…Are you still there? I got lonely."],
+  pokeAgain: [
+    "Oh good. The finger’s back.",
+    "{n} pokes before today. I keep a list. It’s mostly you.",
+    "I put ‘no poking’ on the sign. We don’t have a sign.",
+  ],
+  pokeCount: [
+    "Poke number {n}! It’s in the memoir. Chapter nine. ‘The Finger’.",
+    "That’s {n} in total. I’ve started to dent.",
+  ],
+  pokeBusy: ["I’m THINKING. …And it’s gone. It was so good.", "Seven, carry the two– NOW look what you did."],
+  pokeGrief: ["Not now. {unit} is still warm.", "{unit} would have bitten you for that."],
+  pokeGrudge: ["Shh. I’m watching {killer}.", "Don’t distract me. {killer} moved."],
+  pokeFear: [
+    "AH! …I thought you were {card}.",
+    "Are you poking me with {card}? Is that {card}? Don’t tell me.",
+  ],
+  pokeWinning: [
+    "Poke all you like. You’ve got {health} health.",
+    "That’s the only hit you’ve landed in a while.",
+    "Is this the comeback? Is THIS it?",
+  ],
+  pokeLosing: [
+    "You’re beating me AND poking me?",
+    "{health} health left, and you spend it like THIS?",
+    "Careful. That might be the one that does it.",
+  ],
+  pokeStaff: [
+    "{unit}! Somebody’s touching me!",
+    "{unit}, DO something! …{unit} is looking away.",
+    "I pay {unit} to stop this. I should pay {unit}.",
+  ],
+  doorPoke: [
+    "The tables are down THERE.",
+    "Door’s open. I’m not the door.",
+    "No tour today. This IS the tour.",
+  ],
+  pokeCat: ["Purr. …You heard nothing.", "The ears are glued on. GLUED. Ow."],
+  pokeCards: [
+    "You have {n} cards and one free finger. I see the problem.",
+    "I dropped to {mine} cards without poking ANYBODY.",
+  ],
+  drawPoke: [
+    "Easy, partner. That’s my poking hand, too.",
+    "Touch the hat and we duel. That’s at the other table.",
+  ],
+  blackjackPoke: ["I’m Lou. Poke the other one.", "The mustache is real. DON’T pull– it’s real."],
+  cribbagePoke: [
+    "You’ll pull a thread. Then there’s no hat. Then there’s no ME.",
+    "Fifteen two, fifteen four, and a finger is six.",
+  ],
+  // Rare ones.
+  pokePearl: [
+    "My PEARL! That’s {n} you’ve had out of me!",
+    "…That came out of me. Let’s never speak of it. That’s {n}.",
+  ],
+  pokeCard: [
+    "That was already there. That card was ALREADY THERE.",
+    "I don’t know whose ace that is. It has my name on it. Lots of aces do.",
+  ],
+  pokeHats: ["Not the hat switch! NOBODY touches the hat switch!"],
+  pokeSpin: ["Whooooooa. …Which one of you did that?", "I saw everything. I saw the KITCHEN."],
+  pokeParty: ["Congratulations! You’re poke number {n}! You win: nothing!"],
+  pokeLodger: ["Mind {name}! {name} lives in there!", "You woke {name}. {name} works nights."],
+  pokeHome: ["Nobody’s home. …Is it gone?", "We’re closed. This is just a rock."],
+  pokeFaint: ["Murdered. In my own casino. Write that down.", "Tell Mother… the hats… are Kevin’s…"],
+  // After the last of the rare ones.
+  pokeAll: [
+    "That’s everything. You’ve poked out all I had. Take a look at the crown. It’s yours. I’ll wear it.",
+  ],
+  // You take your time.
+  bored: [
+    "{n} seconds. I had a whole other life planned for tonight.",
+    "It’s been {n} seconds. A shrimp grew up over there.",
+    "{n} seconds. Take your time. I’ll just molt.",
+  ],
+  // You pick something up and put it back, again and again.
+  dither: [
+    "That’s {n} times now. Play it or marry it.",
+    "Up. Down. Up. Down. {n} times. I’m getting seasick, and I LIVE here.",
+  ],
+  aimedAt: [
+    "Not {unit}! {unit} has a dentist appointment!",
+    "{unit}, don’t look. {unit}, DON’T look.",
+    "Take anyone but {unit}. {unit} knows the alarm code.",
+  ],
+  threatYou: [
+    "{damage} damage over there, and I’ve got {health}. I should call Mother.",
+    "I count {damage} damage. I’ve got {health}. I’ll count again.",
+  ],
+  empty: ["That was my last card. I have three more. Somewhere. Legally I don’t."],
 
   // ── Getting up ───────────────────────────────────────────────
   won: [
@@ -287,8 +530,8 @@ export const lines = {
   ],
   mauFence: ["{n} cards. That’s not a hand. That’s a fence."],
   mauMissed: [
-    "You had the {card}. I mean. You LOOKED like somebody with the {card}.",
-    "Not the {card}? Lucky guess, that you have one. I can’t see your cards. Nobody can.",
+    "The {card}. NOW. The sheet wanted that ages ago. I read the sheet. Upside down.",
+    "Oh, NOW the {card}. I grew a new leg waiting for the {card}.",
   ],
   mauWon: [
     "MAU-MAU! And you still have {left}! Look at me! LOOK AT MY EARS!",

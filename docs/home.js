@@ -16,6 +16,7 @@ let greeted = false;
 export function welcome() {
   const lobby = $("lobby");
   const crab = seat($("doorman"));
+  crab.about = () => [["doorPoke", {}]];
   let at;
   let visits = 0;
   const greeting = setTimeout(() => {
@@ -36,7 +37,7 @@ export function welcome() {
   };
   lobby.onpointerleave = () => {
     at = undefined;
-    crab.rig.wear();
+    crab.rig.dress();
     crab.rig.watch();
   };
   return () => {

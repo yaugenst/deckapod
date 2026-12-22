@@ -625,8 +625,10 @@ export const words = {
     "<b>Das Duell</b> ist eine ganze Partie mit einem Deck aus 30 Karten. Zieh eine Karte auf den Tisch oder klick sie an. Einheiten greifen einmal pro Zug an, meist noch nicht in dem Zug, in dem sie kommen. Wer den anderen von 30 Leben auf null bringt, gewinnt. Eine angefangene Partie wartet in diesem Browser auf dich.",
   "<b>Mau-Mau</b> is a full round for two on a 32-card deck. You can always draw instead of playing, and a card you draw may be played at once. Sevens add up, and paying for them does not cost your turn. The first card turned up has no effect. When the stock runs out, the pile is shuffled back in.":
     "<b>Mau-Mau</b> ist eine ganze Runde zu zweit mit 32 Karten. Du darfst immer ziehen statt legen, und eine gezogene Karte darfst du sofort spielen. Siebenen addieren sich, und wer für sie gezogen hat, ist trotzdem noch dran. Die erste aufgedeckte Karte wirkt nicht. Ist der Stapel leer, wird die Ablage neu gemischt.",
-  "The crab never looks at your hand or at the order of a deck. It deals what it can’t see in thousands of different ways and plays each of them out. The buttons at the top turn the sound and the music on and off, and the crab only talks when something happened.":
-    "Die Krabbe schaut nie in deine Hand oder in die Reihenfolge eines Decks. Sie verteilt auf Tausende Arten, was sie nicht sehen kann, und spielt jede davon zu Ende. Mit den Knöpfen oben schaltest du Ton und Musik an und aus, und die Krabbe redet nur, wenn etwas passiert ist.",
+  "The crab never looks at your hand or at the order of a deck. It deals what it can’t see in thousands of different ways and plays each of them out. The buttons at the top turn the sound and the music on and off.":
+    "Die Krabbe schaut nie in deine Hand und kennt auch nicht die Reihenfolge im Deck. Was sie nicht sehen kann, teilt sie auf Tausende Arten aus und spielt jede davon durch. Mit den Knöpfen oben schaltest du Töne und Musik an und aus.",
+  "In a duel that it is losing, the crab may slip itself one extra card. Click the card while you can see it, and it has to put it back. You can forbid that before the match.":
+    "Liegt die Krabbe in einem Duell hinten, steckt sie sich vielleicht eine Karte extra zu. Klick auf die Karte, solange du sie siehst, dann muss sie die zurücklegen. Vor der Partie kannst du ihr das auch verbieten.",
   "The analysis beside the table": "Die Analyse neben dem Tisch",
   "Every table has the same sheet. Make your move first and it shows what the others were worth, or tick <b>Show before I move</b> to see it at any time. Your moves stay listed with what each one cost you. Open one to go back to that decision.":
     "An jedem Tisch liegt derselbe Zettel. Zieh zuerst, dann zeigt er, was die anderen Züge wert waren. Mit <b>Vorab zeigen</b> siehst du ihn jederzeit. Deine Züge bleiben in der Liste, zusammen mit dem, was jeder dich gekostet hat. Klick einen an, um zu dieser Entscheidung zurückzugehen.",
@@ -658,6 +660,13 @@ export const words = {
   "On this device": "Auf deinem Gerät",
   "Rust runs in a WebAssembly worker. Your card file never leaves this device. The browser keeps a copy for your next visit until you choose Forget it under Decks. The crab has no cloud account.":
     "Der Simulator ist in Rust geschrieben und läuft als WebAssembly direkt in deinem Browser. Deine Kartendatei verlässt dieses Gerät nie. Der Browser behält eine Kopie für deinen nächsten Besuch, bis du unter „Decks“ auf „Datei vergessen“ klickst. Die Krabbe hat kein Cloud-Konto.",
+
+  // The extra card
+  "It may cheat once, when it is losing. Click the card to catch it.":
+    "Die Krabbe darf einmal schummeln, wenn sie hinten liegt. Klick auf die Karte, und du hast sie erwischt.",
+  "The crab had helped itself to an extra card": "Die Krabbe hatte sich eine Karte extra genommen",
+  "You caught the crab with an extra card": "Du hast die Krabbe mit einer Karte zu viel erwischt",
+  "Catch the crab cheating": "Die Krabbe beim Schummeln erwischen",
 };
 
 // What the engine says about the classic games.

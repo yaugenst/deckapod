@@ -158,6 +158,152 @@ export const lines = {
   tradeYou: ["{unit} gegen {card}? Das ist Raub. Mit Raub kenne ich mich aus."],
   tradeCrab: ["{card} für {unit}? Solche Geschäfte mache ich die ganze Nacht."],
 
+  // It fears one card more than any other, and looks for it in your hand.
+  fear: [
+    "{card}. Hast du nicht. Oder? … Oder?",
+    "Sag mir, dass das nicht {card} ist. Die eine da. Die GUCKT so.",
+    "Heute Nacht im Traum: {card}. Und ich war das kalte Buffet.",
+    "Wäre {card} dabei, läge das längst auf dem Tisch. Richtig? So läuft das doch. Richtig?",
+  ],
+  // The unit that killed its friend is about to get it.
+  revenge: [
+    "Das hier ist für {unit}.",
+    "{killer}! Hier kommt die Rechnung von {unit}!",
+    "{unit} war mit dem Kreuzworträtsel noch nicht fertig. Sag Tschüs, {killer}.",
+  ],
+  // Its turn is over, and that unit still stands.
+  glare: [
+    "{killer}. Ich weiß, wo du wohnst. Genau da. Auf dem Tisch.",
+    "{killer} steht einfach so da. Da stand mal {unit}.",
+    "{killer} und ich gehen nachher mal vor die Tür. Sobald wir wieder eine haben.",
+  ],
+  // The card you should have played last turn.
+  late: [
+    "Ach, JETZT {card}. Letzten Zug hätte ich geweint.",
+    "{card}, mit einem Zug Verspätung. Wir danken für Ihr Verständnis.",
+  ],
+
+  // ── Ordinary moves, yours ────────────────────────────────────
+  yourUnit: [
+    "{card}. So was hatten wir auch mal. Hat die Gardinen gefressen.",
+    "{card}? Wer hat DAS denn eingeladen?",
+    "{card}, ja? Schuhe bitte ausziehen.",
+    "Hm. {card}. Ich bleibe höflich, bis sich da was bewegt.",
+    "{card} gehört zu dir? Dann bitte einmal ins Gästebuch eintragen.",
+    "{card}. Haustiere kosten extra.",
+  ],
+  yourSpell: [
+    "{card}! In geschlossenen Räumen!",
+    "{unit}! Alles in Ordnung? Hat {card} dich erwischt?",
+    "{card}. Dafür hat meine Versicherung eine eigene Seite.",
+    "{card}? So was trägst du einfach mit dir rum? In der Hosentasche?",
+    "{card}! Und ich hatte gerade gewischt!",
+  ],
+  yourTiny: [
+    "Ein Mana. {card}. Ist zu Hause alles in Ordnung?",
+    "Och. {card}. War das mit in der Packung?",
+    "{card}! Fast wäre ich draufgetreten. Mit drei Füßen.",
+  ],
+  yourBig: [
+    "{card}! {n} Mana! Was kriegt so was zu FRESSEN?",
+    "{card}. Das ist keine Karte, das ist ein Gebäude.",
+    "{card} bitte durch den Lieferanteneingang.",
+  ],
+  yourWall: [
+    "{card}, mitten im Weg. Dann gehe ich außen rum. Seitwärts KANN ich.",
+    "Ein Türsteher. {card}. Kriege ich auch einen? Günther, warum habe ich keinen?",
+  ],
+  yourTwin: [
+    "NOCH MAL {card}? Wie viele gibt es davon?",
+    "Schon wieder {card}. Beim ersten Mal war es schöner.",
+  ],
+  yourSpree: [
+    "{n} Karten in einem Zug. Langsam. Günther schreibt mit.",
+    "{n} Karten! Ist hier Räumungsverkauf?",
+  ],
+  yourCrowd: [
+    "{n} Stück. Der Tisch ist für fünf reserviert.",
+    "{n}! Ist das eine KAFFEEFAHRT? Ich kaufe keine Heizdecken!",
+  ],
+  yourHabit: [
+    "Schon wieder {card}. Zum {n}. Mal. Das ersetzt keine Persönlichkeit.",
+    "{card}, Nummer {n}. Der Knopf ist noch warm.",
+  ],
+  yourPass: [
+    "Nichts? {n} Karten, und nichts?",
+    "{n} Karten auf der Hand, und du guckst lieber mich an. Verständlich.",
+  ],
+  bitten: [
+    "AUA! {n}! {card} hat mich GEBISSEN!",
+    "{n} Schaden! Das war meine Schokoladenseite!",
+    "{n}! {card}! Und ich dachte, das ist ein Haustier!",
+    "Noch {health} Leben. Geht schon. Mehr als eins auf einmal benutze ich nie.",
+    "{n} Schaden! Und die Kasse zahlt wieder NICHTS!",
+  ],
+  tickled: [
+    "Eins. {card} macht EINEN Schaden. Das poliert Günther raus.",
+    "War das {card}? Oder ZIEHT es hier?",
+  ],
+
+  // ── Ordinary moves, its own ──────────────────────────────────
+  meet: [
+    "Alle mal herhören, das ist {unit}. {unit}, das ist der Feind.",
+    "{unit} ist neu hier. Seid nett. {unit} hatte eine schwere Woche.",
+    "Komm rein, {unit}. Vorsicht, frisch gewischt. Hier ist IMMER frisch gewischt.",
+    "{unit} fängt heute an. Kein Druck. Die letzten drei sind tot.",
+    "Das ist {unit}. Frag nicht nach dem Tattoo.",
+    "{unit}! Da bist du ja! Wieder Stau in der Strömung?",
+    "Darf ich vorstellen: {unit}. Auf der Karte steht {card}, aber wir duzen uns hier.",
+    "{unit} schuldet mir neun Perlen und arbeitet die jetzt ab.",
+    "{unit} ist noch in der Probezeit. Wer da angreift, füllt das Formular aus.",
+  ],
+  meetBig: [
+    "Alle aufstehen. {unit} braucht die ganze Bank.",
+    "DAS ist {unit}. Wegen {unit} haben wir keine Tür mehr.",
+    "{unit} füttere ich seit JAHREN. Na los. Guck hoch.",
+  ],
+  crowd: [
+    "{n} auf meiner Seite! Ist das ein Fest? {unit}, ist das ein FEST?",
+    "{n} von uns. Ab sieben sind wir ein eingetragener Verein.",
+  ],
+  spell: [
+    "{card}. Ich habe sogar die Anleitung gelesen.",
+    "Jetzt gut aufpassen. {card}. Ich mache auch Hochzeiten.",
+    "{card}! Aus der guten Schublade!",
+  ],
+  bite: [
+    "{n} Schaden! {unit}, das war WUNDERSCHÖN!",
+    "Noch {health} bei dir. {unit}, verbeug dich.",
+    "{unit} macht {n} Schaden. Und mir die Steuer.",
+  ],
+  kill: ["{card} ist weg. Die nächste Runde geht auf {unit}.", "Tschüs, {card}. {unit}, Scheren abputzen."],
+
+  // ── The extra card ───────────────────────────────────────────
+  cheat: [
+    "Das ist nicht meine. Die Karte habe ich noch nie gesehen. Ich habe noch nie KARTEN gesehen.",
+    "Die ist mir runtergefallen. Nach oben. In den Panzer.",
+    "Das wollte ich dir SAGEN. In den Memoiren.",
+    "Schön. SCHÖN. Zwei versteckte Karten. Mehr habe ich nicht– drei. Es sind drei.",
+    "Das ist keine Karte. Das ist ein Kassenbon. Ein sehr … bunter Kassenbon.",
+  ],
+  wonCheating: [
+    "Ich hatte eine Karte zu viel! Du hast es nicht GEMERKT! Die lag DIREKT VOR DEINER NASE!",
+    "Das Haus gewinnt. Mit etwas Nachbarschaftshilfe vom Haus.",
+  ],
+  lostCheating: [
+    "Ich habe GESCHUMMELT. Ich habe geschummelt und TROTZDEM verloren. Weißt du, was das mit einer Krabbe macht?",
+    "Ich hatte eine Karte mehr, und die war SCHLECHT. Ich habe eine SCHLECHTE Karte geklaut!",
+  ],
+  cheater: [
+    "Heute spiele ich ehrlich. Guck dir meine Scheren an. Nicht DIE Schere.",
+    "Letztes Mal zählt nicht. Die Karte war nur zur moralischen Unterstützung da.",
+  ],
+  regular: [
+    "Partie Nummer {n}. Dafür gibt’s eine Treuekarte. Die behalte ich.",
+    "Unser {n}. Abend zusammen. Der Hummer stellt schon Fragen.",
+    "Partie Nummer {n}. Du gehörst jetzt zum Stammtisch. Das ist kein Kompliment.",
+  ],
+
   // ── The match turns ──────────────────────────────────────────
   swingYou: [
     "Mir ging es gut. Dann kam {card}. Frag, wen du willst. GUT ging es mir.",
@@ -192,6 +338,7 @@ export const lines = {
   mistake: [
     "Und {card}? Davor hatte ich mich schon versteckt. Unterm Tisch.",
     "Nicht {card}? Ich war auf alles gefasst. Ich bin immer noch gefasst. Mir tun die Beine weh.",
+    "Auf dem Zettel steht {card}. Ich gebe dem Zettel recht, und wir reden nicht miteinander.",
   ],
   brilliant: [
     "Dreimal nachgerechnet. {card} war einfach richtig. Widerlich.",
@@ -199,8 +346,10 @@ export const lines = {
   ],
   // It is not supposed to know what you hold.
   unspent: [
-    "Noch {mana} Mana, und {card} bleibt sitzen? Also, FALLS du so was hast. Woher soll ich das wissen.",
-    "Warum nicht {card}? … Rein theoretisch. Ich sehe deine Hand ja nicht. Keiner sieht die.",
+    "{mana} Mana, einfach liegen gelassen. Darf ich?",
+    "Da liegen noch {mana} Mana. Bei uns heißt das Trinkgeld.",
+    "{mana} Mana übrig. Ich habe schon Cousins mit weniger beerdigt.",
+    "{mana} Mana! Isst du das noch?",
   ],
   burn: ["Und weg ist {card}. Das wäre natürlich die gute gewesen."],
 
@@ -233,18 +382,159 @@ export const lines = {
     "WER IST DA? Ach. Du. Du hast gezogen. Na endlich.",
     "Ich hatte so einen schönen Traum. Da konntest du es auch nicht.",
   ],
-  // In this order. A card falls out at the fourth.
   poke: [
     "Hey.",
     "Stupst du alle an, mit denen du um Perlen spielst?",
     "Lass das. Ich kriege schnell blaue Flecken.",
-    "Die lag da schon. Die Karte lag da SCHON.",
     "Ich habe Scheren, weißt du? Zwei. Eine für jedes deiner Probleme.",
-    "Noch einmal. Trau dich. Dann schreie ich.",
-    "AAAAAAAAH!",
+    "Das ist mein Gesicht.",
+    "Hast du dafür ein Attest?",
+    "Doch nicht vor der Kundschaft!",
+    "Stups dich doch selber.",
+    "Das war die weiche Stelle. Über die weiche Stelle reden wir nicht.",
+    "Das habe ich bis in Bein sechs gespürt.",
+    "Ein „Moin“ hätte gereicht.",
+    "Das kostet. Ich schreib’s auf den Deckel.",
+    "Wehe, du holst jetzt ein Brötchen.",
+    "Etwas weiter links. LINKS. … Oh ja. Da.",
+    "Da hat sich aber jemand die Nägel geschnitten.",
+    "Dieser Panzer steht unter Denkmalschutz.",
+    "Mein Anwalt ist ein Aal. Der ist aalglatt und schon unterwegs.",
+    "Für den Service gibt es eine Klingel. Das ist nicht die Klingel.",
+    "Ich bin kein Knopf. Ich bin nicht mal rund.",
+    "„Mach was Anständiges“, hat Mutti gesagt. „In der Spielbank fassen dich alle an.“",
+    "Ja, bitte? Kann ich helfen? Dir oder dem Finger?",
     "Das erzähle ich dem Hummer. Wir reden nicht miteinander. Dafür fange ich WIEDER AN.",
-    "Na schön. Dann stups halt. Zehn Beine, null Rechte.",
+    "Nicht auf den Panzer. Der ist frisch poliert.",
+    "Weißt du, wer noch so pikst? Reiher.",
+    "Nicht an die Scheibe klopfen! Das gilt auch OHNE Scheibe.",
+    "Zehn Beine, null Rechte.",
+    "Es ist Mittagsruhe. Bei mir ist immer Mittagsruhe.",
+    "Anfassen verboten. Hausordnung, Paragraf eins. Seit gerade eben.",
   ],
+
+  // Quick ones, one after the other.
+  pokeFast: [
+    "Stopp. Stopp. Stopp. St– stopp. STOPP.",
+    "Das waren {n}! Ich habe mitgezählt! An den BEINEN!",
+    "WAS. WAS. WAS. WAS.",
+    "Das merke ich morgen, wenn es nass ist. Es ist immer nass. Ich wohne im WASSER.",
+    "{n} Stupser. Hoffst du, dass was rauskommt?",
+  ],
+  pokeSulk: [
+    "Das war’s. Ich rede nicht mehr mit dir.",
+    "Ich habe nichts mehr zu sagen. Ab jetzt. … Ab JETZT.",
+  ],
+  pokeForgive: [
+    "Na gut. Du hast mir gefehlt. Mach da jetzt kein Ding draus.",
+    "… Bist du noch da? Es war so still hier.",
+  ],
+  pokeAgain: [
+    "Ach, schön. Der Finger ist wieder da.",
+    "Bisher {n} Stupser. Ich führe eine Liste. Da stehst fast nur du drauf.",
+    "Auf dem Schild steht jetzt „Nicht stupsen“. Wir haben kein Schild.",
+  ],
+  pokeCount: [
+    "Stupser Nummer {n}! Der kommt in die Memoiren. Kapitel neun. „Der Finger“.",
+    "Das waren insgesamt {n}. Langsam kriege ich eine Delle.",
+  ],
+  pokeBusy: [
+    "Ich DENKE. … Und weg. Der Gedanke war so gut.",
+    "Sieben, zwei im Sinn– SIEHST du, was du angerichtet hast?",
+  ],
+  pokeGrief: ["Jetzt nicht. {unit} ist noch warm.", "{unit} hätte dich dafür gebissen."],
+  pokeGrudge: [
+    "Psst. {killer} und ich starren uns gerade an.",
+    "Lenk mich nicht ab. {killer} hat sich bewegt.",
+  ],
+  pokeFear: [
+    "AH! … Ich dachte, du wärst {card}.",
+    "Stupst du mich mit einer Karte? Ist das {card}? Sag’s nicht.",
+  ],
+  pokeWinning: [
+    "Stups, so viel du willst. Du hast noch {health} Leben.",
+    "Das war seit Langem dein erster Treffer.",
+    "Ist das jetzt das Comeback? DAS?",
+  ],
+  pokeLosing: [
+    "Du gewinnst UND du stupst?",
+    "Noch {health} Leben. Und SO soll es zu Ende gehen?",
+    "Vorsicht. Das könnte der eine Stupser zu viel sein.",
+  ],
+  pokeStaff: [
+    "{unit}! Mich fasst jemand an!",
+    "{unit}, TU was! … {unit} guckt weg.",
+    "Für so was bezahle ich {unit}. Ich sollte {unit} mal bezahlen.",
+  ],
+  doorPoke: [
+    "Die Tische sind da UNTEN.",
+    "Es ist offen. Ich bin nicht die Tür.",
+    "Heute keine Führungen. Das hier IST die Führung.",
+  ],
+  pokeCat: ["Schnurr. … Du hast nichts gehört.", "Die Ohren sind angeklebt. ANGEKLEBT. Aua."],
+  pokeCards: [
+    "Du hast {n} Karten und einen Finger frei. Ich sehe das Problem.",
+    "Runter auf {mine} Karten, und das ganz OHNE Stupsen.",
+  ],
+  drawPoke: [
+    "Sachte, Partner. Das ist mein Ziehbein.",
+    "Fass den Hut an, und wir duellieren uns. Das ist am anderen Tisch.",
+  ],
+  blackjackPoke: ["Ich bin Lutz. Stups die andere.", "Der Schnurrbart ist echt. NICHT ziehen– der ist echt."],
+  cribbagePoke: [
+    "Gleich ziehst du einen Faden. Dann ist die Mütze weg. Dann bin ICH weg.",
+    "Fünfzehn zwei, fünfzehn vier, und ein Finger macht sechs.",
+  ],
+  // Rare ones.
+  pokePearl: [
+    "Meine PERLE! Das war Nummer {n}, die du aus mir rausgeholt hast!",
+    "… Das kam aus mir raus. Darüber reden wir nie wieder. Nummer {n}.",
+  ],
+  pokeCard: [
+    "Die lag da schon. Die Karte lag da SCHON.",
+    "Keine Ahnung, wessen Ass das ist. Da steht mein Name drauf. Der steht auf vielen Assen.",
+  ],
+  pokeHats: ["Nicht der Hutschalter! NIEMAND fasst den Hutschalter an!"],
+  pokeSpin: [
+    "Huuuuuuuui. … Wer von euch beiden war das?",
+    "Ich habe alles gesehen. Ich habe die KÜCHE gesehen.",
+  ],
+  pokeParty: ["Herzlichen Glückwunsch! Das war Stupser Nummer {n}! Du gewinnst: nichts!"],
+  pokeLodger: [
+    "Vorsicht! Da wohnt {name} drin! Zur UNTERMIETE!",
+    "Jetzt ist {name} wach. {name} hat Nachtschicht.",
+  ],
+  pokeHome: ["Keiner zu Hause. … Ist es weg?", "Wegen Inventur geschlossen. Das hier ist nur ein Stein."],
+  pokeFaint: [
+    "Ermordet. In der eigenen Spielbank. Schreib das auf.",
+    "Sagt Mutti … die Hüte … kriegt Günther …",
+  ],
+  // After the last of the rare ones.
+  pokeAll: [
+    "Das war alles. Mehr steckt nicht in mir. Guck mal, die Krone. Die gehört dir. Ich trage sie nur.",
+  ],
+  // You take your time.
+  bored: [
+    "{n} Sekunden. Für heute Abend hatte ich eigentlich ein ganz anderes Leben geplant.",
+    "Schon {n} Sekunden. Da hinten ist inzwischen eine Garnele groß geworden.",
+    "{n} Sekunden. Lass dir Zeit. Ich häute mich so lange.",
+    "{n} Sekunden. Beim Bürgeramt wäre ich jetzt dran.",
+  ],
+  // You pick something up and put it back, again and again.
+  dither: [
+    "Das war jetzt das {n}. Mal. Spiel das oder heirate es.",
+    "Hoch. Runter. Hoch. Runter. {n}-mal. Ich werde seekrank, und ich WOHNE hier.",
+  ],
+  aimedAt: [
+    "Nicht {unit}! {unit} hat gleich einen Zahnarzttermin!",
+    "{unit}, nicht hingucken. {unit}, NICHT hingucken.",
+    "Nimm, wen du willst, nur nicht {unit}. {unit} kennt den Code von der Alarmanlage.",
+  ],
+  threatYou: [
+    "Da drüben liegen {damage} Schaden, und ich habe noch {health} Leben. Ich rufe mal Mutti an.",
+    "Ich zähle {damage} Schaden. Ich habe {health} Leben. Ich zähle noch mal.",
+  ],
+  empty: ["Das war meine letzte Karte. Ich habe noch drei. Irgendwo. Rechtlich gesehen habe ich keine."],
 
   // ── Getting up ───────────────────────────────────────────────
   won: [
@@ -301,8 +591,8 @@ export const lines = {
   ],
   mauFence: ["{n} Karten. Das ist keine Hand. Das ist ein Gartenzaun."],
   mauMissed: [
-    "Du hattest doch {card}. Also. Du SIEHST aus wie jemand mit {card}.",
-    "Nicht {card}? Gut geraten, dass du die hast. Ich sehe deine Karten ja nicht. Keiner sieht die.",
+    "{card}. JETZT. Auf dem Zettel stand das schon ewig. Den kann ich auch kopfüber lesen.",
+    "Ach, JETZT {card}. Mir ist beim Warten ein Bein nachgewachsen.",
   ],
   mauWon: [
     "MAU-MAU! Und du hast noch {left}! Guck mich an! GUCK DIR DIE OHREN AN!",

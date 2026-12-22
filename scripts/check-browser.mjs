@@ -196,6 +196,15 @@ try {
   await over.click();
   await table.locator(".mm-hand .card").nth(4).waitFor();
 
+  // Poke it a few times. It never answers the same way twice.
+  const answers = [];
+  for (let i = 0; i < 6; i++) {
+    await table.locator("#stage .poke").click();
+    answers.push(await table.locator("#stage .bubble").textContent());
+    await table.clock.fastForward(2500);
+  }
+  assert.equal(new Set(answers).size, answers.length, answers.join(" / "));
+
   // Leaving takes the crab along, and every small table seats its own.
   for (const game of ["draw", "blackjack", "cribbage", "maumau"]) {
     await table.locator(`#tabs [href='#${game}']`).click();
