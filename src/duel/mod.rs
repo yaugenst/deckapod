@@ -12,6 +12,7 @@ mod list;
 mod moments;
 mod reader;
 mod rules;
+mod style;
 pub mod table;
 #[cfg(test)]
 mod tests;
@@ -29,6 +30,7 @@ use rand::{
     seq::{IndexedRandom, SliceRandom},
 };
 use serde::{Serialize, Serializer};
+use style::Taste;
 
 pub const BOARD: usize = 7;
 pub const HAND: usize = 10;
@@ -334,6 +336,8 @@ pub struct Duel {
     era: u64,
     /// Whether anything in play has an aura. Most tables have none.
     lit: bool,
+    /// What each side wants besides winning, while the computer searches.
+    tastes: [Taste; 2],
 }
 
 impl Duel {
@@ -397,6 +401,7 @@ impl Duel {
             next: 0,
             newest: 0,
             lit: false,
+            tastes: Default::default(),
             era: decks[0].era | decks[1].era,
         }
     }

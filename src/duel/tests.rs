@@ -2,6 +2,7 @@ use super::{
     arena::{Bot, think},
     moments::{Recap, Story, win},
     rules::Event,
+    style::Style,
     *,
 };
 use crate::search::{Game, Search, Settings};
@@ -380,7 +381,7 @@ fn the_computer_takes_a_win_and_blocks_a_loss() {
     g.players[0].hand.push(Card::new(id("spark"), Origin::Deck));
     let mut wins = g;
     while wins.outcome == Outcome::Open {
-        let action = think(&wins, 400, 1, Settings::default()).0;
+        let action = think(&wins, 400, 1, Settings::default())[0].action;
         assert_ne!(action, Action::End, "Missed a win on the board");
         wins.apply(action, &mut ());
     }
@@ -393,7 +394,7 @@ fn the_computer_takes_a_win_and_blocks_a_loss() {
     for key in ["mudskipper", "reef_sentry"] {
         g.players[0].hand.push(Card::new(id(key), Origin::Deck));
     }
-    let action = think(&g, 2000, 1, Settings::default()).0;
+    let action = think(&g, 2000, 1, Settings::default())[0].action;
     assert_eq!(action, Action::Play(1, None, 0));
     assert_ne!(a, 0);
 }
@@ -809,4 +810,30 @@ fn a_sure_win_is_found_and_a_lucky_one_is_not() {
     let wall = g.unit_mut(wall).unwrap();
     (wall.health, wall.keys) = (9, Keys::GUARD);
     assert!(win(&g).is_none());
+}
+
+#[test]
+fn a_style_bends_instincts_only_where_it_should() {
+    let mut g = arena();
+    let foe = put(&mut g, 1, "plain");
+    put(&mut g, 0, "plain");
+    let weigh = |g: &Duel, style: Style| {
+        let mut g = *g;
+        g.tastes[0] = style.into();
+        let actions = legal(&g);
+        let mut odds = vec![];
+        g.instinct(&actions, &mut odds);
+        let of = |to| {
+            let hit = |a: &Action| matches!(a, Action::Attack(_, who) if *who == to);
+            odds[actions.iter().position(hit).expect("an attack")]
+        };
+        let end = actions.iter().position(|a| *a == Action::End).unwrap();
+        (of(Who::Hero(1)), of(Who::Unit(foe)), odds[end])
+    };
+    let even = weigh(&g, Style::Even);
+    let brawler = weigh(&g, Style::Brawler);
+    let bouncer = weigh(&g, Style::Bouncer);
+    assert!(brawler.0 > even.0 && brawler.1 < even.1);
+    assert!(bouncer.0 < even.0 && bouncer.1 > even.1);
+    assert!(brawler.2 == even.2 && bouncer.2 == even.2);
 }
