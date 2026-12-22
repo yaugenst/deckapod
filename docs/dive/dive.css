@@ -212,7 +212,7 @@
   top: 0;
   left: calc(100% + 26px);
   width: max-content;
-  max-width: 300px;
+  max-width: 420px;
 }
 .dd-you {
   position: absolute;
@@ -316,10 +316,16 @@
 .dd-foe.dd-gone > :not(.dd-figure) {
   opacity: 0;
 }
+/* Long tails hang over the name. */
 .dd-name {
+  position: relative;
+  z-index: 1;
   font: 400 15px / 1.1 var(--display);
   text-align: center;
-  text-shadow: 0 2px 4px #00181a;
+  text-shadow:
+    0 0 3px #00181a,
+    0 0 5px #00181a,
+    0 2px 4px #00181a;
 }
 /* The crab in the last fight, on its throne */
 .dd-boss {
@@ -338,6 +344,7 @@
   bottom: calc(100% - 52px);
   right: calc(100% - 10px);
   left: auto;
+  max-width: 300px;
 }
 .dd-boss .bubble::after {
   right: -45px;
@@ -632,7 +639,8 @@
   gap: 18px;
   min-height: inherit;
   margin-left: 236px;
-  padding: 30px 34px 34px 10px;
+  /* What the crab says fits above. */
+  padding: 104px 34px 30px 10px;
 }
 .dd-board[hidden] {
   display: none;
@@ -861,7 +869,7 @@ button.dd-choice:hover .dcard {
 .dd-map {
   position: relative;
   width: min(100%, 720px);
-  height: clamp(430px, calc(100dvh - 270px), 620px);
+  height: clamp(430px, calc(100dvh - 344px), 586px);
 }
 .dd-map > svg {
   position: absolute;
@@ -1166,25 +1174,23 @@ button.dd-choice:hover .dcard {
     top: 14px;
     left: 12px;
   }
+  /* The table has no room to spare, so the crab speaks over its head. */
   .dd-crab .bubble {
-    top: 0;
-    bottom: auto;
-    left: calc(100% + 20px);
-    max-width: min(230px, 54vw);
+    top: auto;
+    bottom: calc(100% + 2px);
+    left: 0;
+    max-width: min(300px, calc(100vw - 48px));
     padding: 7px 12px 8px;
-    font-size: 14.5px;
+    font-size: 15px;
     translate: none;
+    transform-origin: 52px calc(100% + 40px);
   }
   .dd-crab .bubble::after {
-    top: auto;
-    bottom: 0;
-    left: -27px;
-    width: 30px;
-    height: 24px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath d='M48 4C32 8 14 18 3 28c16 0 32-2 45-6' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+    left: 36px;
   }
+  /* The button stands to the right. */
   .dd-you {
-    right: 12px;
+    right: 124px;
     bottom: 12px;
     left: 12px;
     grid-template: auto auto auto / 52px minmax(0, 170px);
