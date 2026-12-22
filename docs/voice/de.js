@@ -415,6 +415,41 @@ export const lines = {
     "{card} liegt jetzt in der Tonne. Ich gucke später mal in die Tonne.",
   ],
 
+  // ── Ways to play: a brawler with a black eye, a bouncer in shades
+  styleBrawler: [
+    "Ich habe heute schlechte Laune. Deine kleinen Freunde sind mir egal. Ich will zu DIR.",
+    "Du solltest mal den anderen sehen. Es gab keinen anderen. Es war eine Tür.",
+  ],
+  styleBouncer: [
+    "N’Abend. Du stehst auf der Liste. Deine Karten NICHT.",
+    "Heute mache ich die Tür. Hier kommt keiner rein. Drinnen ist es leer. Herrlich.",
+  ],
+  // The brawler runs past a unit it should have hit, or stops for one after all.
+  brawl: [
+    "{unit}! Einfach vorbei! {card} guckt nur blöd! SO macht man das!",
+    "Lass dich nicht aufhalten, {unit}! Wir wollen ins GESICHT!",
+    "{n} aufs Kinn! {card} darf zugucken.",
+  ],
+  brawlTrade: [
+    "Na gut. Erst {card}. DANN das Gesicht.",
+    "{unit}, das ist kein Gesicht. Das ist {card}. … Egal.",
+  ],
+  // A unit of yours meets the bouncer, and leaves.
+  door: [
+    "{card}? Nicht mit DEN Schuhen.",
+    "Name? {card}? Hm. Hmmm. Nee.",
+    "{card}? Heute nur Stammgäste.",
+    "{card} wartet bitte draußen. Da ist eine Bank. Das ist ein Stein.",
+    "Gehört {card} zu jemandem? Dachte ich mir.",
+  ],
+  bounce: [
+    "{card} steht nicht auf der Liste.",
+    "RAUS, {card}! Und die Jacke bleibt hier!",
+    "{unit} macht die Tür zu. {card} steht draußen. Draußen ist Nordsee.",
+  ],
+  pokeBrawler: ["Das Auge ist schon belegt. Nimm das andere.", "Mich haben schon Türen HÄRTER getroffen."],
+  pokeBouncer: ["Abstand. ABSTAND. Zwei Scherenlängen.", "Ich sehe mit den Dingern gar nichts. WER IST DA?"],
+
   // ── The extra card ───────────────────────────────────────────
   cheat: [
     "Das ist nicht meine. Die Karte habe ich noch nie gesehen. Ich habe noch nie KARTEN gesehen.",
