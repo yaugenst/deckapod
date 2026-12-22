@@ -71,8 +71,12 @@ async function duel(page, fits) {
       if (await aim.count()) await aim.click();
     } else {
       await card.scrollIntoViewIfNeeded();
-      const box = await card.boundingBox();
-      const at = { x: box.x + 14, y: box.y + 24 };
+      // Cards in a fan overlap, so take it where it lies on top.
+      const at = await card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        for (let x = box.left + 4; x < box.right; x += 4)
+          if (el.contains(document.elementFromPoint(x, box.top + 30))) return { x: x + 2, y: box.top + 30 };
+      });
       await page.mouse.move(at.x, at.y);
       await page.mouse.down();
       await page.mouse.move(at.x, at.y - 20, { steps: 3 });
