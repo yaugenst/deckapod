@@ -3,10 +3,10 @@
 // away. The one exception is on purpose: now and then its face shows how it
 // rates its own hand, for a player who looks closely.
 import { play, speak } from "../sound.js";
-import { language } from "../text.js";
+import { language, translate } from "../text.js";
 
 // One script per language. Without its own, the crab speaks English.
-const voices = { en: () => import("./voice/en.js") };
+const voices = { en: () => import("./voice/en.js"), de: () => import("./voice/de.js") };
 const { names, lines: script } = await (voices[language] ?? voices.en)();
 
 const YOU = 0;
@@ -100,7 +100,15 @@ export function host(rig, bubble, { card, decks, tricks }) {
   // How it looks when nothing special happens.
   function settle({ odds = 0.5, crab }, confidence) {
     base =
-      odds > 0.8 || crab.health <= 6 ? "worried" : odds > 0.62 ? "suspicious" : odds < 0.22 ? "gloating" : odds < 0.45 ? "smug" : "calm";
+      odds > 0.8 || crab.health <= 6
+        ? "worried"
+        : odds > 0.62
+          ? "suspicious"
+          : odds < 0.22
+            ? "gloating"
+            : odds < 0.45
+              ? "smug"
+              : "calm";
     // The tell: a cheerful crab on a losing board is holding something.
     if (confidence !== undefined && confidence - (1 - odds) > 0.2 && Math.random() < 0.4) base = "smug";
   }
@@ -155,9 +163,10 @@ export function host(rig, bubble, { card, decks, tricks }) {
 
   // Update what it knows, then answer with the first occasion that fits:
   // [occasion, words, mood, gesture, chance to speak].
-  function judge(f, step, before) {
+  function judge(f, step) {
     const { turn, odds = 0.5 } = step.view;
-    const source = f.played?.name ?? (f.attacker && f.attacker.card !== null ? card(f.attacker.card).name : undefined);
+    const named = f.played ?? (f.attacker && f.attacker.card !== null ? card(f.attacker.card) : undefined);
+    const source = named && translate(named.name);
     if (!f.mine && source && (f.fallen.length || f.onCrab >= 4)) threat = source;
     const gone = f.fallen.map((e) => staff.get(e.unit)?.name).filter(Boolean);
     for (const e of f.fallen) staff.delete(e.unit);
@@ -182,17 +191,30 @@ export function host(rig, bubble, { card, decks, tricks }) {
     if (avenged && f.mine) return ["avenged", avenged, "angry", "slam", 1];
     if (f.deaths.length >= 4) return ["cleared", {}, "shocked", undefined, 0.9];
     if (f.onYou >= 6) return ["smack", {}, "gloating", "clack", 0.85];
-    if (victim && !f.mine) return ["mourn", { unit: victim }, pick(["sad", "angry", "shocked"]), pick(["cover", "slam", "hurt"]), 0.8];
+    if (victim && !f.mine)
+      return [
+        "mourn",
+        { unit: victim },
+        pick(["sad", "angry", "shocked"]),
+        pick(["cover", "slam", "hurt"]),
+        0.8,
+      ];
     if (!f.mine && f.swing > 0.15) return ["impressed", {}, "suspicious", "nod", 0.85];
     if (f.played && !f.mine && f.played.tribe === "crab" && !last.traitor)
-      return ["traitor", { killer: f.played.name }, "shocked", "slam", 1];
+      return ["traitor", { killer: source }, "shocked", "slam", 1];
     if (!f.mine && f.played?.kind === "unit" && f.played.cost >= 7)
-      return ["gulp", { killer: f.played.name }, "shocked", undefined, 0.95];
+      return ["gulp", { killer: source }, "shocked", undefined, 0.95];
     if (f.mine && f.hired.length) {
       for (const e of f.hired) if (!staff.has(e.unit)) hire(e.unit, turn);
       const { name } = staff.get(f.hired[0].unit);
       const big = f.played?.kind === "unit" && f.played.cost >= 7;
-      return [big ? "boast" : "meet", { unit: name }, big ? "gloating" : "happy", big ? "slam" : "nod", big ? 1 : 0.6];
+      return [
+        big ? "boast" : "meet",
+        { unit: name },
+        big ? "gloating" : "happy",
+        big ? "slam" : "nod",
+        big ? 1 : 0.6,
+      ];
     }
     if (hero && f.kills.length) return ["proud", { unit: hero }, "happy", "clack", 0.8];
     if (f.burnt) return ["overfull", {}, "happy", "clack", 0.9];
@@ -203,7 +225,8 @@ export function host(rig, bubble, { card, decks, tricks }) {
     if (f.onCrab > 0) return ["tickle", {}, "suspicious", "hurt", 0.4];
     if (f.mine && f.played && f.played.kind !== "unit") return ["spell", {}, "happy", undefined, 0.45];
     const old = [...staff.values()].find((s) => turn - s.since > 6);
-    if (f.mine && f.type === "end" && old && !last.veteran) return ["veteran", { unit: old.name }, "happy", "nod", 0.6];
+    if (f.mine && f.type === "end" && old && !last.veteran)
+      return ["veteran", { unit: old.name }, "happy", "nod", 0.6];
     return undefined;
   }
 
@@ -266,7 +289,7 @@ export function host(rig, bubble, { card, decks, tricks }) {
     react(step, before) {
       const slept = wake();
       settle(step.view, step.confidence);
-      const found = judge(facts(step, before), step, before);
+      const found = judge(facts(step, before), step);
       if (slept) return;
       if (!found) {
         clearTimeout(calmDown);
@@ -303,7 +326,11 @@ export function host(rig, bubble, { card, decks, tricks }) {
       if (wake()) return;
       const n = Math.min(pokes++, script.poke.length - 1);
       if (n === 3) tricks.drop();
-      feel(n === 6 ? "shocked" : n > 3 ? "angry" : "suspicious", n === 6 ? "jump" : n > 3 ? "slam" : "nod", 1700);
+      feel(
+        n === 6 ? "shocked" : n > 3 ? "angry" : "suspicious",
+        n === 6 ? "jump" : n > 3 ? "slam" : "nod",
+        1700,
+      );
       say("poke", {}, { force: true, line: script.poke[n] });
     },
     /** You are aiming something at its face, or stopped doing so. */
@@ -351,7 +378,10 @@ export function host(rig, bubble, { card, decks, tricks }) {
       base = winner === "you" ? "sad" : winner ? "happy" : "shocked";
       rig.mood(base);
       rig.gesture(winner === "you" ? "faint" : winner ? "dance" : "shrug");
-      setTimeout(() => say(winner === "you" ? "lost" : winner ? "won" : "even", { tab }, { force: true }), 900);
+      setTimeout(
+        () => say(winner === "you" ? "lost" : winner ? "won" : "even", { tab }, { force: true }),
+        900,
+      );
     },
     leave() {
       clearInterval(bored);

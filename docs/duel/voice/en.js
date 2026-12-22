@@ -10,11 +10,56 @@
 // left out while its words are unknown. A translation should tell its own jokes
 // in this voice rather than follow these word by word.
 export const names = [
-  "Gary", "Brenda", "Kevin", "Doris", "Nigel", "Susan", "Keith", "Barbara", "Derek", "Linda", "Trevor", "Maureen",
-  "Clive", "Janet", "Norman", "Sheila", "Howard", "Debbie", "Colin", "Pam", "Roger", "Tina", "Stan", "Gladys", "Phil",
-  "Enid", "Barry", "Carol", "Dennis", "Mildred", "Big Steve", "Little Steve", "Other Steve", "Uncle Ray", "The Intern",
-  "Jennifer", "Gavin", "Lorraine", "Bernard", "Beverly", "Craig", "Edna", "Terry", "Yvonne", "Horace", "Peggy",
-  "Leonard", "Wendy", "Cousin Lou", "Monsieur Paul",
+  "Gary",
+  "Brenda",
+  "Kevin",
+  "Doris",
+  "Nigel",
+  "Susan",
+  "Keith",
+  "Barbara",
+  "Derek",
+  "Linda",
+  "Trevor",
+  "Maureen",
+  "Clive",
+  "Janet",
+  "Norman",
+  "Sheila",
+  "Howard",
+  "Debbie",
+  "Colin",
+  "Pam",
+  "Roger",
+  "Tina",
+  "Stan",
+  "Gladys",
+  "Phil",
+  "Enid",
+  "Barry",
+  "Carol",
+  "Dennis",
+  "Mildred",
+  "Big Steve",
+  "Little Steve",
+  "Other Steve",
+  "Uncle Ray",
+  "The Intern",
+  "Jennifer",
+  "Gavin",
+  "Lorraine",
+  "Bernard",
+  "Beverly",
+  "Craig",
+  "Edna",
+  "Terry",
+  "Yvonne",
+  "Horace",
+  "Peggy",
+  "Leonard",
+  "Wendy",
+  "Cousin Lou",
+  "Monsieur Paul",
 ];
 
 export const lines = {
@@ -65,9 +110,15 @@ export const lines = {
   ],
   yourStorm: ["Lightning. Under water. Very safe. Very normal.", "Oh, a wizard. I’ve eaten better wizards."],
   yourDeep: ["Turtles. Wonderful. Cancel my evening.", "The slow deck. I’ll age, and THEN I’ll win."],
-  yourGhost: ["Dead sailors. At least two of them owe me money.", "Ghosts, is it? They cheat, you know. They’re see-through and they still cheat."],
+  yourGhost: [
+    "Dead sailors. At least two of them owe me money.",
+    "Ghosts, is it? They cheat, you know. They’re see-through and they still cheat.",
+  ],
   first: ["I go first. It’s my table.", "Age before beauty. I’m both. I start."],
-  second: ["You start. I like to watch people make mistakes early.", "After you. No, please. I insist. I’m peeking."],
+  second: [
+    "You start. I like to watch people make mistakes early.",
+    "After you. No, please. I insist. I’m peeking.",
+  ],
 
   // ── Its beloved staff ────────────────────────────────────────
   meet: [
@@ -123,7 +174,11 @@ export const lines = {
     "{unit} gets the good chair tonight.",
     "Snip. Beautiful, {unit}. Snip.",
   ],
-  veteran: ["{unit} is employee of the month.", "{unit} is still here. {unit} is asking for a raise.", "Look at {unit}. Not a scratch. Some scratches."],
+  veteran: [
+    "{unit} is employee of the month.",
+    "{unit} is still here. {unit} is asking for a raise.",
+    "Look at {unit}. Not a scratch. Some scratches.",
+  ],
 
   // ── The fight ────────────────────────────────────────────────
   impressed: [
@@ -162,7 +217,12 @@ export const lines = {
     "That’s coming out of your deposit.",
     "Mother! MOTHER! They’re hitting me!",
   ],
-  tickle: ["Ow. No. Didn’t hurt. Ow.", "Is that all? Please say that’s all.", "Not the shell! It’s a rental!", "You missed. You hit me, but spiritually, you missed."],
+  tickle: [
+    "Ow. No. Didn’t hurt. Ow.",
+    "Is that all? Please say that’s all.",
+    "Not the shell! It’s a rental!",
+    "You missed. You hit me, but spiritually, you missed.",
+  ],
   smack: [
     "Crunch.",
     "Did that hurt? Asking for a friend. I’m the friend.",
@@ -171,14 +231,21 @@ export const lines = {
     "Hold still. This is delicate work.",
     "Put it on your tab.",
   ],
-  cleared: ["Well. Suddenly so much parking.", "Who’s going to sweep that up? Not me. I walk sideways.", "Everybody out of the pool!"],
+  cleared: [
+    "Well. Suddenly so much parking.",
+    "Who’s going to sweep that up? Not me. I walk sideways.",
+    "Everybody out of the pool!",
+  ],
   gulp: [
     "That’s… large. Is it with you?",
     "{killer}? Nobody said you could bring a {killer}.",
     "Does it bite? It looks like it bites.",
     "I’m not scared. My legs are just excited.",
   ],
-  traitor: ["A crab! Fighting for YOU! After everything I did for crabs!", "Is that a crab? Don’t look at me like that, {killer}. You chose this."],
+  traitor: [
+    "A crab! Fighting for YOU! After everything I did for crabs!",
+    "Is that a crab? Don’t look at me like that, {killer}. You chose this.",
+  ],
   spell: [
     "Behold. Science.",
     "I found that one in a bottle.",
@@ -199,13 +266,21 @@ export const lines = {
     "Would you like to say something for the memoir?",
     "I’ve ordered the victory cake. Don’t make me waste cake.",
   ],
-  healing: ["Stop getting better. It’s unsporting.", "Medicine. At a card table. Shameful.", "Undo that. I worked hard on that."],
+  healing: [
+    "Stop getting better. It’s unsporting.",
+    "Medicine. At a card table. Shameful.",
+    "Undo that. I worked hard on that.",
+  ],
   wasteful: [
     "Done already? You left mana on the table. I’ll just… take that.",
     "That’s your whole turn? I put on the hat for this.",
     "You had more in you. I counted. I mean, I guessed.",
   ],
-  overfull: ["Too many cards. I have that with legs.", "Oh no. Your card. Anyway.", "There it goes. It would have been the good one, too."],
+  overfull: [
+    "Too many cards. I have that with legs.",
+    "Oh no. Your card. Anyway.",
+    "There it goes. It would have been the good one, too.",
+  ],
   empty: ["You’re out of cards! I’m never out of cards. Don’t ask why."],
 
   // ── Waiting for you ──────────────────────────────────────────
@@ -217,15 +292,27 @@ export const lines = {
     "I’ve finished chapter nine while you were thinking. You’re not in it.",
     "Mother plays faster, and Mother is a rock now.",
   ],
-  peeking: ["Just stretching.", "Don’t mind me. My eyes do this.", "I’m admiring your table manners. And your left-most card. Your MANNERS."],
+  peeking: [
+    "Just stretching.",
+    "Don’t mind me. My eyes do this.",
+    "I’m admiring your table manners. And your left-most card. Your MANNERS.",
+  ],
   caught: [
     "I was looking at the wallpaper.",
     "It’s a medical condition.",
     "How dare you look at me while I look at your cards.",
   ],
   whistling: ["♪ Hm hm hmmm, nobody’s cheating, hmmm ♪", "♪ La la la, three regular cards ♪"],
-  asleep: ["Zzz… put it on the tab… zzz…", "Zzz… no, Lobster, YOU’RE overrated… zzz…", "Zzz… Gary… run… zzz…"],
-  woken: ["I wasn’t asleep. I was resting my stalks.", "WHO’S THERE? Oh. You. You moved. Finally.", "I had the most wonderful dream. You weren’t good in that either."],
+  asleep: [
+    "Zzz… put it on the tab… zzz…",
+    "Zzz… no, Lobster, YOU’RE overrated… zzz…",
+    "Zzz… Gary… run… zzz…",
+  ],
+  woken: [
+    "I wasn’t asleep. I was resting my stalks.",
+    "WHO’S THERE? Oh. You. You moved. Finally.",
+    "I had the most wonderful dream. You weren’t good in that either.",
+  ],
   hasty: ["You didn’t even look at me.", "That fast? I hadn’t finished posing."],
   scheming: [
     "Let me count on my legs. I’ll need all of them.",
@@ -247,7 +334,12 @@ export const lines = {
     "I’m telling the Lobster you were mean. We don’t talk. I’ll START.",
     "Fine. Poke away. Ten legs, no rights.",
   ],
-  aimed: ["Let’s talk about this.", "Not me. Him. Aim at him. Which him? ANY him.", "Put that down. We’re friends. Are we friends?", "You wouldn’t. Would you? You would."],
+  aimed: [
+    "Let’s talk about this.",
+    "Not me. Him. Aim at him. Which him? ANY him.",
+    "Put that down. We’re friends. Are we friends?",
+    "You wouldn’t. Would you? You would.",
+  ],
   spared: ["Ha. Knew it.", "I wasn’t scared. That’s how I breathe."],
 
   // ── The analysis sheet beside the table ──────────────────────
@@ -263,7 +355,11 @@ export const lines = {
     "Don’t look at the sheet. Look at me. Look at my happy little face.",
     "The sheet is being kind, you know. I saw its first draft.",
   ],
-  sheetGood: ["The sheet liked that. The sheet is fired.", "Best move, it says. Teacher’s pet.", "You found it. I was hoping you’d trip."],
+  sheetGood: [
+    "The sheet liked that. The sheet is fired.",
+    "Best move, it says. Teacher’s pet.",
+    "You found it. I was hoping you’d trip.",
+  ],
 
   // ── Getting up ───────────────────────────────────────────────
   won: [
@@ -287,5 +383,8 @@ export const lines = {
     "I let you win. Ask anyone. Don’t ask anyone.",
     "Beaten by {killer}. Put THAT on my rock.",
   ],
-  even: ["Nobody wins? NOBODY? I don’t have a face for this.", "A draw. So we both lost. I blame you for my half."],
+  even: [
+    "Nobody wins? NOBODY? I don’t have a face for this.",
+    "A draw. So we both lost. I blame you for my half.",
+  ],
 };

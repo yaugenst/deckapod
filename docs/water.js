@@ -40,14 +40,38 @@ void main() {
 
 // Two colors per mood: the depths, and the light coming in from above.
 const TINTS = {
-  sea: [[0.004, 0.135, 0.15], [0.03, 0.45, 0.45]],
-  danger: [[0.16, 0.03, 0.05], [0.62, 0.16, 0.12]],
-  victory: [[0.02, 0.17, 0.17], [0.86, 0.62, 0.2]],
-  night: [[0.012, 0.05, 0.1], [0.06, 0.2, 0.36]],
-  claw: [[0.03, 0.115, 0.13], [0.2, 0.42, 0.38]],
-  storm: [[0.02, 0.07, 0.17], [0.1, 0.34, 0.56]],
-  deep: [[0.004, 0.105, 0.105], [0.03, 0.5, 0.38]],
-  ghost: [[0.06, 0.055, 0.15], [0.26, 0.38, 0.5]],
+  sea: [
+    [0.004, 0.135, 0.15],
+    [0.03, 0.45, 0.45],
+  ],
+  danger: [
+    [0.16, 0.03, 0.05],
+    [0.62, 0.16, 0.12],
+  ],
+  victory: [
+    [0.02, 0.17, 0.17],
+    [0.86, 0.62, 0.2],
+  ],
+  night: [
+    [0.012, 0.05, 0.1],
+    [0.06, 0.2, 0.36],
+  ],
+  claw: [
+    [0.03, 0.115, 0.13],
+    [0.2, 0.42, 0.38],
+  ],
+  storm: [
+    [0.02, 0.07, 0.17],
+    [0.1, 0.34, 0.56],
+  ],
+  deep: [
+    [0.004, 0.105, 0.105],
+    [0.03, 0.5, 0.38],
+  ],
+  ghost: [
+    [0.06, 0.055, 0.15],
+    [0.26, 0.38, 0.5],
+  ],
 };
 
 const back = document.createElement("canvas");
@@ -64,7 +88,10 @@ function compile() {
   gl = back.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
   if (!gl) return;
   const program = gl.createProgram();
-  for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+  for (const [type, code] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, code);
     gl.compileShader(shader);
@@ -75,7 +102,6 @@ function compile() {
     gl = undefined; // The page keeps its plain gradient.
     return;
   }
-  // biome-ignore lint/correctness/useHookAtTopLevel: This is WebGL, not React.
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -221,14 +247,56 @@ function spray(dt) {
   if (bits.length > 900) bits = bits.slice(-900);
 }
 function add(bit) {
-  bits.push({ vx: 0, vy: 0, a: rand(0, 7), spin: 0, drag: 0, fall: 0, life: 1, span: 0.6, fade: 2, r: 4, color: "#fff", ...bit });
+  bits.push({
+    vx: 0,
+    vy: 0,
+    a: rand(0, 7),
+    spin: 0,
+    drag: 0,
+    fall: 0,
+    life: 1,
+    span: 0.6,
+    fade: 2,
+    r: 4,
+    color: "#fff",
+    ...bit,
+  });
 }
 /** Throw bits out from a point. */
-function burst(x, y, { n = 14, shape = "spark", colors = ["#fff"], speed = 420, r = [2, 4], span = [0.3, 0.7], fall = 0, drag = 3, spin = 0, up = 0, sway = 0 } = {}) {
+function burst(
+  x,
+  y,
+  {
+    n = 14,
+    shape = "spark",
+    colors = ["#fff"],
+    speed = 420,
+    r = [2, 4],
+    span = [0.3, 0.7],
+    fall = 0,
+    drag = 3,
+    spin = 0,
+    up = 0,
+    sway = 0,
+  } = {},
+) {
   if (calm.matches) return;
   for (let i = 0; i < n; i++) {
     const [angle, v] = [rand(0, 2 * Math.PI), rand(0.25, 1) * speed];
-    add({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - up, shape, color: pick(colors), r: rand(...r), span: rand(...span), fall, drag, spin: rand(-spin, spin), sway });
+    add({
+      x,
+      y,
+      vx: Math.cos(angle) * v,
+      vy: Math.sin(angle) * v - up,
+      shape,
+      color: pick(colors),
+      r: rand(...r),
+      span: rand(...span),
+      fall,
+      drag,
+      spin: rand(-spin, spin),
+      sway,
+    });
   }
 }
 
@@ -243,25 +311,82 @@ export const sea = {
     if (!calm.matches) hits.push({ x, y, power: Math.min(2, power), t: performance.now() / 1000 });
   },
   sparks: (x, y, power = 1) => {
-    burst(x, y, { n: 8 + 8 * power, colors: ["#fff6d8", "#ffd35a", "#ff8a4a"], speed: 260 + 220 * power, r: [2, 3 + power] });
-    if (!calm.matches) add({ x, y, shape: "ring", r: 46 + 34 * power, width: 7, color: "#fff6d8", span: 0.35 });
+    burst(x, y, {
+      n: 8 + 8 * power,
+      colors: ["#fff6d8", "#ffd35a", "#ff8a4a"],
+      speed: 260 + 220 * power,
+      r: [2, 3 + power],
+    });
+    if (!calm.matches)
+      add({ x, y, shape: "ring", r: 46 + 34 * power, width: 7, color: "#fff6d8", span: 0.35 });
   },
   shatter: (x, y, colors) => {
-    burst(x, y, { n: 18, shape: "shard", colors, speed: 380, r: [4, 11], span: [0.5, 1], fall: 900, drag: 1, spin: 12, up: 120 });
-    burst(x, y, { n: 14, shape: "bubble", colors: ["#c9f5ee"], speed: 130, r: [2, 9], span: [0.7, 1.6], fall: -260, drag: 2, sway: 40 });
+    burst(x, y, {
+      n: 18,
+      shape: "shard",
+      colors,
+      speed: 380,
+      r: [4, 11],
+      span: [0.5, 1],
+      fall: 900,
+      drag: 1,
+      spin: 12,
+      up: 120,
+    });
+    burst(x, y, {
+      n: 14,
+      shape: "bubble",
+      colors: ["#c9f5ee"],
+      speed: 130,
+      r: [2, 9],
+      span: [0.7, 1.6],
+      fall: -260,
+      drag: 2,
+      sway: 40,
+    });
   },
   bubbles: (x, y, n = 12) =>
-    burst(x, y, { n, shape: "bubble", colors: ["#c9f5ee"], speed: 120, r: [2, 9], span: [0.8, 1.7], fall: -300, drag: 2, sway: 40 }),
+    burst(x, y, {
+      n,
+      shape: "bubble",
+      colors: ["#c9f5ee"],
+      speed: 120,
+      r: [2, 9],
+      span: [0.8, 1.7],
+      fall: -300,
+      drag: 2,
+      sway: 40,
+    }),
   glitter: (x, y, colors = ["#ffd35a", "#fff3c9"], n = 18) =>
     burst(x, y, { n, shape: "dot", colors, speed: 170, r: [1.5, 4], span: [0.5, 1.1], fall: -90, drag: 3 }),
   ice: (x, y) => {
-    burst(x, y, { n: 16, shape: "shard", colors: ["#dff6ff", "#9fdcff", "#ffffff"], speed: 210, r: [3, 8], span: [0.5, 0.9], fall: 260, drag: 3, spin: 6 });
+    burst(x, y, {
+      n: 16,
+      shape: "shard",
+      colors: ["#dff6ff", "#9fdcff", "#ffffff"],
+      speed: 210,
+      r: [3, 8],
+      span: [0.5, 0.9],
+      fall: 260,
+      drag: 3,
+      spin: 6,
+    });
   },
   dust: (x, y, width = 60) => {
     if (calm.matches) return;
     for (let i = 0; i < 16; i++) {
       const side = i % 2 ? 1 : -1;
-      add({ x: x + side * rand(0, width * 0.4), y, vx: side * rand(60, 300), vy: rand(-60, 10), shape: "dot", color: "#fff0d060", r: rand(3, 9), span: rand(0.3, 0.6), drag: 4 });
+      add({
+        x: x + side * rand(0, width * 0.4),
+        y,
+        vx: side * rand(60, 300),
+        vy: rand(-60, 10),
+        shape: "dot",
+        color: "#fff0d060",
+        r: rand(3, 9),
+        span: rand(0.3, 0.6),
+        drag: 4,
+      });
     }
   },
   /** A bolt of magic from one point to another. Resolves when it arrives. */
@@ -270,14 +395,28 @@ export const sea = {
     const [mx, my] = [(from.x + to.x) / 2 + rand(-90, 90), Math.min(from.y, to.y) - rand(20, 90)];
     const start = performance.now();
     add({
-      ...from, shape: "glow", r: 34, color: colors[0], span: ms / 1000, fade: 9,
+      ...from,
+      shape: "glow",
+      r: 34,
+      color: colors[0],
+      span: ms / 1000,
+      fade: 9,
       on(b) {
         const k = Math.min(1, (performance.now() - start) / ms);
         const e = k * k * (3 - 2 * k);
         b.x = (1 - e) ** 2 * from.x + 2 * (1 - e) * e * mx + e * e * to.x;
         b.y = (1 - e) ** 2 * from.y + 2 * (1 - e) * e * my + e * e * to.y;
         for (let i = 0; i < 3; i++)
-          add({ x: b.x + rand(-5, 5), y: b.y + rand(-5, 5), vx: rand(-50, 50), vy: rand(-50, 50), shape: "dot", color: pick(colors), r: rand(1.5, 5), span: rand(0.2, 0.5) });
+          add({
+            x: b.x + rand(-5, 5),
+            y: b.y + rand(-5, 5),
+            vx: rand(-50, 50),
+            vy: rand(-50, 50),
+            shape: "dot",
+            color: pick(colors),
+            r: rand(1.5, 5),
+            span: rand(0.2, 0.5),
+          });
       },
     });
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -286,12 +425,35 @@ export const sea = {
   confetti() {
     if (calm.matches) return;
     for (let i = 0; i < 170; i++)
-      add({ x: rand(0, innerWidth), y: rand(-innerHeight * 0.9, -10), vy: rand(130, 280), shape: "paper", color: pick(["#ff4b33", "#feead1", "#f3b545", "#3fc7b4", "#8fd8ff"]), r: rand(4, 8), span: rand(4, 7), spin: rand(-4, 4), sway: rand(20, 90), fade: 6 });
+      add({
+        x: rand(0, innerWidth),
+        y: rand(-innerHeight * 0.9, -10),
+        vy: rand(130, 280),
+        shape: "paper",
+        color: pick(["#ff4b33", "#feead1", "#f3b545", "#3fc7b4", "#8fd8ff"]),
+        r: rand(4, 8),
+        span: rand(4, 7),
+        spin: rand(-4, 4),
+        sway: rand(20, 90),
+        fade: 6,
+      });
   },
   rain(text, color, n = 26) {
     if (calm.matches) return;
     for (let i = 0; i < n; i++)
-      add({ x: rand(0, innerWidth), y: rand(-400, -10), vy: rand(120, 240), shape: "suit", text, color, r: rand(5, 10), span: rand(3, 5), spin: rand(-1, 1), sway: 40, fade: 4 });
+      add({
+        x: rand(0, innerWidth),
+        y: rand(-400, -10),
+        vy: rand(120, 240),
+        shape: "suit",
+        text,
+        color,
+        r: rand(5, 10),
+        span: rand(3, 5),
+        spin: rand(-1, 1),
+        sway: 40,
+        fade: 4,
+      });
   },
 };
 
@@ -311,7 +473,17 @@ function tick(ms) {
   drift -= dt;
   if (drift < 0) {
     drift = rand(0.5, 1.8);
-    add({ x: rand(0, innerWidth), y: innerHeight + 12, vy: rand(-80, -36), shape: "bubble", color: "#c9f5ee70", r: rand(2, 8), span: rand(9, 15), sway: rand(8, 26), fade: 3 });
+    add({
+      x: rand(0, innerWidth),
+      y: innerHeight + 12,
+      vy: rand(-80, -36),
+      shape: "bubble",
+      color: "#c9f5ee70",
+      r: rand(2, 8),
+      span: rand(9, 15),
+      sway: rand(8, 26),
+      fade: 3,
+    });
   }
   if (bits.length) spray(dt);
   else if (front.width) pen.clearRect(0, 0, innerWidth, innerHeight);

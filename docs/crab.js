@@ -41,36 +41,226 @@ const MOODS = {
   smug: {},
   calm: { lidL: 0.22, lidR: 0.22, slant: 2, smile: 0.5, smirk: 0.2 },
   watching: { lidL: 0.12, lidR: 0.12, slant: 0, smile: 0.2, smirk: 0.1, stalkL: 14, stalkR: 14 },
-  thinking: { lidL: 0.5, lidR: 0.18, slant: 6, smile: -0.1, smirk: -0.4, wide: 0.6, turnL: -10, clawL: 60, lean: -2, gaze: 0.2 },
+  thinking: {
+    lidL: 0.5,
+    lidR: 0.18,
+    slant: 6,
+    smile: -0.1,
+    smirk: -0.4,
+    wide: 0.6,
+    turnL: -10,
+    clawL: 60,
+    lean: -2,
+    gaze: 0.2,
+  },
   happy: { lidL: 0.05, lidR: 0.05, low: 0.42, smile: 1, smirk: 0, open: 0.55, wide: 1.15, y: -14, blush: 1 },
-  gloating: { lidL: 0.46, lidR: 0.46, slant: 12, low: 0.2, smile: 1, smirk: 0.7, open: 0.25, wide: 1.3, clawL: 110, clawR: 110, turnL: -14, turnR: -14, gapL: 34, gapR: 34 },
-  worried: { lidL: 0.1, lidR: 0.1, slant: -13, smile: -0.55, smirk: 0, wide: 0.75, pupil: 0.72, sweat: 1, gapL: 10, gapR: 10, y: 12, hold: -20 },
-  shocked: { lidL: 0, lidR: 0, slant: 0, smile: -0.2, smirk: 0, open: 1, wide: 0.6, pupil: 0.5, stalkL: 58, stalkR: 58, gapL: 40, gapR: 40, clawL: 60, clawR: 60, y: -10 },
-  angry: { lidL: 0.42, lidR: 0.42, slant: 21, low: 0.16, smile: -0.85, smirk: 0, open: 0.18, wide: 1.1, pupil: 0.8, gapL: 6, gapR: 6, clawL: 30, clawR: 30, turnL: 12, turnR: 12, blush: 1 },
-  sad: { lidL: 0.4, lidR: 0.4, slant: -20, smile: -0.8, smirk: 0, wide: 0.7, stalkL: -26, stalkR: -26, gapL: 5, gapR: 5, y: 34, squash: 0.05, hold: 40 },
-  suspicious: { lidL: 0.52, lidR: 0.3, slant: 8, low: 0.26, smile: -0.15, smirk: -0.3, wide: 0.7, stalkL: -6, stalkR: 22, lean: 3 },
-  sleepy: { lidL: 0.78, lidR: 0.7, slant: -3, smile: 0.1, smirk: 0, stalkL: -20, stalkR: -14, gapL: 8, gapR: 8, y: 16 },
+  gloating: {
+    lidL: 0.46,
+    lidR: 0.46,
+    slant: 12,
+    low: 0.2,
+    smile: 1,
+    smirk: 0.7,
+    open: 0.25,
+    wide: 1.3,
+    clawL: 110,
+    clawR: 110,
+    turnL: -14,
+    turnR: -14,
+    gapL: 34,
+    gapR: 34,
+  },
+  worried: {
+    lidL: 0.1,
+    lidR: 0.1,
+    slant: -13,
+    smile: -0.55,
+    smirk: 0,
+    wide: 0.75,
+    pupil: 0.72,
+    sweat: 1,
+    gapL: 10,
+    gapR: 10,
+    y: 12,
+    hold: -20,
+  },
+  shocked: {
+    lidL: 0,
+    lidR: 0,
+    slant: 0,
+    smile: -0.2,
+    smirk: 0,
+    open: 1,
+    wide: 0.6,
+    pupil: 0.5,
+    stalkL: 58,
+    stalkR: 58,
+    gapL: 40,
+    gapR: 40,
+    clawL: 60,
+    clawR: 60,
+    y: -10,
+  },
+  angry: {
+    lidL: 0.42,
+    lidR: 0.42,
+    slant: 21,
+    low: 0.16,
+    smile: -0.85,
+    smirk: 0,
+    open: 0.18,
+    wide: 1.1,
+    pupil: 0.8,
+    gapL: 6,
+    gapR: 6,
+    clawL: 30,
+    clawR: 30,
+    turnL: 12,
+    turnR: 12,
+    blush: 1,
+  },
+  sad: {
+    lidL: 0.4,
+    lidR: 0.4,
+    slant: -20,
+    smile: -0.8,
+    smirk: 0,
+    wide: 0.7,
+    stalkL: -26,
+    stalkR: -26,
+    gapL: 5,
+    gapR: 5,
+    y: 34,
+    squash: 0.05,
+    hold: 40,
+  },
+  suspicious: {
+    lidL: 0.52,
+    lidR: 0.3,
+    slant: 8,
+    low: 0.26,
+    smile: -0.15,
+    smirk: -0.3,
+    wide: 0.7,
+    stalkL: -6,
+    stalkR: 22,
+    lean: 3,
+  },
+  sleepy: {
+    lidL: 0.78,
+    lidR: 0.7,
+    slant: -3,
+    smile: 0.1,
+    smirk: 0,
+    stalkL: -20,
+    stalkR: -14,
+    gapL: 8,
+    gapR: 8,
+    y: 16,
+  },
 };
 // Gestures play on top of a mood: a list of [milliseconds, changes].
 const GESTURES = {
-  nod: [[140, { y: 26, lidL: 0.3, lidR: 0.3 }], [140, { y: -8 }], [160, {}]],
-  shrug: [[240, { clawL: 90, clawR: 90, turnL: -34, turnR: -34, y: -8 }], [320, { clawL: 90, clawR: 90, turnL: -34, turnR: -34 }], [200, {}]],
-  clack: [[70, { gapL: 2, gapR: 2 }], [90, { gapL: 40, gapR: 40 }], [70, { gapL: 2, gapR: 2 }], [90, { gapL: 40, gapR: 40 }], [80, {}]],
-  slam: [[170, { clawL: 210, clawR: 210, y: -40 }], [90, { clawL: -40, clawR: -40, y: 44, squash: 0.12 }], [260, {}]],
-  play: [[150, { clawR: 150, turnR: -20, gapR: 4, lean: 3 }], [150, { clawR: -110, turnR: 18, gapR: 42, lean: -3, y: 16 }], [220, {}]],
-  hurt: [[90, { y: 34, squash: 0.16, lidL: 0.9, lidR: 0.9, open: 0.7, clawL: 60, clawR: 60 }], [240, { y: -12, lidL: 0.7, lidR: 0.7, open: 0.3 }], [160, {}]],
-  jump: [[120, { y: 30, squash: 0.14 }], [170, { y: -120, squash: -0.12, clawL: 160, clawR: 160 }], [150, { y: 20, squash: 0.1 }], [160, {}]],
-  wink: [[160, { lidR: 1, smirk: 1 }], [180, { lidR: 1, smirk: 1 }], [100, {}]],
-  roll: [[200, { gy: -1.4, gx: -0.8 }], [180, { gy: -1.4, gx: 0.8 }], [160, {}]],
-  dance: Array.from({ length: 9 }, (_, i) => [230, i < 8 ? { lean: i % 2 ? 9 : -9, y: i % 2 ? -46 : -20, clawL: i % 2 ? 200 : 20, clawR: i % 2 ? 20 : 200, gapL: i % 2 ? 44 : 4, gapR: i % 2 ? 4 : 44 } : {}]),
+  nod: [
+    [140, { y: 26, lidL: 0.3, lidR: 0.3 }],
+    [140, { y: -8 }],
+    [160, {}],
+  ],
+  shrug: [
+    [240, { clawL: 90, clawR: 90, turnL: -34, turnR: -34, y: -8 }],
+    [320, { clawL: 90, clawR: 90, turnL: -34, turnR: -34 }],
+    [200, {}],
+  ],
+  clack: [
+    [70, { gapL: 2, gapR: 2 }],
+    [90, { gapL: 40, gapR: 40 }],
+    [70, { gapL: 2, gapR: 2 }],
+    [90, { gapL: 40, gapR: 40 }],
+    [80, {}],
+  ],
+  slam: [
+    [170, { clawL: 210, clawR: 210, y: -40 }],
+    [90, { clawL: -40, clawR: -40, y: 44, squash: 0.12 }],
+    [260, {}],
+  ],
+  play: [
+    [150, { clawR: 150, turnR: -20, gapR: 4, lean: 3 }],
+    [150, { clawR: -110, turnR: 18, gapR: 42, lean: -3, y: 16 }],
+    [220, {}],
+  ],
+  hurt: [
+    [90, { y: 34, squash: 0.16, lidL: 0.9, lidR: 0.9, open: 0.7, clawL: 60, clawR: 60 }],
+    [240, { y: -12, lidL: 0.7, lidR: 0.7, open: 0.3 }],
+    [160, {}],
+  ],
+  jump: [
+    [120, { y: 30, squash: 0.14 }],
+    [170, { y: -120, squash: -0.12, clawL: 160, clawR: 160 }],
+    [150, { y: 20, squash: 0.1 }],
+    [160, {}],
+  ],
+  wink: [
+    [160, { lidR: 1, smirk: 1 }],
+    [180, { lidR: 1, smirk: 1 }],
+    [100, {}],
+  ],
+  roll: [
+    [200, { gy: -1.4, gx: -0.8 }],
+    [180, { gy: -1.4, gx: 0.8 }],
+    [160, {}],
+  ],
+  dance: Array.from({ length: 9 }, (_, i) => [
+    230,
+    i < 8
+      ? {
+          lean: i % 2 ? 9 : -9,
+          y: i % 2 ? -46 : -20,
+          clawL: i % 2 ? 200 : 20,
+          clawR: i % 2 ? 20 : 200,
+          gapL: i % 2 ? 44 : 4,
+          gapR: i % 2 ? 4 : 44,
+        }
+      : {},
+  ]),
   // Over the edge of the table, at your cards.
-  peek: [[500, { stalkL: 120, stalkR: 120, gy: 1, lidL: 0.2, lidR: 0.2, low: 0.2, lean: 4, gaze: 1.1 }], [900, { stalkL: 150, stalkR: 170, gy: 1, gx: -0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: 7 }], [900, { stalkL: 170, stalkR: 150, gy: 1, gx: 0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: -5 }], [500, {}]],
+  peek: [
+    [500, { stalkL: 120, stalkR: 120, gy: 1, lidL: 0.2, lidR: 0.2, low: 0.2, lean: 4, gaze: 1.1 }],
+    [900, { stalkL: 150, stalkR: 170, gy: 1, gx: -0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: 7 }],
+    [900, { stalkL: 170, stalkR: 150, gy: 1, gx: 0.7, lidL: 0.25, lidR: 0.25, low: 0.25, lean: -5 }],
+    [500, {}],
+  ],
   // Both claws over the eyes.
-  cover: [[220, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 20 }], [700, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 24 }], [260, { clawL: 230, clawR: 305, inL: 180, inR: 290, turnL: -30, turnR: -40, lidL: 0 }], [240, {}]],
-  bow: [[260, { y: 60, squash: 0.12, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }], [420, { y: 64, squash: 0.13, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }], [200, { y: -14 }], [160, {}]],
-  sway: Array.from({ length: 7 }, (_, i) => [420, i < 6 ? { lean: i % 2 ? 6 : -6, open: 0.3, wide: 0.5, gx: i % 2 ? 0.9 : -0.9, gy: -0.9 } : {}]),
-  faint: [[160, { y: -30, stalkL: 70, stalkR: 70, open: 1, clawL: 190, clawR: 190 }], [420, { y: -20, stalkL: 70, stalkR: 70, open: 1, clawL: 220, clawR: 160 }], [260, { y: 130, squash: 0.3, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1, clawL: -20, clawR: -20 }], [1300, { y: 120, squash: 0.26, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1 }], [400, {}]],
-  lick: [[160, { open: 0.5, smile: 1 }], [240, { open: 0.2, smirk: 1 }], [120, {}]],
+  cover: [
+    [220, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 20 }],
+    [700, { clawL: 305, clawR: 305, inL: 290, inR: 290, turnL: -40, turnR: -40, y: 24 }],
+    [260, { clawL: 230, clawR: 305, inL: 180, inR: 290, turnL: -30, turnR: -40, lidL: 0 }],
+    [240, {}],
+  ],
+  bow: [
+    [260, { y: 60, squash: 0.12, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }],
+    [420, { y: 64, squash: 0.13, lidL: 0.9, lidR: 0.9, clawR: 120, inR: 240, turnR: -20 }],
+    [200, { y: -14 }],
+    [160, {}],
+  ],
+  sway: Array.from({ length: 7 }, (_, i) => [
+    420,
+    i < 6 ? { lean: i % 2 ? 6 : -6, open: 0.3, wide: 0.5, gx: i % 2 ? 0.9 : -0.9, gy: -0.9 } : {},
+  ]),
+  faint: [
+    [160, { y: -30, stalkL: 70, stalkR: 70, open: 1, clawL: 190, clawR: 190 }],
+    [420, { y: -20, stalkL: 70, stalkR: 70, open: 1, clawL: 220, clawR: 160 }],
+    [
+      260,
+      { y: 130, squash: 0.3, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1, clawL: -20, clawR: -20 },
+    ],
+    [1300, { y: 120, squash: 0.26, lean: -8, stalkL: -40, stalkR: -30, lidL: 1, lidR: 1 }],
+    [400, {}],
+  ],
+  lick: [
+    [160, { open: 0.5, smile: 1 }],
+    [240, { open: 0.2, smirk: 1 }],
+    [120, {}],
+  ],
 };
 
 // Hats sit between the eyes. Each deck brings its own.
@@ -95,7 +285,9 @@ const eye = (side, x) => `<g data-p="eye${side}">
     <g clip-path="url(#eye-${side})"><g data-p="look${side}"><circle cx="${x}" cy="133" r="44" fill="${INK}"/><circle cx="${x + 15}" cy="117" r="13" fill="#fff"/></g>
       <g data-p="lid${side}"><rect x="${x - 170}" y="-160" width="340" height="210" fill="${CORAL}"/><rect x="${x - 170}" y="40" width="340" height="19" fill="${INK}"/></g>
       <g data-p="low${side}"><rect x="${x - 170}" y="222" width="340" height="180" fill="${CORAL}"/><rect x="${x - 170}" y="212" width="340" height="17" fill="${INK}"/></g></g></g></g>`;
-const claw = (side) => `<g data-p="claw${side}"><path data-p="jaw${side}" fill="${CORAL}" ${line} stroke-width="24"/>
+const claw = (
+  side,
+) => `<g data-p="claw${side}"><path data-p="jaw${side}" fill="${CORAL}" ${line} stroke-width="24"/>
   <path data-p="shine${side}" fill="none" stroke="#ff8a70" stroke-width="16" stroke-linecap="round"/></g>`;
 
 let drawn = 0;
@@ -178,7 +370,11 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
     const [x, y] = [r * Math.cos(a), r * Math.sin(a)];
     const f = (n) => (side === "L" ? n : 1536 - n);
     const sweep = side === "L" ? 0 : 1;
-    set(`jaw${side}`, "d", `M${f(cx - 6)} ${cy}L${f(cx + x)} ${cy - y}A${r} ${r} 0 1 ${sweep} ${f(cx + x)} ${cy + y}Z`);
+    set(
+      `jaw${side}`,
+      "d",
+      `M${f(cx - 6)} ${cy}L${f(cx + x)} ${cy - y}A${r} ${r} 0 1 ${sweep} ${f(cx + x)} ${cy + y}Z`,
+    );
     set(`shine${side}`, "d", `M${f(cx - 84)} ${cy - 34}A94 94 0 0 ${1 - sweep} ${f(cx - 22)} ${cy - 88}`);
   }
 
@@ -187,10 +383,17 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
     const breath = still ? 0 : Math.sin(t / 900);
     const y = s.y + breath * 5;
     const [sx, sy] = [1 + s.squash - breath * 0.004, 1 - s.squash + breath * 0.006];
-    set("all", "transform", `translate(${768 * (1 - sx)} ${y + 828 * (1 - sy)}) scale(${sx} ${sy}) rotate(${s.lean} 768 900)`);
+    set(
+      "all",
+      "transform",
+      `translate(${768 * (1 - sx)} ${y + 828 * (1 - sy)}) scale(${sx} ${sy}) rotate(${s.lean} 768 900)`,
+    );
     set("legsL", "transform", `translate(0 ${s.y * 0.25})`);
     set("legsR", "transform", `translate(0 ${s.y * 0.25})`);
-    for (const [side, x, sign] of [["L", 576, 1], ["R", 954, -1]]) {
+    for (const [side, x, sign] of [
+      ["L", 576, 1],
+      ["R", 954, -1],
+    ]) {
       const up = s[`stalk${side}`] + (still ? 0 : Math.sin(t / 1300 + sign) * 4);
       const tilt = (still ? 0 : Math.sin(t / 1700 + sign * 2) * 1.6) + s.gx * 2.5;
       set(`eye${side}`, "transform", `rotate(${tilt} ${x} 300)`);
@@ -198,8 +401,16 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
       for (const p of ["stem", "stalk"]) set(p + side, "d", `M${side === "L" ? 598 : 932} 300V${206 - up}`);
       const shut = blink;
       const lid = clamp(s[`lid${side}`] + shut, 0, 1);
-      set(`look${side}`, "transform", `translate(${s.gx * 40 * s.gaze} ${s.gy * 34 * s.gaze}) translate(${x} 133) scale(${s.pupil}) translate(${-x} -133)`);
-      set(`lid${side}`, "transform", `translate(0 ${lid * 176}) rotate(${sign * s.slant * (1 - shut)} ${x} 50)`);
+      set(
+        `look${side}`,
+        "transform",
+        `translate(${s.gx * 40 * s.gaze} ${s.gy * 34 * s.gaze}) translate(${x} 133) scale(${s.pupil}) translate(${-x} -133)`,
+      );
+      set(
+        `lid${side}`,
+        "transform",
+        `translate(0 ${lid * 176}) rotate(${sign * s.slant * (1 - shut)} ${x} 50)`,
+      );
       set(`low${side}`, "transform", `translate(0 ${-s.low * 150 - shut * 10})`);
       const [up2, turn, gap] = [s[`claw${side}`], s[`turn${side}`], s[`gap${side}`]];
       const cx = side === "L" ? 372 : 1164;
@@ -303,6 +514,10 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
 export const moods = Object.keys(MOODS);
 
 const pointer = { x: 0, y: 0, t: Number.NEGATIVE_INFINITY };
-addEventListener("pointermove", (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() }), {
-  passive: true,
-});
+addEventListener(
+  "pointermove",
+  (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() }),
+  {
+    passive: true,
+  },
+);

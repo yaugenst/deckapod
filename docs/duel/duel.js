@@ -15,9 +15,19 @@ import { glide, stagehand } from "./motion.js";
 const YOU = 0;
 const store = "deckapod.duel";
 const levels = [
-  { name: t`Relaxed`, note: t`Plays on instinct. A good way to learn the cards.`, iterations: 40, mood: "sleepy" },
+  {
+    name: t`Relaxed`,
+    note: t`Plays on instinct. A good way to learn the cards.`,
+    iterations: 40,
+    mood: "sleepy",
+  },
   { name: t`Sharp`, note: t`Looks a few turns ahead.`, iterations: 1500, mood: "smug" },
-  { name: t`Ruthless`, note: t`Thinks as long as it can. Expect to lose some.`, iterations: 20000, mood: "angry" },
+  {
+    name: t`Ruthless`,
+    note: t`Thinks as long as it can. Expect to lose some.`,
+    iterations: 20000,
+    mood: "angry",
+  },
 ];
 const EFFORT = { iterations: 1000, within: 800 };
 const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
@@ -41,7 +51,14 @@ const extras = [
   [/\barmor\b/i, t`Armor`, t`Absorbs damage before health does.`],
 ];
 const kinds = { spell: t`Spell`, power: t`Hero power` };
-const tribes = { crab: t`Crab`, ghost: t`Ghost`, fish: t`Fish`, bird: t`Bird`, jelly: t`Jelly`, leviathan: t`Leviathan` };
+const tribes = {
+  crab: t`Crab`,
+  ghost: t`Ghost`,
+  fish: t`Fish`,
+  bird: t`Bird`,
+  jelly: t`Jelly`,
+  leviathan: t`Leviathan`,
+};
 const deckArt = { claw: "crab", storm: "bolt", deep: "turtle", ghost: "ship" };
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -105,7 +122,8 @@ export function mount(root, { ask }) {
   function face(id, cost = card(id).cost, unit) {
     const c = card(id);
     const change = cost < c.cost ? " less" : cost > c.cost ? " more" : "";
-    const kind = c.kind === "unit" ? (c.tribe ? (tribes[c.tribe] ?? title(c.tribe)) : "") : (kinds[c.kind] ?? "");
+    const kind =
+      c.kind === "unit" ? (c.tribe ? (tribes[c.tribe] ?? title(c.tribe)) : "") : (kinds[c.kind] ?? "");
     return `<span class="dcard crew-${crew(id)} ${c.kind}${c.cost >= 7 ? " grand" : ""}">
       <span class="art">${glyph(c.art)}</span><span class="cost${change}">${cost}</span>
       <b class="name">${escapeHtml(name(c))}</b><span class="text">${text(c)}</span>
@@ -119,8 +137,14 @@ export function mount(root, { ask }) {
     const classes = ["piece", `crew-${crew(u.card)}`, ...u.keys];
     for (const [state, on] of Object.entries({ frozen: u.frozen, silent: u.silent, asleep: u.asleep }))
       if (on) classes.push(state);
-    const state = [...u.keys.map((k) => reminders[k][0]), u.frozen && t`Frozen`, u.silent && t`Silenced`].filter(Boolean);
-    const badges = u.keys.filter((k) => !["guard", "shell", "stealth"].includes(k)).map((k) => reminders[k][0][0]);
+    const state = [
+      ...u.keys.map((k) => reminders[k][0]),
+      u.frozen && t`Frozen`,
+      u.silent && t`Silenced`,
+    ].filter(Boolean);
+    const badges = u.keys
+      .filter((k) => !["guard", "shell", "stealth"].includes(k))
+      .map((k) => reminders[k][0][0]);
     const tag = crab?.nameOf(u.id);
     const said = t`${name(c)}, ${u.attack} attack, ${u.health} health`;
     return `<button type="button" class="${classes.join(" ")}" data-id="${u.id}" data-card="${u.card}"
@@ -153,7 +177,12 @@ export function mount(root, { ask }) {
       <input type="radio" name="${group}" value="${i}"${checked ? " checked" : ""}>
       <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(translate(d.name))}</b><small>${escapeHtml(translate(d.blurb))}</small></label>`;
     const decks = lib.decks.map((d) => ({ ...d, art: deckArt[d.id] || "shell" }));
-    const surprise = { id: "neutral", name: t`Surprise me`, blurb: t`The crab picks in secret.`, art: "chest" };
+    const surprise = {
+      id: "neutral",
+      name: t`Surprise me`,
+      blurb: t`The crab picks in secret.`,
+      art: "chest",
+    };
     const { you, crab: its } = memory();
     root.innerHTML = `
       <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${t`Duel the crab`}</h1>
@@ -163,7 +192,10 @@ export function mount(root, { ask }) {
       <form class="duel-setup">
         <fieldset><legend>${t`Your deck`}</legend><div class="decks">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
           <div class="deck-list" id="duel-list"></div></fieldset>
-        <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[[surprise, -1], ...decks.map((d, i) => [d, i])]
+        <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[
+          [surprise, -1],
+          ...decks.map((d, i) => [d, i]),
+        ]
           .map(([d, i]) => tile("theirs", d, i, i === last.decks[1]))
           .join("")}</div></fieldset>
         <fieldset><legend>${t`The crab’s mood`}</legend><div class="levels">${levels
@@ -176,7 +208,9 @@ export function mount(root, { ask }) {
       </form>`;
     small = [
       critter($(".lounge-crab"), { cards: 3 }),
-      ...[...root.querySelectorAll(".level-crab")].map((el) => critter(el, { cards: 0, mood: el.dataset.mood })),
+      ...[...root.querySelectorAll(".level-crab")].map((el) =>
+        critter(el, { cards: 0, mood: el.dataset.mood }),
+      ),
     ];
     const form = $("form");
     const dress = () => {
@@ -186,9 +220,13 @@ export function mount(root, { ask }) {
     };
     const list = () => {
       const d = lib.decks[form.elements.mine.value];
-      $("#duel-list").innerHTML = `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(translate(power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
+      $("#duel-list").innerHTML =
+        `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(translate(power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
         <details><summary>${t`All 30 cards`}</summary><div class="spread-cards">${d.cards
-          .map(([id, n]) => `<span class="copy">${face(id)}<small>${n === 1 ? t`One copy` : t`${n} copies`}</small></span>`)
+          .map(
+            ([id, n]) =>
+              `<span class="copy">${face(id)}<small>${n === 1 ? t`One copy` : t`${n} copies`}</small></span>`,
+          )
           .join("")}</div></details>`;
     };
     form.onchange = (e) => {
@@ -268,7 +306,7 @@ export function mount(root, { ask }) {
           <div class="talk" hidden></div>
         </div>
         <div class="near">
-          <div class="mine"><div class="plaque ours" data-life="0"></div><div class="power-slot"></div></div>
+          <div class="home"><div class="plaque ours" data-life="0"></div><div class="power-slot"></div></div>
           <div class="grip" data-row="hand"></div>
           <div class="pile" data-pile="0"></div>
         </div>
@@ -301,7 +339,10 @@ export function mount(root, { ask }) {
 
   // ── Words ───────────────────────────────────────────────────
   const named = (to) => {
-    if (to.card !== null) return escapeHtml(crab.nameOf(to.id) ? `${name(card(to.card))} (${crab.nameOf(to.id)})` : name(card(to.card)));
+    if (to.card !== null)
+      return escapeHtml(
+        crab.nameOf(to.id) ? `${name(card(to.card))} (${crab.nameOf(to.id)})` : name(card(to.card)),
+      );
     return to.seat === YOU ? t`your hero` : t`the crab`;
   };
   // What a move is called, as markup.
@@ -327,12 +368,13 @@ export function mount(root, { ask }) {
     const fell = events.filter((e) => e.event === "death");
     if (seat === YOU) {
       if (panel.deciding) panel.played(action.id, phrase(action));
-    } else if (action?.type !== "end" && action?.type !== "keep")
+    } else if (view.phase !== "opening" && action?.type !== "end")
       panel.note(action ? phrase(action) : t`The crab made a secret choice`);
     if (fell.length)
       panel.note(t`Fallen: ${fell.map((e) => named({ id: e.unit, card: e.card })).join(", ")}`, "fell");
     for (const e of events) {
-      if (e.event === "burn" && e.card !== null) panel.note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
+      if (e.event === "burn" && e.card !== null)
+        panel.note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
       if (e.event === "turn") panel.note(e.seat === YOU ? t`Your turn` : t`The crab’s turn`, "turn");
     }
   }
@@ -387,13 +429,16 @@ export function mount(root, { ask }) {
     for (const el of scene.querySelectorAll(".seat, [data-life]")) el.drawn = undefined;
   }
 
-  const life = (p) => `<span class="heart"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
+  const life = (
+    p,
+  ) => `<span class="heart"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
     ${p.armor ? `<span class="armor"><b>${p.armor}</b></span>` : ""}`;
   const mana = (p) => {
     const total = Math.max(p.crystals, p.mana);
     return `<span class="mana" role="img" aria-label="${t`${p.mana} of ${p.crystals} mana`}">${Array.from({ length: total }, (_, i) => `<i${i < p.mana ? ' class="full"' : ""}></i>`).join("")}<b>${p.mana}/${p.crystals}</b></span>`;
   };
-  const pile = (n) => `<span class="stack" style="--deep:${Math.min(8, Math.ceil(n / 3))}">${n ? "<i></i>" : ""}</span><small>${t`${n} left`}</small>`;
+  const pile = (n) =>
+    `<span class="stack" style="--deep:${Math.min(8, Math.ceil(n / 3))}">${n ? "<i></i>" : ""}</span><small>${t`${n} left`}</small>`;
 
   // Decisions made on the table itself: the opening hand, a choice, the end.
   function decision(yours) {
@@ -434,17 +479,32 @@ export function mount(root, { ask }) {
     const yours = view.actor === YOU && !busy;
     const { you, crab: its } = view;
     const power = card(you.power);
-    slot(".theirs", `${life(its)}${mana(its)}<small class="who">${escapeHtml(translate(lib.decks[its.deck].name))}</small>`);
-    slot(".ours", `<button type="button" class="medal crew-${lib.decks[you.deck].id}" data-id="h0" aria-label="${t`You, ${you.health} health, ${you.armor} armor`}">${glyph("captain")}</button>${life(you)}${mana(you)}`);
-    $(".foe").setAttribute("aria-label", t`The crab, ${its.health} health, ${its.armor} armor, ${its.hand.length} cards in its hand`);
+    slot(
+      ".theirs",
+      `${life(its)}${mana(its)}<small class="who">${escapeHtml(translate(lib.decks[its.deck].name))}</small>`,
+    );
+    slot(
+      ".ours",
+      `<button type="button" class="medal crew-${lib.decks[you.deck].id}" data-id="h0" aria-label="${t`You, ${you.health} health, ${you.armor} armor`}">${glyph("captain")}</button>${life(you)}${mana(you)}`,
+    );
+    $(".foe").setAttribute(
+      "aria-label",
+      t`The crab, ${its.health} health, ${its.armor} armor, ${its.hand.length} cards in its hand`,
+    );
     slot('[data-pile="1"]', pile(its.left));
     slot('[data-pile="0"]', pile(you.left));
     slot(
       ".power-slot",
       `<button type="button" class="power crew-${lib.decks[you.deck].id}" data-power="1" data-card="${you.power}" aria-label="${t`Hero power:`} ${escapeHtml(spoken(power))}"${you.powered ? " data-used" : ""}><span>${glyph(power.art)}</span><b>${power.cost}</b></button>`,
     );
-    for (const [seat, side] of [[1, its], [0, you]])
-      lay($(`.shelf[data-row="${seat}"]`), side.board.map((u) => ({ key: u.id, html: unit(u) })));
+    for (const [seat, side] of [
+      [1, its],
+      [0, you],
+    ])
+      lay(
+        $(`.shelf[data-row="${seat}"]`),
+        side.board.map((u) => ({ key: u.id, html: unit(u) })),
+      );
     const copies = {};
     lay(
       $(".grip"),
@@ -476,7 +536,10 @@ export function mount(root, { ask }) {
     const can = yours ? sources() : new Set();
     const options = yours && selected ? from(selected) : [];
     const aim = new Set(options.map((a) => a.to?.id));
-    const good = yours && best ? new Set([best.to?.id, best.from?.id, best.type === "play" && `c${best.hand}`, best.type]) : new Set();
+    const good =
+      yours && best
+        ? new Set([best.to?.id, best.from?.id, best.type === "play" && `c${best.hand}`, best.type])
+        : new Set();
     const grip = [...scene.querySelectorAll("[data-hand]")];
     grip.forEach((el, i) => {
       el.dataset.hand = i;
@@ -496,14 +559,21 @@ export function mount(root, { ask }) {
     end.disabled = !yours || !main;
     end.classList.toggle("ready", idle);
     end.classList.toggle("hinted", good.has("end"));
-    $(".mat").classList.toggle("aiming", options.some((a) => a.to));
+    $(".mat").classList.toggle(
+      "aiming",
+      options.some((a) => a.to),
+    );
     const say = !main
       ? ""
       : !yours
-        ? view.actor === 1 ? `<span class="thinking">${t`The crab is thinking`}<i></i><i></i><i></i></span>` : ""
+        ? view.actor === 1
+          ? `<span class="thinking">${t`The crab is thinking`}<i></i><i></i><i></i></span>`
+          : ""
         : selected
           ? options[0]?.to
-            ? touch ? t`Pick a glowing target.` : t`Pick a glowing target. Escape cancels.`
+            ? touch
+              ? t`Pick a glowing target.`
+              : t`Pick a glowing target. Escape cancels.`
             : t`Tap again to play it.`
           : idle
             ? t`Nothing left to do this turn.`
@@ -566,7 +636,13 @@ export function mount(root, { ask }) {
     const step = match.moves.length;
     panel.decide({
       title: t`Turn ${view.turn}`,
-      acts: { play: { label: t`Play this`, before: true, run: (id) => act(view.actions.find((a) => a.id === id)?.index) } },
+      acts: {
+        play: {
+          label: t`Play this`,
+          before: true,
+          run: (id) => act(view.actions.find((a) => a.id === id)?.index),
+        },
+      },
       async rank() {
         const { moves } = await ask("duel.rank", { step, ...EFFORT });
         return estimates(moves, { label: ({ action }) => phrase(action), noise: NOISE });
@@ -739,7 +815,8 @@ export function mount(root, { ask }) {
     if (!el) return;
     const source = el.dataset.hand ? `c${el.dataset.hand}` : (el.dataset.id ?? "power");
     const options = from(source);
-    if (options.length) drag = { source, el, x: e.clientX, y: e.clientY, at: e.clientX, tilt: 0, options, live: false };
+    if (options.length)
+      drag = { source, el, x: e.clientX, y: e.clientY, at: e.clientX, tilt: 0, options, live: false };
   };
   function point(e) {
     const { el, options } = drag;

@@ -4,6 +4,7 @@ import { catalog, markTab, renderCatalog } from "./catalog.js";
 import { openStudy } from "./study.js";
 import { language, languages, offered, t } from "./text.js";
 import { $, ask } from "./ui.js";
+import { flood } from "./water.js";
 
 const views = ["home", "study", "guide", "stage"];
 let game, mounted;
@@ -73,6 +74,7 @@ function renderLanguages() {
   );
 }
 
+flood();
 renderLanguages();
 renderCatalog();
 addEventListener("hashchange", open);

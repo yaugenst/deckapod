@@ -35,7 +35,10 @@ export function stagehand(scene, { make, rig, lib }) {
     if (calm.matches || power < 0.15) return;
     const d = Math.min(16, 3 + power * 10);
     const frames = Array.from({ length: 7 }, (_, i) => ({
-      transform: i === 6 ? "none" : `translate(${(i % 2 ? -d : d) * (1 - i / 7)}px, ${(i % 3 ? d : -d) * 0.6 * (1 - i / 7)}px) rotate(${(i % 2 ? -1 : 1) * power * 0.35 * (1 - i / 7)}deg)`,
+      transform:
+        i === 6
+          ? "none"
+          : `translate(${(i % 2 ? -d : d) * (1 - i / 7)}px, ${(i % 3 ? d : -d) * 0.6 * (1 - i / 7)}px) rotate(${(i % 2 ? -1 : 1) * power * 0.35 * (1 - i / 7)}deg)`,
     }));
     scene.animate(frames, { duration: 240 + power * 120, easing: "ease-out" });
   }
@@ -127,10 +130,14 @@ export function stagehand(scene, { make, rig, lib }) {
     const goal = middle(mat);
     const fly = lift(make.card(card), from, "shown");
     const [x, y] = [goal.x - from.x, goal.y - from.y - base.height * 0.03];
-    await move(fly, [
-      { transform: "translate(-50%,-50%) scale(.3) rotateY(180deg) rotate(20deg)" },
-      { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1) rotateY(0) rotate(0)` },
-    ], 420);
+    await move(
+      fly,
+      [
+        { transform: "translate(-50%,-50%) scale(.3) rotateY(180deg) rotate(20deg)" },
+        { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1) rotateY(0) rotate(0)` },
+      ],
+      420,
+    );
     fly.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
     await wait(calm.matches ? 900 : 1000);
     return { fly, x, y };
@@ -152,11 +159,20 @@ export function stagehand(scene, { make, rig, lib }) {
           if (unit && row.lastElementChild) goal.x += row.lastElementChild.offsetWidth;
           const fly = lift(make.card(card), from, "yours");
           const [x, y] = [goal.x - from.x, goal.y - from.y];
-          await move(fly, [
-            { transform: "translate(-50%,-50%) scale(1)" },
-            { transform: `translate(calc(-50% + ${x * 0.6}px), calc(-50% + ${y - 40}px)) scale(1.15) rotate(-3deg)`, offset: 0.55 },
-            { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${unit ? 0.75 : 1.1})` },
-          ], unit ? 300 : 340);
+          await move(
+            fly,
+            [
+              { transform: "translate(-50%,-50%) scale(1)" },
+              {
+                transform: `translate(calc(-50% + ${x * 0.6}px), calc(-50% + ${y - 40}px)) scale(1.15) rotate(-3deg)`,
+                offset: 0.55,
+              },
+              {
+                transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${unit ? 0.75 : 1.1})`,
+              },
+            ],
+            unit ? 300 : 340,
+          );
           held = { fly, x, y };
         }
       } else {
@@ -175,7 +191,14 @@ export function stagehand(scene, { make, rig, lib }) {
       cause = { at, colors: hue(card) };
       sea.glitter(at.x, at.y, hue(card), 26);
       if (held) {
-        await move(held.fly, [{ opacity: 1, filter: "brightness(1)" }, { opacity: 0, filter: "brightness(3)" }], 220);
+        await move(
+          held.fly,
+          [
+            { opacity: 1, filter: "brightness(1)" },
+            { opacity: 0, filter: "brightness(3)" },
+          ],
+          220,
+        );
         held.fly.remove();
       }
     },
@@ -204,14 +227,24 @@ export function stagehand(scene, { make, rig, lib }) {
       const lean = Math.max(-14, Math.min(14, x / 24));
       a.style.zIndex = 6;
       play("swing");
-      await move(a, [
-        { transform: "none" },
-        { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
-      ], 170, "ease-out");
-      await move(a, [
-        { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
-        { transform: `translate(${x}px, ${y}px) scale(1.06) rotate(${lean}deg)` },
-      ], 110, "cubic-bezier(.6,0,1,.6)");
+      await move(
+        a,
+        [
+          { transform: "none" },
+          { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
+        ],
+        170,
+        "ease-out",
+      );
+      await move(
+        a,
+        [
+          { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
+          { transform: `translate(${x}px, ${y}px) scale(1.06) rotate(${lean}deg)` },
+        ],
+        110,
+        "cubic-bezier(.6,0,1,.6)",
+      );
       // The blow lands here. The way back runs while the numbers fly.
       setTimeout(() => {
         a.animate(
@@ -235,20 +268,37 @@ export function stagehand(scene, { make, rig, lib }) {
       const seatEl = document.createElement("span");
       seatEl.className = "seat";
       seatEl.dataset.key = unit;
-      seatEl.innerHTML = make.unit({ id: unit, card: id, attack: c.attack, health: c.health, max: c.health, keys: c.keys, asleep: true });
+      seatEl.innerHTML = make.unit({
+        id: unit,
+        card: id,
+        attack: c.attack,
+        health: c.health,
+        max: c.health,
+        keys: c.keys,
+        asleep: true,
+      });
       // Make room first, so that the others slide aside.
       const others = [...row.children].map((el) => [el, el.getBoundingClientRect().x]);
       row.append(seatEl);
       for (const [el, x] of others) {
         const dx = x - el.getBoundingClientRect().x;
-        if (dx && !calm.matches) el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+        if (dx && !calm.matches)
+          el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], {
+            duration: 220,
+            easing: "ease-out",
+          });
       }
       const at = middle(seatEl);
       if (landing) {
-        await move(seatEl.firstElementChild, [
-          { transform: "translateY(-46px) scale(1.5)", opacity: 0.6 },
-          { transform: "none", opacity: 1 },
-        ], 170, "cubic-bezier(.7,0,1,.5)");
+        await move(
+          seatEl.firstElementChild,
+          [
+            { transform: "translateY(-46px) scale(1.5)", opacity: 0.6 },
+            { transform: "none", opacity: 1 },
+          ],
+          170,
+          "cubic-bezier(.7,0,1,.5)",
+        );
         play("place", landing);
         sea.dust(at.x, at.y + seatEl.offsetHeight / 2, seatEl.offsetWidth);
         sea.hit(at.x, at.y, 0.3 + landing / 9);
@@ -260,7 +310,11 @@ export function stagehand(scene, { make, rig, lib }) {
       }
       play("bubble");
       sea.bubbles(at.x, at.y, 7);
-      await move(seatEl.firstElementChild, [{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: 0.7 }, { transform: "none" }], 260);
+      await move(
+        seatEl.firstElementChild,
+        [{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: 0.7 }, { transform: "none" }],
+        260,
+      );
     },
     async damage(e) {
       await impact(e, cause);
@@ -287,7 +341,12 @@ export function stagehand(scene, { make, rig, lib }) {
       return wait(160);
     },
     async buff(e) {
-      await impact(e, cause?.at && spot(e.unit) && Math.hypot(cause.at.x - spot(e.unit).x, cause.at.y - spot(e.unit).y) > 40 ? cause : undefined);
+      await impact(
+        e,
+        cause?.at && spot(e.unit) && Math.hypot(cause.at.x - spot(e.unit).x, cause.at.y - spot(e.unit).y) > 40
+          ? cause
+          : undefined,
+      );
       const { unit, attack, health } = e;
       if (attack || health) float(unit, health ? `+${attack}/+${health}` : `+${attack}`, "good");
       flash(find(unit), "stirred");
@@ -310,14 +369,29 @@ export function stagehand(scene, { make, rig, lib }) {
       if (!el) return;
       play("slide");
       const up = el.closest(".shelf").dataset.row === "1" ? -1 : 1;
-      await move(el, [{ transform: "none", opacity: 1 }, { transform: `translateY(${up * 160}px) scale(.5) rotate(20deg)`, opacity: 0 }], 300, "ease-in");
+      await move(
+        el,
+        [
+          { transform: "none", opacity: 1 },
+          { transform: `translateY(${up * 160}px) scale(.5) rotate(20deg)`, opacity: 0 },
+        ],
+        300,
+        "ease-in",
+      );
     },
     async death({ unit, card: id }) {
       const el = find(unit);
       const at = spot(unit);
       if (!el || !at) return;
       play("pop");
-      await move(el, [{ transform: "none", filter: "none" }, { transform: "scale(1.12) rotate(3deg)", filter: "brightness(1.8) saturate(.4)" }], 130);
+      await move(
+        el,
+        [
+          { transform: "none", filter: "none" },
+          { transform: "scale(1.12) rotate(3deg)", filter: "brightness(1.8) saturate(.4)" },
+        ],
+        130,
+      );
       sea.shatter(at.x, at.y, [...hue(id).slice(0, 2), "#feead1"]);
       sea.hit(at.x, at.y, 0.5);
       el.style.visibility = "hidden";
@@ -375,14 +449,17 @@ export function stagehand(scene, { make, rig, lib }) {
       for (let i = 0; i < script.length; ) {
         const e = script[i];
         const group = [e];
-        while (together.has(e.event) && !e.landing && script[i + group.length]?.event === e.event) group.push(script[i + group.length]);
+        while (together.has(e.event) && !e.landing && script[i + group.length]?.event === e.event)
+          group.push(script[i + group.length]);
         i += group.length;
         const hit = ["damage", "death", "heal", "attack"].includes(e.event);
         loud ||= hit;
-        await Promise.all(group.map(async (one, k) => {
-          if (k) await wait(k * 70);
-          await steps[one.event]?.(one, script[i]);
-        }));
+        await Promise.all(
+          group.map(async (one, k) => {
+            if (k) await wait(k * 70);
+            await steps[one.event]?.(one, script[i]);
+          }),
+        );
         if (hit && e.event !== "attack") await wait(calm.matches ? 260 : 190);
       }
       if (loud) await wait(240);
@@ -395,7 +472,11 @@ export function stagehand(scene, { make, rig, lib }) {
 /** Redraw with `draw`, then let everything glide from where it was. */
 export function glide(scene, draw) {
   if (calm.matches) return draw();
-  const seats = () => [...scene.querySelectorAll(".seat")].map((el) => [el.closest("[data-row]").dataset.row + el.dataset.key, el]);
+  const seats = () =>
+    [...scene.querySelectorAll(".seat")].map((el) => [
+      el.closest("[data-row]").dataset.row + el.dataset.key,
+      el,
+    ]);
   const before = new Map(seats().map(([key, el]) => [key, el.getBoundingClientRect()]));
   draw();
   let fresh = 0;
@@ -405,7 +486,10 @@ export function glide(scene, draw) {
     if (old) {
       const [dx, dy] = [old.x - now.x, old.y - now.y];
       if (Math.abs(dx) + Math.abs(dy) > 2)
-        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 260, easing: "cubic-bezier(.2,.8,.3,1)" });
+        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], {
+          duration: 260,
+          easing: "cubic-bezier(.2,.8,.3,1)",
+        });
     } else if (key.startsWith("hand")) {
       // New cards come off the pile and turn over on the way.
       const pile = middle(scene.querySelector('.pile[data-pile="0"]'));
@@ -413,7 +497,13 @@ export function glide(scene, draw) {
       el.animate(
         [
           { translate: `${dx}px ${dy}px`, scale: 0.35, rotate: "y 180deg", opacity: 0.4 },
-          { translate: `${dx * 0.4}px ${dy * 0.4 - 90}px`, scale: 1.05, rotate: "y 60deg", opacity: 1, offset: 0.6 },
+          {
+            translate: `${dx * 0.4}px ${dy * 0.4 - 90}px`,
+            scale: 1.05,
+            rotate: "y 60deg",
+            opacity: 1,
+            offset: 0.6,
+          },
           { translate: "0 0", scale: 1, rotate: "y 0deg" },
         ],
         { duration: 480, delay: fresh * 90, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" },

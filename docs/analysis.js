@@ -49,7 +49,10 @@ export function estimates(moves, { label, noise = 0 }) {
  * gets the ranking in view before a move, `peeked` hears that it was asked for,
  * and `judged` what a played move cost.
  */
-export function analysis(el, { flow = false, shown = () => {}, peeked = () => {}, judged = () => {}, foot = "" } = {}) {
+export function analysis(
+  el,
+  { flow = false, shown = () => {}, peeked = () => {}, judged = () => {}, foot = "" } = {},
+) {
   el.classList.add("panel", "analysis");
   el.innerHTML = `<div class="spread"><h2>Analysis</h2>
       <label class="inline"><input type="checkbox" data-early> Show before I move</label></div>
@@ -156,21 +159,26 @@ export function analysis(el, { flow = false, shown = () => {}, peeked = () => {}
     $(".tally").textContent = judged.length
       ? `${good} of ${count(judged.length)} best or too close to call${lost ? `, ${live.ranking?.lost(lost) ?? moves[0].decision.ranking.lost(lost)} given away` : ""}.`
       : "";
-    $(".timeline ol").innerHTML = entries
-      .map((e, i) => {
-        if (!e.decision) return `<li class="${e.kind}">${e.text}</li>`;
-        const v = verdict(e);
-        const chip = v
-          ? `<b class="${v.good ? (v.cost ? "" : "good") : "bad"}">${v.gap}</b>`
-          : e.decision.ranking || e.decision.failed
-            ? ""
-            : "<b>…</b>";
-        const better = v && !v.good ? `<small>Better: ${v.best.label}</small>` : "";
-        return `<li class="you"><button type="button" data-entry="${i}" aria-pressed="${e === past}">
+    const items = entries.map((e, i) => {
+      if (!e.decision) return `<li class="${e.kind}">${e.text}</li>`;
+      const v = verdict(e);
+      const chip = v
+        ? `<b class="chip-cost ${v.good ? (v.cost ? "" : "good") : "bad"}">${v.gap}</b>`
+        : e.decision.ranking || e.decision.failed
+          ? ""
+          : '<b class="chip-cost">…</b>';
+      const better = v && !v.good ? `<small>Better: ${v.best.label}</small>` : "";
+      return `<li class="you"><button type="button" data-entry="${i}" aria-pressed="${e === past}">
           <span>${e.text}${better}</span>${chip}</button></li>`;
-      })
-      .reverse()
-      .join("");
+    });
+    // The latest comes first. Where there are turns, each keeps its own order.
+    const turns = [[]];
+    for (const [i, item] of items.entries()) {
+      if (entries[i].kind === "turn") turns.push([]);
+      turns.at(-1).push(item);
+    }
+    $(".timeline ol").innerHTML =
+      turns.length > 1 ? turns.reverse().flat().join("") : items.reverse().join("");
   }
 
   function render() {
@@ -227,8 +235,7 @@ export function analysis(el, { flow = false, shown = () => {}, peeked = () => {}
     if ("now" in button.dataset) {
       now.open = true;
       peeked();
-    }
-    else if ("back" in button.dataset) past = undefined;
+    } else if ("back" in button.dataset) past = undefined;
     else if (entry) {
       past = entries[entry] === past ? undefined : entries[entry];
       row = undefined;

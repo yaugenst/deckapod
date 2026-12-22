@@ -37,7 +37,7 @@
 .mm-says p {
   position: relative;
   padding: 7px 13px;
-  font: 700 17px / 1.25 var(--serif);
+  font: 400 17px / 1.25 var(--display);
   color: var(--ink);
   background: #fff8e6;
   border-radius: 12px;
@@ -154,7 +154,7 @@
   font-size: 16px;
 }
 .mm-prompt.over p {
-  font: 700 23px / 1.2 var(--serif);
+  font: 400 23px / 1.2 var(--display);
 }
 .mm-prompt .primary {
   height: 42px;

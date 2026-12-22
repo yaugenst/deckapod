@@ -23,7 +23,8 @@ const icons = {
   health:
     '<path fill="currentColor" stroke="none" d="M12 22 3 13Q-2 7 4 3C7 1 10 2 12 5Q15 0 20 3C24 6 23 10 21 13Z"/>',
   mana: '<path fill="currentColor" d="m12 2 8 10-8 10-8-10z"/><path d="M12 4v14l-6-6z" stroke="none" fill="#fff" opacity=".58"/>',
-  sound: '<path fill="currentColor" d="M4 9h4l5-5v16l-5-5H4Z"/><path d="M16.5 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/>',
+  sound:
+    '<path fill="currentColor" d="M4 9h4l5-5v16l-5-5H4Z"/><path d="M16.5 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/>',
   note: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/>',
   check: '<path d="m4 12 5 5 11-11"/>',
 };

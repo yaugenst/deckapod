@@ -64,7 +64,10 @@ function send(node, echo, to) {
     node.connect(g).connect(wet);
   }
 }
-function tone(f, { to = f, type = "sine", at = 0, length = 0.2, gain = 0.2, attack = 0.004, echo = 0.2, low, into } = {}) {
+function tone(
+  f,
+  { to = f, type = "sine", at = 0, length = 0.2, gain = 0.2, attack = 0.004, echo = 0.2, low, into } = {},
+) {
   const t = Math.max(ctx.currentTime + at, 0);
   const wave = ctx.createOscillator();
   wave.type = type;
@@ -81,7 +84,18 @@ function tone(f, { to = f, type = "sine", at = 0, length = 0.2, gain = 0.2, atta
   wave.start(t);
   wave.stop(t + attack + length + 0.05);
 }
-function noise({ f = 1000, to = f, type = "bandpass", q = 1, at = 0, length = 0.1, gain = 0.2, attack = 0.003, echo = 0.15, into } = {}) {
+function noise({
+  f = 1000,
+  to = f,
+  type = "bandpass",
+  q = 1,
+  at = 0,
+  length = 0.1,
+  gain = 0.2,
+  attack = 0.003,
+  echo = 0.15,
+  into,
+} = {}) {
   const t = Math.max(ctx.currentTime + at, 0);
   const source = ctx.createBufferSource();
   source.buffer = hiss;
@@ -111,14 +125,23 @@ const effects = {
   lift: () => noise({ f: jitter(3200), q: 2, length: 0.035, gain: 0.05 }),
   slide: () => noise({ f: jitter(1400), to: jitter(3600), q: 0.8, length: 0.11, gain: 0.16, attack: 0.03 }),
   place(weight = 1) {
-    tone(jitter(170 - weight * 6), { to: 46, length: 0.2 + weight * 0.02, gain: Math.min(0.55, 0.26 + weight * 0.035) });
+    tone(jitter(170 - weight * 6), {
+      to: 46,
+      length: 0.2 + weight * 0.02,
+      gain: Math.min(0.55, 0.26 + weight * 0.035),
+    });
     noise({ f: 900, type: "lowpass", length: 0.1, gain: 0.26 });
     if (weight > 5) tone(62, { to: 34, length: 0.7, gain: 0.4 });
   },
   swing: () => noise({ f: 380, to: 2400, q: 1.1, length: 0.2, gain: 0.2, attack: 0.08 }),
   hit(n = 1) {
     const force = Math.min(1, n / 9);
-    tone(jitter(230 - force * 90), { to: 44, type: "triangle", length: 0.14 + force * 0.16, gain: 0.34 + force * 0.2 });
+    tone(jitter(230 - force * 90), {
+      to: 44,
+      type: "triangle",
+      length: 0.14 + force * 0.16,
+      gain: 0.34 + force * 0.2,
+    });
     noise({ f: 2100 - force * 1100, q: 0.6, length: 0.06 + force * 0.09, gain: 0.3 + force * 0.2 });
     if (force > 0.5) tone(58, { to: 30, length: 0.5, gain: 0.5 });
   },
@@ -126,7 +149,9 @@ const effects = {
     for (const [i, f] of [1240, 1870, 2630, 3490].entries()) bell(jitter(f, 0.02), i * 0.018, 0.07, 0.35);
     noise({ f: 5200, type: "highpass", length: 0.12, gain: 0.14 });
   },
-  heal: () => [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.055, 0.07, 0.4)),
+  heal() {
+    for (const [i, f] of [523, 659, 784, 1047].entries()) bell(f, i * 0.055, 0.07, 0.4);
+  },
   buff() {
     tone(320, { to: 760, type: "triangle", length: 0.2, gain: 0.14, attack: 0.03 });
     bell(1320, 0.12, 0.05, 0.3);
@@ -177,12 +202,28 @@ const effects = {
     const times = [0, 0.13, 0.26, 0.39, 0.62, 0.75, 0.88];
     for (const [i, f] of notes.entries()) {
       mallet(f, times[i], 0.14);
-      tone(f / 2, { type: "sawtooth", low: 1100, at: times[i], length: i === 6 ? 0.9 : 0.2, gain: 0.07, echo: 0.5 });
+      tone(f / 2, {
+        type: "sawtooth",
+        low: 1100,
+        at: times[i],
+        length: i === 6 ? 0.9 : 0.2,
+        gain: 0.07,
+        echo: 0.5,
+      });
     }
   },
   lose() {
     for (const [i, f] of [330, 311, 294, 220].entries())
-      tone(f, { to: i === 3 ? f * 0.86 : f, type: "sawtooth", low: 900, at: i * 0.3, length: i === 3 ? 0.9 : 0.26, gain: 0.15, attack: 0.03, echo: 0.5 });
+      tone(f, {
+        to: i === 3 ? f * 0.86 : f,
+        type: "sawtooth",
+        low: 900,
+        at: i * 0.3,
+        length: i === 3 ? 0.9 : 0.26,
+        gain: 0.15,
+        attack: 0.03,
+        echo: 0.5,
+      });
   },
 };
 
@@ -200,7 +241,15 @@ export function speak(text, pitch = 1) {
     const code = text.charCodeAt((i * 3) % text.length);
     const rise = asks && i > syllables - 4 ? 1.12 ** (i - syllables + 4) : 1;
     const f = pitch * rise * (190 + (code % 13) * 13);
-    tone(f, { to: f * (code % 2 ? 1.22 : 0.84), type: "square", low: 1500, at: i * 0.068, length: 0.05, gain: 0.13, echo: 0.3 });
+    tone(f, {
+      to: f * (code % 2 ? 1.22 : 0.84),
+      type: "square",
+      low: 1500,
+      at: i * 0.068,
+      length: 0.05,
+      gain: 0.13,
+      echo: 0.3,
+    });
     if (i % 3 === 0) noise({ f: 1900 + (code % 9) * 120, q: 9, at: i * 0.068, length: 0.018, gain: 0.12 });
   }
 }
@@ -223,7 +272,7 @@ let bar = 0;
 let next = 0;
 let loop;
 let heat = 0.3;
-let idea = [];
+const idea = [];
 
 function score(length = 0.25) {
   while (next < ctx.currentTime + length) {
@@ -233,14 +282,33 @@ function score(length = 0.25) {
     for (const n of [1, 2])
       for (const note of notes)
         for (const off of [0.997, 1.004])
-          tone(hertz(note) * off, { type: "sawtooth", low: 1250, at: at + n * beat, attack: 0.02, length: 0.16, gain: 0.028, into: tunes });
+          tone(hertz(note) * off, {
+            type: "sawtooth",
+            low: 1250,
+            at: at + n * beat,
+            attack: 0.02,
+            length: 0.16,
+            gain: 0.028,
+            into: tunes,
+          });
     if (bar % 4 < 2 || !idea.length)
-      idea[bar % 2] = Array.from({ length: 6 }, (_, i) => (i === 0 || Math.random() < 0.28 + heat * 0.45 ? Math.floor(Math.random() * 5) : -1));
+      idea[bar % 2] = Array.from({ length: 6 }, (_, i) =>
+        i === 0 || Math.random() < 0.28 + heat * 0.45 ? Math.floor(Math.random() * 5) : -1,
+      );
     const scale = [...notes, notes[0] + 12, notes[1] + 12];
     if (bar % 12 > 1)
       for (const [i, step] of idea[bar % 2].entries())
         if (step >= 0) mallet(hertz(scale[step] + 12), at + (i * beat) / 2, 0.075, tunes);
-    if (heat > 0.6) for (const n of [0, 1, 2]) noise({ f: 6000, type: "highpass", at: at + n * beat, length: 0.03, gain: n ? 0.03 : 0.06, into: tunes });
+    if (heat > 0.6)
+      for (const n of [0, 1, 2])
+        noise({
+          f: 6000,
+          type: "highpass",
+          at: at + n * beat,
+          length: 0.03,
+          gain: n ? 0.03 : 0.06,
+          into: tunes,
+        });
     next += 3 * beat;
     bar++;
   }
@@ -268,7 +336,10 @@ export function music(on, level = heat) {
 /** Buttons for a table's top bar. */
 export function soundButtons(icon) {
   return ["effects", "music"]
-    .map((k) => `<button type="button" class="chip" data-sound="${k}" aria-pressed="${wants[k]}">${icon(k === "effects" ? "sound" : "note")}<span>${k === "effects" ? "Sound" : "Music"}</span></button>`)
+    .map(
+      (k) =>
+        `<button type="button" class="chip" data-sound="${k}" aria-pressed="${wants[k]}">${icon(k === "effects" ? "sound" : "note")}<span>${k === "effects" ? "Sound" : "Music"}</span></button>`,
+    )
     .join("");
 }
 document.addEventListener("click", (e) => {
@@ -276,7 +347,8 @@ document.addEventListener("click", (e) => {
   if (!button) return;
   const { sound } = button.dataset;
   wants[sound] = !wants[sound];
-  for (const twin of document.querySelectorAll(`[data-sound="${sound}"]`)) twin.setAttribute("aria-pressed", wants[sound]);
+  for (const twin of document.querySelectorAll(`[data-sound="${sound}"]`))
+    twin.setAttribute("aria-pressed", wants[sound]);
   try {
     localStorage.setItem(store, JSON.stringify(wants));
   } catch {
@@ -286,11 +358,15 @@ document.addEventListener("click", (e) => {
   play("press");
 });
 for (const type of ["pointerdown", "keydown"])
-  addEventListener(type, () => {
-    start();
-    if (ctx?.state === "suspended") ctx.resume();
-    band();
-  }, { capture: true, passive: true });
+  addEventListener(
+    type,
+    () => {
+      start();
+      if (ctx?.state === "suspended") ctx.resume();
+      band();
+    },
+    { capture: true, passive: true },
+  );
 document.addEventListener("visibilitychange", band);
 
 /** For the checks: render an effect or some bars of music without a speaker. */

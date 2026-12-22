@@ -169,7 +169,11 @@ export function mount(root, { ask }) {
     for (const el of table.querySelectorAll(".best")) el.classList.remove("best");
     if (!best) return;
     const [card, wish] = best.split(":");
-    for (const at of [`[data-card="${card}"]`, `[data-move="${best}"]`, wish && `[data-move="${card}:${wish}"]`])
+    for (const at of [
+      `[data-card="${card}"]`,
+      `[data-move="${best}"]`,
+      wish && `[data-move="${card}:${wish}"]`,
+    ])
       if (at) table.querySelector(at)?.classList.add("best");
   }
 
