@@ -47,11 +47,11 @@ export const words = {
   "Use this hand": "Diese Hand spielen",
   "Simulation settings": "Einstellungen der Simulation",
   "Deals to simulate": "Durchgänge",
-  Crib: "Crib",
-  Theirs: "Gehört der Krabbe",
-  Yours: "Gehört dir",
+  Crib: "Crib gehört",
+  Theirs: "der Krabbe",
+  Yours: "dir",
   "Soft 17": "Soft 17",
-  "Dealer stands": "Dealer bleibt stehen",
+  "Dealer stands": "Dealer bleibt",
   "Dealer hits": "Dealer zieht",
   "Opponent deck": "Gegnerisches Deck",
   "AI for you": "KI für dich",
@@ -70,17 +70,206 @@ export const words = {
   "Shuffle the hidden cards again": "Verdeckte Karten neu mischen",
   "Count all 45,540 combinations": "Alle 45.540 Kombinationen durchzählen",
 
-  // Results
-  Results: "Ergebnis",
-  "Hide until I play": "Erst nach meinem Zug zeigen",
-  "Starting…": "Es geht los …",
-  "Play your move to turn the results over.": "Mach deinen Zug, dann wird das Ergebnis aufgedeckt.",
+  // The analysis beside every table
+  Analysis: "Analyse",
+  "Show before I move": "Schon vor meinem Zug zeigen",
+  "Show it now": "Jetzt zeigen",
+  Close: "Schließen",
+  "Make your move, then see how it compares.": "Mach deinen Zug, dann siehst du, was er wert war.",
+  "Open one of your moves to see what else you could have played.":
+    "Klick auf einen deiner Züge, dann siehst du, was noch drin gewesen wäre.",
+  "The crab is moving.": "Die Krabbe ist am Zug.",
+  "Comparing the moves…": "Die Züge werden verglichen …",
+  "Simulating…": "Wird simuliert …",
+  "What happened": "Was bisher geschah",
+  "Your moves": "Deine Züge",
+  "{0} of {1} best or too close to call.": "{0} von {1} waren top oder gleichauf.",
+  "{0} of {1} best or too close to call, {2} given away.":
+    "{0} von {1} waren top oder gleichauf, {2} verschenkt.",
+  "Better: {0}": "Besser: {0}",
+  "Show the top 5": "Nur die besten 5 zeigen",
+  "Show all {0} moves": "Alle {0} Züge zeigen",
+  "Reading the analysis": "Was die Zahlen bedeuten",
+  "Export JSON": "JSON exportieren",
+  "Play this": "Diesen Zug spielen",
+  "Show on the table": "Auf dem Tisch zeigen",
   Win: "Sieg",
   Tie: "Unentschieden",
+  Push: "Unentschieden",
+  "Draw or open": "Remis oder offen",
   Loss: "Niederlage",
-  "Show all lines": "Alle Züge zeigen",
-  "Reading the results": "Was die Zahlen bedeuten",
-  "Export JSON": "JSON exportieren",
+  Best: "Top",
+  "{0} points": { one: "{0} Punkt", other: "{0} Punkte" },
+  "Estimate for your only move": "Schätzung für deinen einzigen Zug",
+  "Estimates for {0} moves": "Schätzung für {0} Züge",
+  "Your estimated chance to win if both sides play on like the crab. It knows only the cards you can see.":
+    "Deine geschätzte Siegchance, wenn beide Seiten so weiterspielen wie die Krabbe. Die Schätzung kennt nur die Karten, die du auch siehst.",
+  "Gaps up to {0} points mean nothing.": {
+    one: "Ein Abstand von {0} Punkt sagt nichts aus.",
+    other: "Abstände bis {0} Punkte sagen nichts aus.",
+  },
+  "Gaps in grey are too close to call.": "Graue Abstände sind zu knapp für ein Urteil.",
+  "{0} moves on the same {1} deals": {
+    one: "{0} Zug in {1} Durchgängen",
+    other: "{0} Züge in denselben {1} Durchgängen",
+  },
+  "{0} strategies on the same {1} deals": "{0} Strategien in denselben {1} Durchgängen",
+  "{0} moves on the same {1} combinations": "{0} Züge in denselben {1} Kombinationen",
+  "Average net points. The crib and heels count against you when the crib is theirs.":
+    "Durchschnittliche Punkte unterm Strich. Gehört der Crib der Krabbe, zählen Crib und Heels gegen dich.",
+  "The share of deals won. A tie counts as half.":
+    "Anteil der gewonnenen Durchgänge. Ein Unentschieden zählt halb.",
+  "The share of games won. Draws and unfinished games count as half.":
+    "Anteil der gewonnenen Partien. Unentschiedene und offene Partien zählen halb.",
+  "The computer plays both sides after your turn.": "Nach deinem Zug spielt der Computer beide Seiten.",
+  "The computer plays both decks.": "Der Computer spielt beide Decks.",
+  "{0} wins": { one: "{0} Sieg", other: "{0} Siege" },
+  "{0} ties": "{0} Unentschieden",
+  "{0} draws": "{0} Unentschieden",
+  "{0} losses": { one: "{0} Niederlage", other: "{0} Niederlagen" },
+  "{0} unfinished": "{0} offen",
+  "{0} wins, {1} ties or open, {2} losses": "Siege: {0}, unentschieden oder offen: {1}, Niederlagen: {2}",
+  "Hand&nbsp;{0} · Crib&nbsp;{1} · Heels&nbsp;{2}": "Hand&nbsp;{0} · Crib&nbsp;{1} · Heels&nbsp;{2}",
+  "{0} points compared with <b>{1}</b>.": "{0} Punkte gegenüber <b>{1}</b>.",
+  "Outcomes differed on {0} of {1} deals.": "In {0} von {1} Durchgängen ging es anders aus.",
+  "The highest average with these settings.": "Der beste Durchschnitt mit diesen Einstellungen.",
+  "The approximate 95% interval includes zero. A larger sample may help distinguish these choices.":
+    "Die ungefähre 95-Prozent-Spanne schließt null ein. Mit mehr Durchgängen lassen sich die beiden vielleicht unterscheiden.",
+  "One possible deal": "Ein möglicher Durchgang",
+  "First trial · Seed {0}": "Erster Durchgang · Startwert {0}",
+  "Wins this turn in {0} of games.": "Gewinnt in {0} der Partien sofort.",
+  "Wins by your next turn in {0} of games.": "Gewinnt in {0} der Partien bis zu deinem nächsten Zug.",
+  "Dies to the reply in {0} of games.": "Verliert in {0} der Partien durch die Antwort.",
+  "Loses its whole board to the reply in {0} of games.":
+    "Verliert in {0} der Partien durch die Antwort das ganze Spielfeld.",
+  "The opponent’s most common answers: {0}.": "Die häufigsten Antworten des Gegners: {0}.",
+  "In hand now, and after a draw: {0}.": "Jetzt auf der Hand und nach einer gezogenen Karte: {0}.",
+  "Likely decks: {0}.": "Wahrscheinliche Decks: {0}.",
+  "Text skipped: {0} cards": {
+    one: "Text ausgelassen: {0} Karte",
+    other: "Text ausgelassen: {0} Karten",
+  },
+  "Played roughly: {0} cards": {
+    one: "Ungefähr gespielt: {0} Karte",
+    other: "Ungefähr gespielt: {0} Karten",
+  },
+  "{0} more that came up less often": "{0} weitere, die seltener vorkamen",
+  "{0} more": "{0} weitere",
+  "{0} and {1}": "{0} und {1}",
+  "Turn {0} against {1}": "Zug {0} gegen {1}",
+  "{0} against {1}": "{0} gegen {1}",
+  "Your move scores {0}, the best of {1}.": "Dein Zug kommt auf {0} und ist der beste von {1}.",
+  "Your move scores {0}, level with the best.": "Dein Zug kommt auf {0}, gleichauf mit dem besten.",
+  "Your move scores {0}, #{1} of {2}. The best is “{3}” with {4}.":
+    "Dein Zug kommt auf {0}, Platz {1} von {2}. Am besten: „{3}“, {4}.",
+  "Your turn scores {0}.": "Dein Zug kommt auf {0}.",
+  "Your turn scores {0}. “{1}” scores {2}.": "Dein Zug kommt auf {0}. „{1}“ kommt auf {2}.",
+  "The best of {0}": "Der beste von {0}",
+  "Level with the best": "Gleichauf mit dem besten",
+  "#{0} of {1}": "Platz {0} von {1}",
+  "Seed {0} · {1} MiB WASM memory": "Startwert {0} · {1} MiB WASM-Speicher",
+  "Adjust the settings to run this again.": "Ändere die Einstellungen und versuch es noch einmal.",
+
+  // The games on the front page
+  Duel: "Duell",
+  "Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.":
+    "Nimm eins von vier Decks und bring die Krabbe Karte für Karte von 30 Leben auf null.",
+  "Mau-Mau": "Mau-Mau",
+  "A full game against the crab. Shed your cards, and mind the sevens.":
+    "Eine ganze Runde gegen die Krabbe. Werd deine Karten los, und Vorsicht vor den Siebenen.",
+  "Throw up to three cards, draw again and show down against the crab.":
+    "Wirf bis zu drei Karten ab, zieh nach und deck gegen die Krabbe auf.",
+  "One draw, one showdown, no betting. You draw first. The crab keeps pairs and chases straights and flushes.":
+    "Einmal tauschen, einmal aufdecken, keine Einsätze. Du tauschst zuerst. Die Krabbe behält Paare und jagt Straßen und Flushs hinterher.",
+  Blackjack: "Blackjack",
+  "Stand, take one card or keep hitting against a single-deck dealer.":
+    "Bleib stehen, nimm eine Karte oder zieh weiter. Der Dealer hat nur ein Deck.",
+  "Single deck, one hidden dealer card, no peek. A natural beats an ordinary 21.":
+    "Ein Deck, eine verdeckte Karte beim Dealer, und er schaut nicht nach. Ein Blackjack schlägt gewöhnliche 21.",
+  Cribbage: "Cribbage",
+  "Send two of your six cards to the crib, yours or theirs.":
+    "Leg zwei deiner sechs Karten in den Crib, in deinen oder in den der Krabbe.",
+  "Your hand plus or minus the crib and heels. The other player discards two random cards. No pegging.":
+    "Deine Hand plus oder minus Crib und Heels. Die Krabbe legt zwei zufällige Karten ab. Ausgelegt wird nicht.",
+  "Bring your own card file, play a turn on a real board and run deck matchups.":
+    "Bring deine Kartendatei mit, spiel einen Zug auf einem echten Spielfeld und lass Decks gegeneinander antreten.",
+
+  // Five-card draw, blackjack and cribbage
+  "The crab": "Die Krabbe",
+  "Pick up to three cards to throw away.": "Wähl bis zu drei Karten zum Abwerfen.",
+  "Discard {0}": "{0} abwerfen",
+  "Draw {0}": "{0} ziehen",
+  "Stand pat": "Alles behalten",
+  Dealer: "Dealer",
+  Natural: "Blackjack",
+  "Hits soft 17": "Zieht bei Soft 17",
+  "Stands on 17": "Bleibt bei 17 stehen",
+  Stand: "Stehen bleiben",
+  "Hit once": "Eine Karte",
+  "Hit to {0}": "Ziehen bis {0}",
+  "Choose two cards for the crib.": "Wähl zwei Karten für den Crib.",
+  "Send to crib ({0}/2)": "In den Crib ({0}/2)",
+  "Your crib": "Dein Crib",
+  "Their crib": "Krabben-Crib",
+  "You keep": "Du behältst",
+  Starter: "Starter",
+  "The first of {0} deals": "Der erste von {0} Durchgängen",
+  "One of {0} deals": "Einer von {0} Durchgängen",
+  "Try another move": "Anderen Zug probieren",
+  "Next hand": "Nächste Hand",
+  "Take a card out to change it.": "Nimm eine Karte heraus, um sie zu tauschen.",
+  "Choose the dealer’s card.": "Wähl die Karte des Dealers.",
+  "Choose {0} more.": "Wähl noch {0}.",
+
+  // Mau-Mau
+  "a seven": "eine Sieben",
+  "an eight": "eine Acht",
+  "a nine": "eine Neun",
+  "a ten": "eine Zehn",
+  "a jack": "einen Buben",
+  "a queen": "eine Dame",
+  "a king": "einen König",
+  "an ace": "ein Ass",
+  "one card": "eine Karte",
+  "{0} or {1}": "{0} oder {1}",
+  Draw: "Ziehen",
+  "Keep the drawn card": "Gezogene Karte behalten",
+  "{0}, wants {1}": "{0}, Wunsch: {1}",
+  "Mau!": "Mau!",
+  "Mau-Mau!": "Mau-Mau!",
+  "Well played.": "Gut gespielt.",
+  "I’ll keep that.": "Die behalte ich.",
+  "I’ll take {0}.": "Dann nehme ich {0}.",
+  "Nothing left to draw.": "Nichts mehr zum Ziehen da.",
+  "{0}, please.": "{0}, bitte.",
+  "Take {0}.": "{0} für dich.",
+  "You sit this one out.": "Du setzt aus.",
+  "Your turn. Follow {0}.": "Du bist dran. Leg {0}.",
+  "Nothing fits {0}. Draw a card.": "Du brauchst {0}. Zieh eine Karte.",
+  "Answer with a seven, or draw {0}.": "Kontere mit einer Sieben oder zieh {0}.",
+  "No seven to answer with. Draw {0}.": "Keine Sieben zum Kontern. Zieh {0}.",
+  "You drew the {0}. Play it or keep it.": "Du hast {0} gezogen. Ausspielen oder behalten?",
+  "Keep it": "Behalten",
+  "Which suit do you want?": "Welche Farbe wünschst du dir?",
+  "{0} wanted": "{0} gewünscht",
+  "Mau! One card left, and it fits.": "Mau! Eine Karte noch, und sie passt.",
+  "Mau-Mau! You’re out first.": "Mau-Mau! Du hast gewonnen.",
+  "The crab is thinking.": "Die Krabbe überlegt.",
+  "The crab is out first.": "Die Krabbe hat gewonnen.",
+  Out: "Fertig",
+  "{0} left": "noch {0}",
+  "On the pile: {0}": "Auf dem Stapel: {0}",
+  "Next round": "Nächste Runde",
+  "Rounds won: you <b>{0}</b>, crab <b>{1}</b>": "Runden: du <b>{0}</b>, Krabbe <b>{1}</b>",
+  "Move {0}": "Zug {0}",
+  "The crab: {0}": "Krabbe: {0}",
+  "Get rid of your cards first. Match the suit or the rank on the pile, or draw.":
+    "Wer zuerst alle Karten los ist, gewinnt. Leg die gleiche Farbe oder den gleichen Wert wie auf dem Stapel, sonst musst du ziehen.",
+  "A 7 makes the other player draw two unless they answer with a 7, and then it adds up.":
+    "Eine 7 heißt zwei ziehen. Wer mit einer 7 kontert, reicht die Strafe weiter, und sie wächst.",
+  "An 8 skips them. A Jack goes on anything but a Jack, and you pick the suit.":
+    "Bei einer 8 wird ausgesetzt. Ein Bube passt auf alles außer auf einen Buben, und du wünschst dir die Farbe.",
+  "All the details": "Alle Regeln im Detail",
 
   // Hearthstone: file and decks
   "Play a turn": "Zug spielen",
@@ -88,6 +277,8 @@ export const words = {
   "Bring your own cards": "Bring deine Karten mit",
   "Drop a card file and you land on a board with two sample decks. You can swap in your own decks at any time.":
     "Zieh eine Kartendatei hierher und du sitzt sofort an einem Spielfeld mit zwei Beispieldecks. Deine eigenen Decks kannst du jederzeit einsetzen.",
+  "Play a turn from a real board, or run two decks against each other.":
+    "Spiel einen Zug auf einem echten Spielfeld oder lass zwei Decks gegeneinander antreten.",
   "Drop your card file here, or choose it": "Kartendatei hierher ziehen oder auswählen",
   "cards.collectible.json from HearthstoneJSON": "cards.collectible.json von HearthstoneJSON",
   "Card file": "Kartendatei",
@@ -198,6 +389,8 @@ export const words = {
   "{0}, {1} attack, {2} health": "{0}, {1} Angriff, {2} Leben",
 
   // Hearthstone: the table
+  "Play one turn. The simulator tries it, and every other opening move, against the same hidden cards.":
+    "Spiel einen Zug. Der Simulator probiert ihn und jeden anderen ersten Zug gegen dieselben verdeckten Karten.",
   "Turn {0}": "Zug {0}",
   "Your turn": "Du bist dran",
   "Your turn, played out": "Dein Zug, zu Ende gespielt",
@@ -246,6 +439,11 @@ export const words = {
   ", then end the turn": ", danach den Zug beenden",
 
   // Hearthstone: watching a game
+  "Play your deck three ways against the same opening hands, and see which one wins more.":
+    "Spiel dein Deck auf drei Arten gegen dieselben Starthände und sieh, welche öfter gewinnt.",
+  "Rounds at most": "Runden höchstens",
+  "All {0} lists": "Alle {0} Listen",
+  "All {0} decks": "Alle {0}-Decks",
   Matchup: "Duell der Decks",
   "Whole games from the opening hand": "Ganze Partien ab der Starthand",
   "Watch a game": "Eine Partie ansehen",
@@ -298,6 +496,7 @@ export const words = {
   Done: "Fertig",
 
   // Hearthstone: setting up a board
+  "Edit board": "Spielfeld bearbeiten",
   "Edit the board": "Spielfeld bearbeiten",
   Turn: "Zug",
   "Your mana": "Dein Mana",
@@ -349,7 +548,7 @@ export const words = {
   "Wins earn one point, losses zero, and draws and unfinished trials half a point. The score is the average, expressed as a percentage. Open a row to see counts, the paired difference from the leader and the first trial.":
     "Ein Sieg zählt einen Punkt, eine Niederlage null, Unentschieden und offene Partien einen halben. Angezeigt wird der Durchschnitt in Prozent. Klapp eine Zeile auf, dann siehst du die genauen Zahlen, den Abstand zum besten Zug und den ersten Durchgang.",
   "The approximate 95% margin covers sampling noise for a pair of lines. Picking a winner from many lines adds uncertainty. Repeat a close result with a different seed and test a different opponent policy.":
-    "Die 95-%-Spanne ist eine Näherung und beschreibt den Zufall beim Vergleich zweier Züge. Wer aus vielen Zügen den besten herauspickt, hat zusätzliche Unsicherheit. Wiederhol ein knappes Ergebnis mit einem anderen Startwert und probier einen anderen Gegner aus.",
+    "Die 95-Prozent-Spanne ist eine Näherung und beschreibt den Zufall beim Vergleich zweier Züge. Wer aus vielen Zügen den besten herauspickt, hat zusätzliche Unsicherheit. Wiederhol ein knappes Ergebnis mit einem anderen Startwert und probier einen anderen Gegner aus.",
   "Model limits": "Grenzen des Modells",
   "Balanced mixes development and trades. Control prefers removing threats. Pressure favors hero damage. These are heuristics. Neither the score nor its margin predicts a live win rate.":
     "„Ausgewogen“ baut das Spielfeld auf und tauscht ab. „Kontrolle“ räumt lieber Bedrohungen weg. „Druck“ geht auf den Helden. Das sind Faustregeln. Weder die Punkte noch die Spanne sagen voraus, wie oft du in echten Partien gewinnst.",
@@ -406,6 +605,13 @@ export const engine = {
   "{0} points": "{0} Punkte",
   "+1 points": "+1 Punkt",
   "-1 points": "-1 Punkt",
+
+  // Notes on a Hearthstone position
+  "Class prior only. No identifying clues yet.": "Bisher ist nur die Klasse bekannt.",
+  "No exact list. Closest lists miss {0} observation(s). Check copies and generation.":
+    "Keine Liste passt genau. Die ähnlichsten weichen in {0} Punkten ab. Prüf Anzahl und erzeugte Karten.",
+  "Beatrix sideboard unknown. Using Battle Vicar as a scenario.":
+    "Beatrix’ Sideboard ist unbekannt. Angenommen wird Battle Vicar.",
 
   // Errors from the worker
   "This file is not JSON. Choose cards.collectible.json from HearthstoneJSON.":

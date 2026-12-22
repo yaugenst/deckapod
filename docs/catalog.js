@@ -6,17 +6,18 @@
 import { back, face } from "./art.js";
 import { games } from "./classic.js";
 import { glyph } from "./duel/art.js";
+import { t } from "./text.js";
 import { $, escapeHtml } from "./ui.js";
 
 export const catalog = {
   duel: {
-    title: "Duel",
-    description: "Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.",
+    title: t`Duel`,
+    description: t`Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.`,
     load: () => import("./duel/duel.js"),
   },
   maumau: {
-    title: "Mau-Mau",
-    description: "A full game against the crab. Shed your cards, and mind the sevens.",
+    title: t`Mau-Mau`,
+    description: t`A full game against the crab. Shed your cards, and mind the sevens.`,
     cards: ["7S", "8H", "QC", "JD"],
     raised: [3],
     load: () => import("./maumau.js"),
@@ -24,7 +25,7 @@ export const catalog = {
   ...games,
   hearthstone: {
     title: "Hearthstone",
-    description: "Bring your own card file, play a turn on a real board and run deck matchups.",
+    description: t`Bring your own card file, play a turn on a real board and run deck matchups.`,
     cards: ["", "", ""],
   },
 };

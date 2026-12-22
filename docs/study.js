@@ -15,7 +15,9 @@ import {
 import { games, picker, renderDeal, renderHand } from "./classic.js";
 import { editor } from "./editor.js";
 import { library, restore } from "./library.js";
+import { heroName } from "./pool.js";
 import { moveName, ranking, situation, standing } from "./results.js";
+import { number, t } from "./text.js";
 import { $, ask, message } from "./ui.js";
 
 const settings = $("settings");
@@ -32,7 +34,7 @@ const hands = Object.fromEntries(
 const horizons = { position: 5, selfplay: 20 };
 
 const panel = analysis($("analysis"), {
-  foot: `<button type="button" class="link" id="download" disabled>${icon("download")}Export JSON</button>`,
+  foot: `<button type="button" class="link" id="download" disabled>${icon("download")}${t`Export JSON`}</button>`,
 });
 
 // Editors take the table's place on the page and hand it back when done.
@@ -67,7 +69,7 @@ function configure(id) {
   $("style-label").hidden = id !== "position";
   $("seat-label").hidden = !self;
   $("matchup-label").hidden = !self || study.info.opponents === 1;
-  $("horizon-label").textContent = self ? "Rounds at most" : "Rounds to play on";
+  $("horizon-label").textContent = self ? t`Rounds at most` : t`Rounds to play on`;
   $("horizon").min = self ? 1 : 0;
   $("horizon").max = self ? 100 : 30;
   $("horizon").value = horizons[id] ?? 5;
@@ -75,10 +77,10 @@ function configure(id) {
   $("dealer-rule").hidden = id !== "blackjack";
   $("rule").textContent = lab
     ? self
-      ? "Play your deck three ways against the same opening hands, and see which one wins more."
-      : "Play one turn. The simulator tries it, and every other opening move, against the same hidden cards."
+      ? t`Play your deck three ways against the same opening hands, and see which one wins more.`
+      : t`Play one turn. The simulator tries it, and every other opening move, against the same hidden cards.`
     : games[id].rule;
-  $("edit").textContent = lab ? "Edit board" : "Set hand";
+  $("edit").textContent = lab ? t`Edit board` : t`Set hand`;
   $("edit").hidden = self;
   $("reset").hidden = self;
   exactMode();
@@ -131,9 +133,9 @@ const words = () => ({
 // Links in an open row of the ranking.
 const find = (line) => current.report.rows.find((row) => row.line === line);
 const acts = {
-  play: { label: "Play this", before: true, run: (line) => choose(line) },
+  play: { label: t`Play this`, before: true, run: (line) => choose(line) },
   show: {
-    label: "Show on the table",
+    label: t`Show on the table`,
     run(line) {
       if (picked) panel.undo();
       picked = undefined;
@@ -143,7 +145,7 @@ const acts = {
       $("table").scrollIntoView({ block: "nearest" });
     },
   },
-  watch: { label: "Watch a game", run: (line) => watchGame(find(line)) },
+  watch: { label: t`Watch a game`, run: (line) => watchGame(find(line)) },
 };
 const actsFor = {
   position: { show: acts.show, watch: acts.watch },
@@ -165,7 +167,7 @@ async function watchGame(row, offset = 0) {
     if (from !== current) return;
     onTable = "game";
     const hero = report.opponent || q.vs || study.lists.opponents[0].hero;
-    const title = mode === "selfplay" ? row.label.split(" · ")[0] : words().line(row.line).text;
+    const title = mode === "selfplay" ? moveName(current.report, row) : words().line(row.line).text;
     const played = { heroes: [study.info.hero, hero], row: report.rows[0], title, turn: q.turn };
     watch(study, played, {
       next: () => watchGame(row, offset + 1),
@@ -201,10 +203,10 @@ function show() {
       ? {
           title:
             report.rows[0] === row
-              ? `The best of ${report.rows.length}`
+              ? t`The best of ${report.rows.length}`
               : !row.vs_best.gap
-                ? "Level with the best"
-                : `#${report.rows.indexOf(row) + 1} of ${report.rows.length}`,
+                ? t`Level with the best`
+                : t`#${report.rows.indexOf(row) + 1} of ${report.rows.length}`,
           text: standing(report, row, words()),
         }
       : null;
@@ -251,7 +253,7 @@ async function run(input = {}) {
   $("workbench").ariaBusy = "true";
   // Quick runs finish before the status could be read.
   const slow = setTimeout(() => {
-    panel.status("Simulating…");
+    panel.status(t`Simulating…`);
   }, 200);
   try {
     if (input.deal) {
@@ -289,14 +291,15 @@ async function run(input = {}) {
         always: mode === "selfplay",
       });
     else panel.update(ranked);
-    $("memory").textContent = `Seed ${report.seed} · ${(out.memory / 1048576).toFixed(1)} MiB WASM memory`;
+    $("memory").textContent =
+      t`Seed ${String(report.seed)} · ${number(out.memory / 1048576, { maximumFractionDigits: 1 })} MiB WASM memory`;
     $("download").disabled = false;
     show();
   } catch (e) {
     if (turn !== latest) return;
     if (input.position && place === "editor") throw e;
     message("error", e.message);
-    $("table").textContent = "Adjust the settings to run this again.";
+    $("table").textContent = t`Adjust the settings to run this again.`;
     onTable = undefined;
     panel.clear();
     $("download").disabled = true;
@@ -324,20 +327,20 @@ function begin(next) {
   mode = undefined;
   const lists = study.lists.opponents;
   const heroes = [...new Set(lists.map((d) => d.hero))].sort();
-  $("vs").replaceChildren(...heroes.map((hero) => new Option(hero, hero)));
-  $("matchup").replaceChildren(new Option(`All ${lists.length} lists`));
+  $("vs").replaceChildren(...heroes.map((hero) => new Option(heroName(hero), hero)));
+  $("matchup").replaceChildren(new Option(t`All ${lists.length} lists`));
   for (const hero of heroes) {
     const byClass = lists.filter((d) => d.hero === hero);
     const group = document.createElement("optgroup");
-    group.label = hero;
+    group.label = heroName(hero);
     const families = [...new Set(byClass.map((d) => d.name))].sort();
     if (families.length > 1) {
-      const opt = new Option(`All ${hero} decks`);
+      const opt = new Option(t`All ${heroName(hero)} decks`);
       opt.dataset.hero = hero;
       group.append(opt);
     }
     for (const family of families) {
-      const opt = new Option(family);
+      const opt = new Option(heroName(family));
       opt.dataset.hero = hero;
       opt.dataset.family = family;
       group.append(opt);
@@ -358,7 +361,7 @@ export async function openStudy(id) {
   const turn = ++latest;
   mode = undefined;
   $("title").textContent = "Hearthstone";
-  $("rule").textContent = "Play a turn from a real board, or run two decks against each other.";
+  $("rule").textContent = t`Play a turn from a real board, or run two decks against each other.`;
   $("hand-actions").hidden = true;
   message("error");
   swap("table");

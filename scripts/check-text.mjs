@@ -54,6 +54,11 @@ for (const hand of hands) {
     for (const text of [label, deal.result, ...trace, ...deal.piles.map(({ note }) => note)]) sent.add(text);
 }
 
+// Notes on a Hearthstone position need a card file, so they come from the source.
+const belief = readFileSync(new URL("../src/belief.rs", import.meta.url), "utf8");
+for (const [, text] of belief.matchAll(/warnings\.push\((?:format!\()?"(.+?)"/g))
+  sent.add(holes(text.split(/\{\w+\}/)));
+
 const base = "https://example.test/";
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = false;

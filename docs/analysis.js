@@ -2,7 +2,8 @@
 // what you played. The panel shows how the moves compare, before or after you
 // move, and lists your moves with what each one cost.
 import { back, icon } from "./art.js";
-import { count, escapeHtml, signed } from "./ui.js";
+import { number, percent, t } from "./text.js";
+import { escapeHtml } from "./ui.js";
 
 // One choice for all games, kept between visits where the browser allows it.
 const store = "deckapod.early";
@@ -22,10 +23,10 @@ export function estimates(moves, { label, noise = 0 }) {
   const top = moves[0]?.value ?? 0;
   return {
     soft: true,
-    meta: `Estimates for ${moves.length === 1 ? "your only move" : `${moves.length} moves`}`,
-    legend: ["Win", "", "Loss"],
-    hint: `Your estimated chance to win if both sides play on like the crab. It knows only the cards you can see. ${noise ? `Gaps up to ${Math.round(noise * 100)} points mean nothing.` : "Gaps in grey are too close to call."}`,
-    lost: (sum) => `${Math.round(100 * sum)} points`,
+    meta: moves.length === 1 ? t`Estimate for your only move` : t`Estimates for ${moves.length} moves`,
+    legend: [t`Win`, "", t`Loss`],
+    hint: `${t`Your estimated chance to win if both sides play on like the crab. It knows only the cards you can see.`} ${noise ? t`Gaps up to ${Math.round(noise * 100)} points mean nothing.` : t`Gaps in grey are too close to call.`}`,
+    lost: (sum) => t`${Math.round(100 * sum)} points`,
     rows: moves.map((move) => {
       const cost = top - move.value;
       const points = Math.round(100 * cost);
@@ -33,11 +34,11 @@ export function estimates(moves, { label, noise = 0 }) {
         move,
         id: String(move.id),
         label: label(move),
-        value: `${Math.round(100 * move.value)}%`,
+        value: percent(move.value),
         bar: [move.value, 0, 1 - move.value],
         cost,
         close: cost <= (noise || Math.hypot(moves[0].margin, move.margin)),
-        gap: points ? signed(`-${points}`) : "Best",
+        gap: points ? number(-points) : t`Best`,
       };
     }),
   };
@@ -54,19 +55,19 @@ export function analysis(
   { flow = false, shown = () => {}, peeked = () => {}, judged = () => {}, foot = "" } = {},
 ) {
   el.classList.add("panel", "analysis");
-  el.innerHTML = `<div class="spread"><h2>Analysis</h2>
-      <label class="inline"><input type="checkbox" data-early> Show before I move</label></div>
+  el.innerHTML = `<div class="spread"><h2>${t`Analysis`}</h2>
+      <label class="inline"><input type="checkbox" data-early> ${t`Show before I move`}</label></div>
     <p class="note meta" role="status"></p>
     <div class="covered" hidden>${back}<div><p></p>
-      <button type="button" class="link" data-now>Show it now</button></div></div>
+      <button type="button" class="link" data-now>${t`Show it now`}</button></div></div>
     <div class="ranking" hidden>
-      <p class="which" hidden><b></b><button type="button" class="link" data-back>Close</button></p>
+      <p class="which" hidden><b></b><button type="button" class="link" data-back>${t`Close`}</button></p>
       <p class="notice" hidden></p>
       <div class="legend"></div><div class="rows"></div>
       <button type="button" class="link more" hidden></button>
       <p class="note hint"></p></div>
-    <section class="timeline" hidden><h3>${flow ? "What happened" : "Your moves"}</h3><p class="note tally"></p><ol></ol></section>
-    <div class="results-foot"><a href="#about/scores">${icon("info")}Reading the analysis</a>${foot}</div>`;
+    <section class="timeline" hidden><h3>${flow ? t`What happened` : t`Your moves`}</h3><p class="note tally"></p><ol></ol></section>
+    <div class="results-foot"><a href="#about/scores">${icon("info")}${t`Reading the analysis`}</a>${foot}</div>`;
   const $ = (selector) => el.querySelector(selector);
   let now; // The decision in front of you.
   let live; // The latest decision, also once it is played.
@@ -108,7 +109,7 @@ export function analysis(
 
   function rowHtml(r, i, d) {
     const parts = r.bar?.map((n) => `<i style="width:${100 * n}%"></i>`).join("");
-    const mine = d.played === r.id ? '<small class="mine">You</small>' : "";
+    const mine = d.played === r.id ? `<small class="mine">${t`You`}</small>` : "";
     return `<div class="row${i ? "" : " winner"}" data-row="${escapeHtml(r.id)}">
       <button type="button" aria-expanded="${row === r.id}"><span class="place">${i + 1}</span>
         <span class="result-label">${r.label}${mine}</span><strong>${r.value}</strong>
@@ -141,7 +142,7 @@ export function analysis(
     if (!top.some((r) => r.id === row)) row = undefined;
     $(".rows").innerHTML = top.map((r) => rowHtml(r, rows.indexOf(r), d)).join("");
     $(".more").hidden = rows.length <= 5;
-    $(".more").textContent = all ? "Show the top 5" : `Show all ${rows.length} moves`;
+    $(".more").textContent = all ? t`Show the top 5` : t`Show all ${rows.length} moves`;
   }
 
   // What a played move cost, once its ranking is in.
@@ -155,10 +156,13 @@ export function analysis(
     $(".timeline").hidden = !entries.length;
     const judged = moves.map(verdict).filter(Boolean);
     const good = judged.filter((v) => v.good).length;
-    const lost = judged.reduce((sum, v) => sum + (v.good ? 0 : v.cost), 0);
-    $(".tally").textContent = judged.length
-      ? `${good} of ${count(judged.length)} best or too close to call${lost ? `, ${live.ranking?.lost(lost) ?? moves[0].decision.ranking.lost(lost)} given away` : ""}.`
-      : "";
+    const cost = judged.reduce((sum, v) => sum + (v.good ? 0 : v.cost), 0);
+    const { lost } = moves.find((e) => e.decision.ranking)?.decision.ranking || {};
+    $(".tally").textContent = !judged.length
+      ? ""
+      : cost
+        ? t`${good} of ${judged.length} best or too close to call, ${lost(cost)} given away.`
+        : t`${good} of ${judged.length} best or too close to call.`;
     const items = entries.map((e, i) => {
       if (!e.decision) return `<li class="${e.kind}">${e.text}</li>`;
       const v = verdict(e);
@@ -167,7 +171,7 @@ export function analysis(
         : e.decision.ranking || e.decision.failed
           ? ""
           : '<b class="chip-cost">…</b>';
-      const better = v && !v.good ? `<small>Better: ${v.best.label}</small>` : "";
+      const better = v && !v.good ? `<small>${t`Better: ${v.best.label}`}</small>` : "";
       return `<li class="you"><button type="button" data-entry="${i}" aria-pressed="${e === past}">
           <span>${e.text}${better}</span>${chip}</button></li>`;
     });
@@ -191,12 +195,12 @@ export function analysis(
     $(".ranking").hidden = !ranking;
     $(".covered").hidden = Boolean(d) || Boolean(status);
     $(".covered p").textContent = now
-      ? "Make your move, then see how it compares."
+      ? t`Make your move, then see how it compares.`
       : over
-        ? "Open one of your moves to see what else you could have played."
-        : idle || "The crab is moving.";
+        ? t`Open one of your moves to see what else you could have played.`
+        : idle || t`The crab is moving.`;
     $("[data-now]").hidden = !now;
-    $(".meta").textContent = status || d?.failed || ranking?.meta || (d ? "Comparing the moves…" : "");
+    $(".meta").textContent = status || d?.failed || ranking?.meta || (d ? t`Comparing the moves…` : "");
     $(".meta").hidden = !$(".meta").textContent;
     el.classList.toggle("soft", Boolean(ranking?.soft));
     if (ranking) renderRanking(d);
