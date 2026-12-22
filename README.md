@@ -12,7 +12,9 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 ## Take a seat
 
-Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. Tick **Hide until I play**, make your move and watch the first deal play out on the table. The ranking beside it shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
+
+The rest are studies of a single decision. Tick **Hide until I play**, make your move and watch the first deal play out on the table. The ranking beside it shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
 
 | Game | What you can compare | What's assumed |
 | --- | --- | --- |
@@ -69,6 +71,12 @@ echo '{"game":"cribbage","hand":["5C","5D","6H","7S","8D","JC"],"own":false,"exa
 
 The second hand is worth trying twice. Give the crib to the other player and the leading discard is **8♦ J♣**. Give it to yourself and the answer changes to **5♣ J♣**. Exact mode checks all 45,540 combinations of two unseen cards and a distinct starter for each discard.
 
+Mau-Mau takes the moves so far and answers with the position, plus the crab's `reply` when it is to move. Add `--trace` for its estimates.
+
+```sh
+echo '{"game":"maumau","seed":1967,"first":"crab","moves":[]}' | target/release/deckapod run --trace
+```
+
 `run` accepts one JSON object or a batch of them. A browser export contains the input in `request` and the full result in `report`. Feed just `request` back to the CLI to replay it. Keep the same engine build, data and deck lists for reproducible results.
 
 ## Bring your own Hearthstone data
@@ -91,6 +99,7 @@ The gap compares a move with the leader **on the same deals**. The approximate 9
 The [paired runner](src/paired.rs) knows how to deal, copy a world, score alternatives and accumulate paired differences. Each game owns its rules, state, legal choices and definition of a good outcome. It needn't have two players, a mana pool or even turns.
 
 * [Classic cards](src/classic/) share a deck and parsing. Each game has its own typed decisions and evaluator.
+* [The hidden-card search](src/search.rs) picks moves in full games such as [Mau-Mau](src/classic/maumau.rs). It redeals what a player cannot see before every playout. A game only supplies its rules and a rough instinct.
 * [The combat model](src/engine/) resolves actions and effects. [Policies](src/policy.rs) choose from a [visible view](src/view.rs) that excludes hidden cards.
 * [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
@@ -140,7 +149,7 @@ After both checks pass on `main`, GitHub Pages publishes the tested site and off
 
 Deckapod’s original code is available under the [MIT license](LICENSE). The browser build includes [third-party notices](https://yaugenst.github.io/deckapod/licenses.txt). Bring your own card data under its own terms.
 
-The classic variants draw on Pagat's [poker](https://www.pagat.com/poker/variants/5draw.html), [blackjack](https://www.pagat.com/banking/blackjack.html) and [cribbage](https://www.pagat.com/adders/crib6.html) references. [HearthSim](https://hearthsim.info/simulators/) maintains a useful list of related projects.
+The classic variants draw on Pagat's [poker](https://www.pagat.com/poker/variants/5draw.html), [blackjack](https://www.pagat.com/banking/blackjack.html) and [cribbage](https://www.pagat.com/adders/crib6.html) references. The Mau-Mau table uses common German house rules. [HearthSim](https://hearthsim.info/simulators/) maintains a useful list of related projects.
 
 Deckapod is independent and unaffiliated with Blizzard Entertainment, HearthSim or HearthstoneJSON. Hearthstone belongs to Blizzard Entertainment. No third-party card database, card text, game art or audio is distributed here. Check the applicable terms and database rights before distributing data or publishing a build.
 

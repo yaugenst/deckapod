@@ -1,0 +1,251 @@
+/* The Mau-Mau table */
+.maumau .heading > :first-child {
+  flex: 1 1 0;
+}
+.mm-score b {
+  color: var(--ink);
+}
+.mm-rules {
+  max-width: 860px;
+  margin: 14px 2px 0;
+}
+.mm-table {
+  gap: 18px;
+  min-height: 600px;
+  padding-bottom: 34px;
+}
+.mm-table small {
+  font-size: 13px;
+  color: #cbe1d8;
+}
+
+.mm-crab {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 46%);
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+}
+.mm-crab .crab {
+  object-fit: contain;
+}
+.mm-says {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.mm-says p {
+  position: relative;
+  padding: 7px 13px;
+  font: 700 17px / 1.25 var(--serif);
+  color: var(--ink);
+  background: #fff8e6;
+  border-radius: 12px;
+}
+.mm-says p::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 14px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+/* Cards overlap as soon as a row runs out of room. */
+.mm-held,
+.mm-hand {
+  display: flex;
+  justify-content: center;
+}
+.mm-held > span,
+.mm-hand > span {
+  flex: 0 1 var(--step);
+  min-width: 0;
+}
+.mm-held > span:last-child,
+.mm-hand > span:last-child {
+  flex: none;
+  width: var(--width);
+}
+.mm-held .card,
+.mm-hand .card {
+  width: var(--width);
+}
+.mm-held {
+  justify-content: flex-end;
+  --width: 54px;
+  --step: 30px;
+}
+.mm-held .back {
+  border-width: 3px;
+}
+.mm-held .back i {
+  font-size: 18px;
+}
+.mm-held.shown {
+  --width: 66px;
+}
+
+.mm-piles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 34px;
+}
+.mm-stock {
+  display: grid;
+  justify-items: center;
+  justify-self: end;
+  gap: 9px;
+}
+.mm-stock .card,
+.mm-pile .card {
+  width: 112px;
+}
+.mm-pile {
+  display: grid;
+  margin-bottom: 28px;
+}
+.mm-pile .card {
+  grid-area: 1 / 1;
+}
+.from-you {
+  animation: from-you 0.3s ease-out;
+}
+.from-crab {
+  animation: from-crab 0.3s ease-out;
+}
+@keyframes from-you {
+  from {
+    opacity: 0.3;
+    transform: translateY(130px);
+  }
+}
+@keyframes from-crab {
+  from {
+    opacity: 0.3;
+    transform: translate(70px, -130px) scale(0.6);
+  }
+}
+.mm-wish {
+  display: grid;
+  justify-items: center;
+  justify-self: start;
+  gap: 7px;
+}
+.mm-wish span {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  font-size: 34px;
+  line-height: 1;
+  background: #fff8e6;
+  border-radius: 50%;
+}
+
+.mm-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.mm-prompt.over p {
+  font: 700 23px / 1.2 var(--serif);
+}
+.mm-prompt .primary {
+  height: 42px;
+}
+.mm-suits {
+  display: flex;
+  gap: 8px;
+}
+.mm-suits button {
+  width: 46px;
+  height: 46px;
+  font-size: 26px;
+  line-height: 1;
+  background: #fff8e6;
+  border-radius: 11px;
+}
+.mm-suits button:hover {
+  background: #ffe3bb;
+}
+
+.mm-hand {
+  --width: 104px;
+  --step: 113px;
+  min-height: calc(var(--width) * 1.4);
+}
+.mm-hand .card {
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+.mm-hand .fits {
+  --drop: -9px;
+}
+.mm-hand .fits:enabled:hover {
+  transform: translateY(-18px);
+}
+.mm-hand .idle {
+  filter: brightness(0.74) saturate(0.8);
+}
+.mm-hand .fresh {
+  animation: deal 0.3s backwards;
+}
+
+.still .card {
+  animation: none;
+}
+
+@media (max-width: 720px) {
+  .mm-table {
+    gap: 14px;
+    min-height: 510px;
+    padding-bottom: 24px;
+  }
+  .mm-crab {
+    grid-template-columns: 62px minmax(0, 1fr) minmax(0, 34%);
+    gap: 10px;
+    min-height: 84px;
+  }
+  .mm-crab .crab {
+    width: 62px;
+    height: 42px;
+  }
+  .mm-says .table-title {
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .mm-says p {
+    font-size: 15px;
+  }
+  .mm-held {
+    --width: 38px;
+    --step: 14px;
+  }
+  .mm-held.shown {
+    --width: 44px;
+  }
+  .mm-piles {
+    gap: 20px;
+  }
+  .mm-stock .card,
+  .mm-pile .card {
+    width: 88px;
+  }
+  .mm-prompt {
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: 15px;
+    text-align: center;
+  }
+  .mm-hand {
+    --width: 80px;
+    --step: 86px;
+  }
+}
