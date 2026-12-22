@@ -9,6 +9,7 @@ mod plans;
 mod policy;
 mod report;
 mod request;
+pub mod search;
 mod selfplay;
 mod study;
 pub use study::Study;

@@ -4,6 +4,7 @@
 mod blackjack;
 mod cribbage;
 mod draw;
+mod maumau;
 
 use crate::paired::{self, Ranking, Sample};
 use anyhow::{Context, Result, bail, ensure};
@@ -245,6 +246,9 @@ fn take(deck: &mut Vec<Card>, code: &str) -> Result<Card> {
 /// Run one of the classic decision models with no external library or decks.
 /// Card codes use A23456789TJQK and CDHS. Omitting the hand deals one.
 pub fn run(input: Value) -> Result<Value> {
+    if input["game"] == "maumau" {
+        return maumau::run(input);
+    }
     let q: Request = serde_json::from_value(input)?;
     let seed = q.seed.unwrap_or(1967);
     let mut deck: Vec<_> = (0..4)
