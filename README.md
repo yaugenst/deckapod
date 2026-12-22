@@ -6,13 +6,15 @@
 <p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
 <p align="center"><strong><a href="https://yaugenst.github.io/deckapod/">Play in your browser</a></strong> · <a href="https://yaugenst.github.io/deckapod/Deckapod.zip">Download offline</a> · <a href="LICENSE">MIT license</a></p>
 
-**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
+**Deckapod is a card game engine written in Rust.** A game brings its rules. The engine redeals whatever a player can't see, plays the possible moves out thousands of times and shows which one holds up.
+
+**The games on [the site](https://yaugenst.github.io/deckapod/) are examples of what you can do with it.** They range from a single blackjack decision to full duels, and all of them run on this one engine. Play them, study them, lose a few to a crab. To add a game of your own, look [inside the shell](#inside-the-shell).
 
 You can misplay a hand once. The crab can misplay it 8,192 times and put error bars on it.
 
 ## Take a seat
 
-Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
+Open [the examples](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
 
 **[High Tide](https://yaugenst.github.io/deckapod/#tide)** is a run of your own. Pile up poker hands against 18 rising tides. Between them the crab sells you shells that change what your hands are worth, and what the other shells do. It plays the same cards at the next table, so bad luck is no excuse.
 
