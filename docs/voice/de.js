@@ -76,7 +76,7 @@ export const lines = {
     "Drei Karten versteckt? Ich? Herr Wachtmeister, ich bin eine Krabbe.",
   ],
   beaten: [
-    "Zum letzten Mal: Das Licht war schlecht, die Strömung war schlecht, und ich war krankgeschrieben.",
+    "Wegen neulich: Das Licht war schlecht, die Strömung war schlecht, und ich war krankgeschrieben.",
     "Dem Hummer habe ich gesagt, ich hätte dich gewinnen lassen. Falls er fragt: Ich habe dich gewinnen lassen.",
     "Ich habe wieder von {dead} geträumt. {dead} lässt grüßen. {dead} sagt, du bist eine Zumutung.",
     "Letztes Mal hattest du Glück mit {killer}. {killer} hat jetzt Hausverbot. Innerlich.",
@@ -115,94 +115,99 @@ export const lines = {
   // One that had been around for a while, or had done something, is dead.
   fall: [
     "{unit}! {turns} Züge waren wir zusammen! Ich hatte kürzere Ehen.",
-    "{unit} hat {kills} von deinen mitgenommen. Das kommt auf den Stein.",
-    "{killer}. Das ritze ich in die Wand. Direkt unter {unit}.",
-    "{unit} hat den Geburtstag vom Hummer überlebt. Und dann kommt {killer}.",
-    "{unit} sollte Teilhaber werden. Das Türschild war schon fertig.",
-    "Irgendwer muss es der Kegelgruppe sagen. Ich nicht. Ich weine sonst.",
+    "{turns} Züge, und {unit} war kein einziges Mal krank.",
+    "{unit} hat {kills} von deinen mitgenommen. Das kommt auf den Grabstein.",
+    "{killer}. Den Namen ritze ich in die Wand. Direkt unter {unit}.",
+    "{unit} hat den Geburtstag vom Hummer überlebt. Und dann das: {killer}.",
+    "{unit} sollte die zweite Filiale übernehmen. Das Türschild war schon fertig.",
+    "{unit} hatte noch 31 Tage Resturlaub.",
+    "Einer muss dem Kegelclub sagen, dass {unit} nicht mehr kommt. Ich nicht. Ich weine sonst.",
     "Dein Spind bleibt, wie er ist, {unit}.",
   ],
   avenged: [
     "DAS war für {unit}.",
-    "Ruhe sanft, {unit}. {killer} ist Suppe.",
+    "Ruhe sanft, {unit}. {killer} ist jetzt Suppe.",
     "Schöne Grüße von {unit}, {killer}.",
   ],
   // One move of yours killed three or more, or one of its own did.
   wipeYou: [
-    "{n} von meinen Leuten. Einmal {card}. Die Betriebsversammlung morgen wird kurz.",
-    "{card}. {n} Beerdigungen. Weißt du, was Blumen hier unten KOSTEN?",
+    "{card}, und {n} von meinen Leuten sind weg. Die Betriebsversammlung morgen wird kurz.",
+    "{card}. {n} Beerdigungen. Weißt du, was Kränze hier unten KOSTEN?",
+    "{n} auf einmal, und der ganze Betriebsrat war dabei. Also, es ist nicht ALLES schlecht.",
   ],
-  wipeCrab: ["{n} auf einmal! Applaus für {card}! Ach so, geht ja nicht. Sind ja alle tot."],
+  wipeCrab: ["{n} auf einmal! Applaus für {card}! Ach, stimmt. Da klatscht ja keiner mehr."],
 
   // ── Yours ────────────────────────────────────────────────────
   yourFall: [
-    "{card} kommt an meine Wand. Über den guten Sessel.",
-    "{turns} Züge lang musste ich mir {card} ansehen. Das wird mir fast fehlen. Nein.",
+    "{card} kommt bei mir an die Wand. Über den guten Sessel.",
+    "{card}. {turns} Züge lang musste ich da hingucken. Fast werde ich es vermissen. Nein.",
     "Mach’s gut, {card}. {unit} konnte dich nie leiden.",
+    "{card} ist hin. Umtausch nur mit Kassenbon.",
   ],
   dreaded: [
-    "{card}. Mein ganzer Plan war: bitte nicht {card}.",
-    "Da ist es ja. {card}. Das habe ich bis hier gerochen.",
+    "{card}. Mein ganzer Plan hieß „Hoffentlich nicht {card}“.",
+    "Ich hab’s gerochen. {card}. Bis hierher hab ich’s gerochen.",
     "Nicht {card}. Alles, nur nicht {card}. Das habe ich laut gesagt, oder?",
   ],
-  relief: ["Kein {card}? … Kein {card}. Gut. Ich kann mich entspannen. Da ist viel zu entspannen."],
+  relief: ["{card}? … Nein? Gut. Dann entkrampfe ich mal. Das dauert. Ich habe zehn Beine."],
   // The card that beat it last time is back.
-  again: ["{card}. Wir kennen uns.", "{card} hat hier HAUSVERBOT. Ich habe einen Brief geschickt."],
+  again: ["{card}. Wir kennen uns.", "{card} hat hier HAUSVERBOT. Das ging per Einschreiben raus."],
   traitor: [
-    "Eine Krabbe! Für DICH! Nach allem, was ich für Krabben getan habe! Guck mich an, {card}. GUCK mich an.",
+    "Eine Krabbe! Für DICH! Nach allem, was ich für die Krabben getan habe! Guck mich an, {card}. GUCK mich an.",
   ],
   tradeYou: ["{unit} gegen {card}? Das ist Raub. Mit Raub kenne ich mich aus."],
-  tradeCrab: ["Dein {card} gegen {unit}. Das mache ich die ganze Nacht."],
+  tradeCrab: ["{card} für {unit}? Solche Geschäfte mache ich die ganze Nacht."],
 
   // ── The match turns ──────────────────────────────────────────
   swingYou: [
-    "Bis {card} ging es mir gut. Frag, wen du willst. GUT ging es mir.",
-    "{card}, genau da hin. … Wer hat dir das verraten?",
-    "Merk dir den Moment. {card}. So heißt der Schuldige in den Memoiren.",
+    "Mir ging es gut. Dann kam {card}. Frag, wen du willst. GUT ging es mir.",
+    "{card}, genau dahin. … Wer hat dir das verraten?",
+    "{card}. Den Namen merke ich mir. In den Memoiren steht der unter „Schuldige“.",
   ],
   swingCrab: ["Und genau DAFÜR ist {card} da.", "{card}. Darauf habe ich die ganze Zeit gesessen. Wörtlich."],
-  turnaroundYou: ["Ich war am Gewinnen. Vor einer Minute war ich am GEWINNEN. Dann kam {card}."],
+  turnaroundYou: ["Vor einer Minute war ich am GEWINNEN. Die Rede war fertig. Und jetzt: {card}."],
   turnaroundCrab: [
     "Und DAS nennt man Schauspielkunst.",
     "Du dachtest, du hast mich. Ich dachte auch, du hast mich. Was für eine Wendung.",
   ],
   closeCrab: [
-    "{health} Leben. Das sind {health} mehr, als ich brauche.",
-    "Nicht nachrechnen. Ich sehe doch, dass du rechnest. Es sind {health}. Hör auf zu rechnen.",
+    "Noch {health} Leben. Völlig ausreichend. Andere Krabben haben auch nur eins.",
+    "Nicht nachrechnen! Ich sehe doch, dass du nachrechnest. {health}. So. Und jetzt hör auf.",
     "Wenn ich untergehe, kriegt Günther den Hut.",
   ],
   closeYou: [
-    "Noch {health}. Das runde ich normalerweise ab.",
-    "{health}! Ich habe die Torte schon bestellt.",
+    "Noch {health}. So was runde ich normalerweise ab.",
+    "Noch {health}! Die Siegestorte ist bestellt. Die nehmen die nicht zurück.",
   ],
   threat: [
-    "Ich habe hier {damage} Schaden. Du hast {health} Leben. Ich bin ja kein Mathematiker.",
+    "Hier liegen {damage} Schaden. Da drüben {health} Leben. Ich sag ja nichts. Ich sag’s nur.",
     "{damage} bei mir. {health} bei dir. Ich denke nur laut.",
   ],
   missedWin: [
     "Du HATTEST mich. Lag alles da. Günther hatte schon den Hut auf.",
-    "Das war’s. Das war der Sieg. Ich hatte schon die Augen zu.",
-    "Du hättest mich gerade erledigen können. Ich sage nicht, wie. {card}. Mit {card}.",
+    "Das wäre er gewesen. Der Sieg. Ich hatte schon die Augen zu.",
+    "Du hättest mich gerade erledigen können. Ich sage nicht, wie. {card}. Es war {card}.",
+    "Mein Testament war fertig. Alles an Mutti. Und dann machst du DAS.",
   ],
   mistake: [
-    "Du hattest {card}. Ich habe mich vor {card} versteckt. Unterm Tisch.",
-    "Nicht {card}? Ich war auf {card} gefasst. Ich bin immer noch gefasst.",
+    "Und {card}? Davor hatte ich mich schon versteckt. Unterm Tisch.",
+    "Nicht {card}? Ich war auf alles gefasst. Ich bin immer noch gefasst. Mir tun die Beine weh.",
   ],
   brilliant: [
-    "Ich habe das dreimal durchgerechnet. {card} stimmt einfach. Widerlich.",
-    "{card}. Da. Na gut. Das war gut. Sag’s nicht dem Hummer.",
+    "Dreimal nachgerechnet. {card} war einfach richtig. Widerlich.",
+    "{card}. Na schön. Das war gut. Sag’s nicht dem Hummer.",
   ],
   // It is not supposed to know what you hold.
   unspent: [
-    "Noch {mana} Mana, und du behältst {card}? Also. FALLS du {card} hättest. Woher soll ich das wissen.",
+    "Noch {mana} Mana, und {card} bleibt sitzen? Also, FALLS du so was hast. Woher soll ich das wissen.",
     "Warum nicht {card}? … Rein theoretisch. Ich sehe deine Hand ja nicht. Keiner sieht die.",
   ],
-  burn: ["Da geht {card} dahin. Das wäre natürlich die gute gewesen."],
+  burn: ["Und weg ist {card}. Das wäre natürlich die gute gewesen."],
 
   // ── You and the crab ─────────────────────────────────────────
   aimed: [
     "Lass uns darüber reden.",
-    "Nicht ich. Er. Ziel auf ihn. Welcher er? IRGENDEIN er.",
+    "Nicht auf mich. Auf den da. Auf welchen? IRGENDEINEN.",
     "Leg das weg. Wir sind Freunde. Sind wir Freunde?",
     "Das traust du dich nicht. Oder? Doch, du traust dich.",
   ],
@@ -244,12 +249,12 @@ export const lines = {
   // ── Getting up ───────────────────────────────────────────────
   won: [
     "Das Haus gewinnt! Und {unit} bekommt heute den guten Sessel!",
-    "{unit} hat das letzte Wort. Wie immer. Du solltest mal die Sitzungen erleben.",
+    "{unit} hat das letzte Wort. Wie immer. Du müsstest mal unsere Sitzungen erleben.",
     "Macht {tab} Perlen auf deinem Deckel. Ich nehme bar, Karte und Komplimente.",
     "Ich habe mich kaum angestrengt. Gelogen. Ich habe mich SO angestrengt. GUCK MICH AN.",
   ],
   lost: [
-    "Besiegt von {killer}. Meißel DAS mal in meinen Stein.",
+    "Besiegt von {killer}. Schreib DAS mal auf meinen Grabstein.",
     "Du hast nicht gewonnen. {killer} hat gewonnen. Du warst nur dabei.",
     "In den Memoiren gewinne ich das hier. Und du bist kleiner.",
     "Günther hat gemischt. Günther ist schuld. Einigen wir uns auf Günther.",
