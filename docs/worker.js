@@ -3,6 +3,7 @@
 import { readCard } from "./cardtext.js";
 import { duel } from "./duel/engine.js";
 import init, { classic, project, Simulator, scripted } from "./engine/deckapod.js";
+import { riptide } from "./riptide/engine.js";
 import { tide } from "./tide/engine.js";
 
 const ready = init();
@@ -101,6 +102,7 @@ function activate({ lists }) {
 async function handle(request) {
   const wasm = await ready;
   if (request.type.startsWith("duel.")) return duel(request);
+  if (request.type.startsWith("riptide.")) return riptide(request);
   if (request.type.startsWith("tide.")) return tide(request);
   switch (request.type) {
     case "stage":

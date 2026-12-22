@@ -4,40 +4,44 @@
 import { analysis, estimates } from "../analysis.js";
 import { icon } from "../art.js";
 import { critter } from "../crab.js";
-import { music, play } from "../sound.js";
+import { music } from "../sound.js";
 import { t, translate } from "../text.js";
 import { escapeHtml } from "../ui.js";
 import { sea } from "../water.js";
 import { glyph } from "./art.js";
 import { host, memory } from "./host.js";
 import { glide, stagehand } from "./motion.js";
+import {
+  arrow,
+  bend,
+  beside,
+  celebrate,
+  deckTile,
+  effort,
+  fan,
+  fill,
+  finale,
+  forget,
+  heart,
+  keep,
+  lay,
+  levels,
+  noise,
+  pile,
+  posers,
+  posing,
+  surprise,
+  tally,
+  winnerOf,
+} from "./table.js";
 
 const YOU = 0;
-const levels = [
-  {
-    name: t`Relaxed`,
-    note: t`Plays on instinct. A good way to learn the cards.`,
-    iterations: 40,
-    nerve: 1.5, // How much its feelings may cost it.
-    mood: "sleepy",
-  },
-  { name: t`Sharp`, note: t`Looks a few turns ahead.`, iterations: 1500, nerve: 1, mood: "smug" },
-  {
-    name: t`Ruthless`,
-    note: t`Thinks as long as it can. Expect to lose some.`,
-    iterations: 20000,
-    nerve: 0.4,
-    mood: "angry",
-  },
-];
 // How it plays, whatever its mood. The engine knows them by these keys.
 const styles = [
   { key: "even", name: t`Whatever wins`, note: t`Plays what it thinks is best.` },
   { key: "brawler", name: t`Brawler`, note: t`Goes for you and hopes you fall first.` },
   { key: "bouncer", name: t`Bouncer`, note: t`Throws your creatures out before they settle in.` },
 ];
-const EFFORT = { iterations: 1000, within: 800 };
-const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 const meanings = {
   guard: t`Enemies must attack this first.`,
@@ -134,41 +138,21 @@ export function mount(root, { ask, house = tide }) {
   }
 
   // ── Saved match ─────────────────────────────────────────────
-  // Only choices are stored. The engine replays them, so a changed card set
-  // must not resume an old match.
-  let print;
-  const fingerprint = () => {
-    if (print !== undefined) return print;
-    print = 7;
-    const set = { cards: lib.cards, decks: lib.decks.filter((d) => !d.own) };
-    for (const c of JSON.stringify(set)) print = (Math.imul(print, 31) + c.charCodeAt(0)) | 0;
-    return print;
-  };
+  const drawer = keep(store, () => ({ cards: lib.cards, decks: lib.decks.filter((d) => !d.own) }));
   function save(now = view) {
-    try {
-      if (!match || now.phase === "over") localStorage.removeItem(store);
-      else {
-        // A deck of your own may be gone or changed by the time you return.
-        const own = match.decks.map((i) => lib.decks[i].own && lib.decks[i]);
-        localStorage.setItem(store, JSON.stringify({ ...match, own, set: fingerprint() }));
-      }
-    } catch {
-      // Private windows can refuse storage. The match still works.
-    }
+    if (!match || now.phase === "over") return drawer.empty();
+    // A deck of your own may be gone or changed by the time you return.
+    drawer.put({ ...match, own: match.decks.map((i) => lib.decks[i].own && lib.decks[i]) });
   }
   function saved() {
-    try {
-      const { own = [], ...old } = JSON.parse(localStorage.getItem(store));
-      if (old.set !== fingerprint()) return undefined;
-      own.forEach((deck, seat) => {
-        if (!deck) return;
-        const same = lib.decks.findIndex((d) => JSON.stringify(d.own) === JSON.stringify(deck.own));
-        old.decks[seat] = same < 0 ? lib.decks.push({ ...deck, past: true }) - 1 : same;
-      });
-      return old;
-    } catch {
-      return undefined;
-    }
+    const { own = [], ...old } = drawer.get() ?? {};
+    if (!old.decks) return undefined;
+    own.forEach((deck, seat) => {
+      if (!deck) return;
+      const same = lib.decks.findIndex((d) => JSON.stringify(d.own) === JSON.stringify(deck.own));
+      old.decks[seat] = same < 0 ? lib.decks.push({ ...deck, past: true }) - 1 : same;
+    });
+    return old;
   }
 
   // ── Cards ───────────────────────────────────────────────────
@@ -240,29 +224,25 @@ export function mount(root, { ask, house = tide }) {
     last.decks = last.decks.map((i, seat) => (lib.decks[i]?.past ? -seat : i));
     const old = saved();
     const power = (d) => card(d.power);
-    const tile = (group, d, i, checked) => `<label class="deck crew-${d.crew}"${d.past ? " hidden" : ""}>
-      <input type="radio" name="${group}" value="${i}"${checked ? " checked" : ""}>
-      <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(deckName(d))}</b><small>${escapeHtml(d.own ? d.blurb : translate(d.blurb))}</small></label>`;
+    const look = (d) => ({
+      ...d,
+      art: glyph(d.art),
+      name: deckName(d),
+      blurb: d.own ? d.blurb : translate(d.blurb),
+    });
+    const tile = (group, d, i, checked) => deckTile(group, look(d), i, checked);
     const decks = lib.decks.map((d) => ({ crew: d.id, art: deckArt[d.id] || "shell", ...d }));
-    const surprise = {
-      crew: "neutral",
-      name: t`Surprise me`,
-      blurb: t`The crab picks in secret.`,
-      art: "chest",
-    };
     const { you, crab: its } = memory();
-    const posing = (group, { name, note, mood = "smug", key = "" }, value, checked) =>
-      `<label class="deck level"><input type="radio" name="${group}" value="${value}"${checked ? " checked" : ""}><span class="level-crab" data-mood="${mood}" data-style="${key}"></span><b>${name}</b><small>${note}</small></label>`;
     root.innerHTML = `
       <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${house.title}</h1>
         <p>${house.lead}</p>
-        ${you + its ? `<p class="record">${t`You ${you}, the crab ${its}`}<small>${t`The crab disputes this.`}</small></p>` : ""}
+        ${tally(you, its)}
         ${old ? `<button type="button" class="primary" data-do="resume">${t`Resume your match`}</button>` : ""}</div></div>
       <form class="duel-setup">
         <fieldset><legend>${t`Your deck`}</legend><div class="decks${decks.length > 8 ? " many" : ""}">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
           <div class="deck-cards" id="duel-list"></div></fieldset>
         <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[
-          [surprise, -1],
+          [{ ...surprise, crew: "neutral", art: "chest" }, -1],
           ...decks.map((d, i) => [d, i]),
         ]
           .map(([d, i]) => tile("theirs", d, i, i === last.decks[1]))
@@ -278,14 +258,7 @@ export function mount(root, { ask, house = tide }) {
         <button type="submit" class="primary huge"${decks.some((d) => !d.past) ? "" : " disabled"}>${t`Deal the cards`}</button>
       </form>`;
     house.bench?.($("form"), lib, setup);
-    small = [
-      critter($(".lounge-crab"), { cards: 3 }),
-      ...[...root.querySelectorAll(".level-crab")].map((el) => {
-        const crab = critter(el, { cards: 0, mood: el.dataset.mood });
-        crab.temper(el.dataset.style);
-        return crab;
-      }),
-    ];
+    small = posers(root);
     const form = $("form");
     const dress = () => {
       const theirs = lib.decks[form.elements.theirs.value];
@@ -399,7 +372,7 @@ export function mount(root, { ask, house = tide }) {
           <div class="grip" data-row="hand"></div>
           <div class="pile" data-pile="0"></div>
         </div>
-        <svg class="arrow" aria-hidden="true"><path class="shaft"/><path class="head" d="M0-15 26 0 0 15 6 0Z"/></svg>
+        ${arrow}
         <div class="peek" hidden></div>
       </div>
       <section aria-label="${t`Analysis`}"></section></div>`;
@@ -509,41 +482,10 @@ export function mount(root, { ask, house = tide }) {
           : a.type === "attack" && a.from.id === source,
     );
 
-  // Reuse what is already on the table, so that nothing flickers or loses the
-  // pointer. Each item has a key and its markup.
-  function lay(row, items) {
-    const old = new Map([...row.children].map((el) => [el.dataset.key, el]));
-    items.forEach(({ key, html }, i) => {
-      let el = old.get(key);
-      old.delete(key);
-      if (!el) {
-        el = document.createElement("span");
-        el.className = "seat";
-        el.dataset.key = key;
-      }
-      if (el.drawn !== html) {
-        el.innerHTML = html;
-        el.drawn = html;
-      }
-      if (row.children[i] !== el) row.insertBefore(el, row.children[i] ?? null);
-    });
-    for (const el of old.values()) el.remove();
-  }
-  function slot(selector, html) {
-    const el = $(selector);
-    if (el.drawn === html) return;
-    el.innerHTML = html;
-    el.drawn = html;
-  }
-  // The stagehand changes the table by hand, so draw everything again after it.
-  function forget() {
-    for (const el of scene.querySelectorAll(".seat, [data-life]")) el.drawn = undefined;
-  }
+  const slot = (selector, html) => fill($(selector), html);
 
-  const life = (
-    p,
-  ) => `<span class="heart${p.frozen ? " frozen" : ""}"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
-    ${p.armor ? `<span class="armor"><b>${p.armor}</b></span>` : ""}`;
+  const life = (p) =>
+    `${heart(p.health, p.frozen)}${p.armor ? `<span class="armor"><b>${p.armor}</b></span>` : ""}`;
   const mana = (p) => {
     const total = Math.max(p.crystals, p.mana);
     const state = (i) => (i < p.mana ? "full" : i >= total - p.locked ? "locked" : "");
@@ -569,23 +511,10 @@ export function mount(root, { ask, house = tide }) {
     );
     return `<span class="arms">${weapon}${secrets.length ? `<span class="secrets">${secrets.join("")}</span>` : ""}</span>`;
   };
-  const pile = (n) =>
-    `<span class="stack" style="--deep:${Math.min(8, Math.ceil(n / 3))}">${n ? "<i></i>" : ""}</span><small>${t`${n} left`}</small>`;
-
   // Decisions made on the table itself: the opening hand, a choice, the end.
   function decision(yours) {
     const { phase, outcome } = view;
-    if (phase === "over") {
-      const won = outcome.won === YOU;
-      const head = outcome === "draw" ? t`A draw` : won ? t`You win!` : t`The House wins`;
-      const gone = crab.mourned();
-      const last = gone.slice(-6);
-      const rest = gone.length - last.length;
-      return `<div class="finale ${won ? "won" : "lost"}"><h2>${head}</h2>
-        ${gone.length ? `<p class="grave">${t`In loving memory of`} <b>${escapeHtml(last.join(", "))}</b>${rest ? ` ${t`and ${rest} more`}` : ""}</p>` : ""}
-        <div class="buttons"><button type="button" class="primary" data-do="again">${t`Rematch`}</button>
-        <button type="button" class="btn" data-do="setup">${t`Change decks`}</button></div></div>`;
-    }
+    if (phase === "over") return finale(outcome, crab.mourned(), t`Change decks`);
     if (yours && phase === "opening") {
       const n = replacing.size;
       const first = view.side === YOU && view.you.hand.length === 3;
@@ -672,12 +601,7 @@ export function mount(root, { ask, house = tide }) {
       yours && best
         ? new Set([best.to?.id, best.from?.id, best.type === "play" && `c${best.hand}`, best.type])
         : new Set();
-    const grip = [...scene.querySelectorAll("[data-hand]")];
-    grip.forEach((el, i) => {
-      el.dataset.hand = i;
-      el.parentElement.style.setProperty("--o", i - (grip.length - 1) / 2);
-    });
-    $(".grip").style.setProperty("--n", grip.length);
+    fan($(".grip"));
     for (const el of scene.querySelectorAll("[data-hand], [data-id], [data-power]")) {
       const id = el.dataset.hand !== undefined ? `c${el.dataset.hand}` : (el.dataset.id ?? "power");
       el.classList.toggle("can", can.has(id));
@@ -753,13 +677,7 @@ export function mount(root, { ask, house = tide }) {
         if (inHand && !terms.length) return;
         const tag = u && crab.nameOf(u.id);
         box.innerHTML = `${inHand ? "" : face(id, undefined, u)}${tag ? `<p>${t`Goes by ${escapeHtml(tag)}`}</p>` : ""}${charms ? `<p>${t`With ${charms}`}</p>` : ""}${terms.length ? `<dl>${terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
-        box.hidden = false;
-        const [a, b] = [el.getBoundingClientRect(), scene.getBoundingClientRect()];
-        const [w, h] = [box.offsetWidth, box.offsetHeight];
-        const gap = inHand ? 54 : 14;
-        const right = a.right - b.x + gap;
-        box.style.left = `${right + w < b.width ? right : Math.max(0, a.x - b.x - w - gap)}px`;
-        box.style.top = `${Math.max(0, Math.min(b.height - h - 4, a.y - b.y + a.height / 2 - h / (inHand ? 1 : 2)))}px`;
+        beside(box, el, scene, inHand);
       },
       el.dataset.hand !== undefined ? 350 : 220,
     );
@@ -767,14 +685,14 @@ export function mount(root, { ask, house = tide }) {
 
   // ── Playing ─────────────────────────────────────────────────
   async function rank(step) {
-    const { moves } = await ask("duel.rank", { step, ...EFFORT });
+    const { moves } = await ask("duel.rank", { step, ...effort });
     // The place in the line is listed only where it can matter.
     const places = new Map();
     for (const { action: a } of moves)
       if (a.type === "play") places.set(a.card, (places.get(a.card) ?? new Set()).add(a.at));
     const label = ({ action: a }) =>
       places.get(a.card)?.size > 1 ? t`${phrase(a)}, place ${a.at + 1}` : phrase(a);
-    return estimates(moves, { label, noise: NOISE });
+    return estimates(moves, { label, noise });
   }
   // Put your decision up beside the table.
   function decide() {
@@ -810,27 +728,19 @@ export function mount(root, { ask, house = tide }) {
     view = step.view;
     if (view.phase !== "over") crab.react(step, before);
     save();
-    forget();
+    forget(scene);
     const { odds = 0.5 } = view;
     music(view.phase !== "over", 0.25 + Math.abs(odds - 0.5) + (view.turn > 10 ? 0.2 : 0));
     if (view.phase === "over") end();
   }
   function end() {
     const { outcome } = view;
-    const winner = outcome === "draw" ? "" : outcome.won === YOU ? "you" : "crab";
+    const winner = winnerOf(outcome);
     const cheated = match.diary.cheat === "free";
     if (cheated) note(t`The crab had helped itself to an extra card`, "fell");
     crab.finish(winner, cheated);
     panel.finish();
-    play(winner === "you" ? "win" : "lose");
-    if (winner === "you") {
-      sea.tint("victory");
-      sea.confetti();
-      setTimeout(sea.confetti, 900);
-    } else if (winner) {
-      sea.tint("danger");
-      sea.rain("♦", "#ff4b33");
-    }
+    celebrate(winner);
   }
   // Once a match, a crab that is losing helps itself to a card. The engine takes
   // it back if you catch it in time.
@@ -1024,14 +934,9 @@ export function mount(root, { ask, house = tide }) {
       el.style.setProperty("--swing", `${drag.tilt}deg`);
       return;
     }
-    const box = scene.getBoundingClientRect();
     const start = el.getBoundingClientRect();
-    const [x, y] = [start.x + start.width / 2 - box.x, start.y + start.height / 3 - box.y];
-    const [tx, ty] = [e.clientX - box.x, e.clientY - box.y];
-    const [mx, my] = [(x + tx) / 2, Math.min(y, ty) - 40];
-    $(".arrow .shaft").setAttribute("d", `M${x} ${y}Q${mx} ${my} ${tx} ${ty}`);
-    const angle = (Math.atan2(ty - my, tx - mx) * 180) / Math.PI;
-    $(".arrow .head").setAttribute("transform", `translate(${tx} ${ty}) rotate(${angle}) translate(-18 0)`);
+    const from = { x: start.x + start.width / 2, y: start.y + start.height / 3 };
+    bend($(".arrow"), scene, from, { x: e.clientX, y: e.clientY });
   }
   root.onpointermove = (e) => {
     const hovered = e.target.closest?.(".grip-card, .offer button");

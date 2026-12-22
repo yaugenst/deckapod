@@ -1,8 +1,8 @@
 // Small original drawings for the duel, one per subject. Cards share them and
 // take their color from the crew that owns the card.
-const line =
+export const line =
   'fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
-const eye = (x, y, r = 2.4) =>
+export const eye = (x, y, r = 2.4) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${r / 2}" fill="#132f33"/>`;
 const crab = `<path d="M14 30C4 27 3 15 12 11c-1 5 1 7 4 8 1-3 4-5 7-4 1 7-3 12-7 14M50 30c10-3 11-15 2-19 1 5-1 7-4 8-1-3-4-5-7-4-1 7 3 12 7 14"/><path ${line} d="M17 43 9 49M20 48l-5 7M47 43l8 6M44 48l5 7M26 27v-6M38 27v-6"/><path d="M12 39c0-9 9-14 20-14s20 5 20 14-9 13-20 13-20-4-20-13Z"/>${eye(26, 20, 3.4)}${eye(38, 20, 3.4)}<path d="M26 42q6 5 12 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
 const waves = `<path ${line} d="M7 52q6-6 12 0t13 0 12 0 13 0" opacity=".5"/>`;
@@ -51,6 +51,7 @@ const glyphs = {
   ship: `<path d="M5 41h54l-8 14H14Z"/><path d="M29 5h4v35h-4Z"/><path d="M35 9q16 4 17 26H35ZM27 13q-13 4-16 22h16Z" opacity=".7"/><path d="m33 5 11 3-11 4Z"/>`,
 };
 
-export const glyph = (name) =>
-  `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">${glyphs[name] || glyphs.wave}</svg>`;
+export const drawing = (markup) =>
+  `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">${markup}</svg>`;
+export const glyph = (name) => drawing(glyphs[name] || glyphs.wave);
 export const portrait = crab;

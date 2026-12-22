@@ -235,7 +235,7 @@ fn tune(lib: &'static Library, name: &str, n: u64, seed: u64) -> Result<Value> {
             hess[i][i] += 1.;
             grad[i] += w[i];
         }
-        for (w, step) in w.iter_mut().zip(crate::duel::lab::solve(hess, grad)) {
+        for (w, step) in w.iter_mut().zip(crate::lab::solve(hess, grad)) {
             *w -= step;
         }
     }

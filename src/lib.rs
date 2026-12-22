@@ -2,8 +2,12 @@
 
 mod belief;
 mod catalog;
+mod dice;
 mod engine;
+mod flags;
 pub mod import;
+#[cfg(not(target_arch = "wasm32"))]
+mod lab;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod learn;
 mod list;
@@ -21,6 +25,7 @@ pub use study::Study;
 pub mod classic;
 pub mod duel;
 pub mod paired;
+pub mod riptide;
 mod state;
 mod view;
 #[cfg(target_arch = "wasm32")]

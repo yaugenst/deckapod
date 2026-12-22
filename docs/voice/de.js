@@ -777,6 +777,132 @@ export const lines = {
     "Jetzt reicht’s, die Ohren kommen ab. … Nein. Nein, ich brauche sie.",
   ],
 
+  // ── Riptide ───────────────────────────────────────────────────
+  yourPatrol: [
+    "Möwen. Du bringst MÖWEN mit. Weißt du, was Möwen ESSEN?",
+    "Möwenpatrouille. Ich spann nur kurz den Schirm auf. Ohne Grund.",
+    "Eine von denen hat mir auf Sylt mein Fischbrötchen geklaut. Ich vergesse kein Gesicht.",
+  ],
+  asPatrol: [
+    "Die Möwen arbeiten jetzt für mich. Bezahlt wird in Pommes.",
+    "Heute sage ich oft Nein. Mutti meint, das tut mir gut.",
+  ],
+  yourNightwatch: [
+    "Nachtwache. Mit dem Deck ist mein Onkel untergegangen. Er erzählt heute noch davon.",
+    "Totenköpfe und Geister. In einer FAMILIENFREUNDLICHEN Spielbank.",
+  ],
+  asNightwatch: [
+    "Die Nachtschicht macht bei mir die Totenabteilung. Keine Pausen, keine Rente, top Einstellung.",
+    "Ich habe Geister dabei. Ganz leise. Die stehen hinter dir.",
+  ],
+  yourFireship: [
+    "Du zündest dein eigenes Schiff an? Und das ist der PLAN?",
+    "Offenes Feuer ist hier verboten. Da hing ein Schild. Dein Deck hat das Schild verbrannt.",
+  ],
+  asFireship: [
+    "Heute wird gegrillt. Bring nichts mit. Du BIST schon da.",
+    "Die Versicherung sagt, kein Feuer. Jetzt habe ich eine andere Versicherung. Von einem Mann am Hafen.",
+  ],
+  yourBreakers: [
+    "Große Tiere. Große Herzen? Nein? Große Zähne. Verstehe.",
+    "Da ist ein Walross drin. Ich hatte mal was mit einem Walross. Reden wir nicht drüber.",
+  ],
+  asBreakers: [
+    "Ich habe die ganze Muckibude mitgebracht.",
+    "Mein Walross hat heute noch nicht gefrühstückt. Mehr sage ich nicht.",
+  ],
+  yourSpringtide: [
+    "So viele kleine Boote. Und wer zahlt die Liegeplätze?",
+    "Eine ganze Flotte! Für mich? Das wäre nicht nötig gewesen. Wirklich nicht.",
+  ],
+  asSpringtide: [
+    "Wir sind klein, aber wir sind VIELE. Das war die ganze Rede.",
+    "Der komplette Kegelclub ist da. Mit Anhang. Es wird laut.",
+  ],
+  counters: [
+    "{card}? Nein. … Ich LIEBE diesen Beruf.",
+    "{card} ist leider abgelehnt. Widerspruch bitte schriftlich, in dreifacher Ausfertigung.",
+    "Annahme verweigert! {card} hat es nie gegeben.",
+    "Du hast dich so auf {card} gefreut. Eine ganze Sekunde lang.",
+  ],
+  countered: [
+    "Nein? NEIN?! Das ist MEIN Haus! Nein sage hier ICH!",
+    "{by}?! In MEINER Spielbank?! Ich hatte mit {card} noch so viel VOR!",
+    "{card}! Fast wäre daraus was geworden! FAST!",
+    "Das melde ich dem Betriebsrat. {card} war angemeldet!",
+  ],
+  yourFizzle: [
+    "{card} kommt an, guckt sich um, keiner da.",
+    "Du hast {card} auf einen Stuhl geworfen. Dem Stuhl geht es gut.",
+    "Zu spät! Für {card} ist hier niemand mehr zuständig!",
+  ],
+  fizzle: ["Wo ist das hin? Da habe ich doch HINGEZIELT!", "{card} für … niemanden. Toll. Zum vollen Preis."],
+  paid: [
+    "Noch mal {n}? Bitte. BITTE. Stimmt so.",
+    "{n} Aufschlag? Den Trick habe ICH erfunden!",
+    "{n}? Habe ich zufällig klein. In der anderen Schere. Ha!",
+  ],
+  ambushed: [
+    "HUCH! {card}! Wie lange steht DAS schon da?!",
+    "Man kommt nicht einfach so rein! Wir haben eine TÜR!",
+    "{card}! Im Dunkeln! In MEINEM Zug! Wer macht denn so was?!",
+  ],
+  ambush: [
+    "Buh. {card}. Du müsstest dein Gesicht sehen.",
+    "Du dachtest, mir fällt nichts mehr ein. {card} lag unterm Tisch. Seit dem Mittagessen.",
+    "ÜBERRASCHUNGSGAST! Einen warmen Applaus für {card}!",
+  ],
+  fogged: [
+    "Ich sehe gar nichts. Wer ist da? Ist das meine eigene Schere?",
+    "Nebel. Na gut. Dann bin ich eben gleich wieder gemein zu dir.",
+  ],
+  robbed: [
+    "He! Das wollte ich noch lesen! {card}! Ich war mittendrin!",
+    "Du hast mir {card} aus der Schere gezogen. Ich habe es noch gespürt.",
+  ],
+  badAttack: [
+    "{unit}! ANGUCKEN habe ich gesagt, nicht REINRENNEN!",
+    "Das war eine Wand. {unit} hat die Wand gefunden. Die Wand hieß {card}.",
+    "Mir hat keiner gesagt, dass {card} so was KANN. Wusstest du das? Du wusstest das.",
+  ],
+  goodBlock: [
+    "{unit} stand da. {card} kam. {unit} steht immer noch da. Das ist Poesie.",
+    "Klopf nie an eine Tür, die {unit} zuhält.",
+    "Dafür bezahle ich {unit}. Tue ich nicht. Aber dafür wäre es.",
+  ],
+  badBlock: [
+    "{unit} war tapfer. {unit} war danach auch sehr flach.",
+    "Irgendwer musste da stehen. Es hätte nicht {unit} sein müssen.",
+  ],
+  unblocked: [
+    "Kein Block? {n} voll ins Gesicht? Respekt. Verstehe ich nicht. Aber Respekt.",
+    "Du lässt uns einfach … rein. {n} Schaden. Brauchst du den Beleg?",
+    "Noch {health} Leben, und die Haustür steht offen. Schön hast du es hier.",
+  ],
+  openLands: [
+    "{n} Länder, alle noch wach. Du hast was vor. Ich kann das RIECHEN.",
+    "Du lässt {n} offen. Entweder ist das eine Falle, oder du hast es vergessen. Ich schwitze so oder so.",
+    "Nichts? Bei {n} freien Ländern? … Was hast du da auf der Hand? Einmal blinzeln heißt Falle.",
+  ],
+  yourDry: [
+    "Du hängst bei {n}? Ich würde dir ein Land leihen. Mache ich nicht. Aber ich würde.",
+    "Wieder kein Land? Das hier ist das MEER. Ich hatte gewarnt.",
+    "{n} Länder. Mein Schrebergarten hat mehr.",
+  ],
+  dry: [
+    "Kein Land. KEIN LAND. Ich habe SELBST gemischt!",
+    "{n} Länder. Wer hat dieses Deck gebaut? Ach so. Stimmt.",
+    "Ich stecke nicht fest. Ich … spare.",
+  ],
+  yourAgain: [
+    "Haben sie dir nicht gefallen? DU hast ihnen gefallen.",
+    "Neue Hand, eine Karte weniger! Rabatte liebe ich. Vor allem für mich.",
+  ],
+  newHand: [
+    "Diese Hand ist MÜLL. Noch mal. NOCH MAL! Wer hat gemischt? … Guck mich nicht so an.",
+    "Die gehen zurück in die Küche.",
+  ],
+
   // ── High Tide: it sells beachwear and wears a Südwester ──────
   // {shell} comes without an article and can be of any gender.
   tideHello: [

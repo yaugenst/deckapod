@@ -10,7 +10,10 @@ use super::{
     text::describe,
     *,
 };
-use crate::search::Settings;
+use crate::{
+    lab::{self, Bout},
+    search::Settings,
+};
 use anyhow::{Context, Result, bail, ensure};
 use rayon::prelude::*;
 use serde_json::{Value, json};
@@ -93,27 +96,21 @@ fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result
             (decks, first, a, b)
         })
         .collect();
-    let points = |o: Outcome, seat: u8| match o {
-        Outcome::Won(s) => f64::from(u8::from(s == seat)),
-        _ => 0.5,
+    let bout = |decks, first, r: &arena::Record| Bout {
+        decks,
+        first,
+        winner: match r.outcome {
+            Outcome::Won(seat) => Some(seat),
+            _ => None,
+        },
+        turns: r.turns,
+        decisions: r.actions,
     };
-    let mut scores = vec![];
-    let mut table = vec![vec![(0., 0u32); n]; n];
-    let (mut lead, mut turns, mut actions) = (0., 0u64, 0);
-    for (decks, first, a, b) in &rows {
-        scores.push((points(a.outcome, 0) + points(b.outcome, 1)) / 2.);
-        for r in [a, b] {
-            lead += points(r.outcome, *first);
-            turns += u64::from(r.turns);
-            actions += r.actions;
-            for seat in [0, 1u8] {
-                let (us, them) = (decks[usize::from(seat)], decks[usize::from(1 - seat)]);
-                let cell = &mut table[us][them];
-                cell.0 += points(r.outcome, seat);
-                cell.1 += 1;
-            }
-        }
-    }
+    let bouts: Vec<_> = (rows.iter())
+        .map(|(decks, first, a, b)| [bout(*decks, *first, a), bout(*decks, *first, b)])
+        .collect();
+    let keys: Vec<_> = lib.decks.iter().map(|d| d.key.as_str()).collect();
+    let mut report = lab::report(&keys, &bouts);
     let habits = [0, 1].map(|bot| {
         let (mut attacks, mut face, mut plays, mut cost) = (0, 0, 0, 0);
         for (_, _, a, b) in &rows {
@@ -129,11 +126,12 @@ fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result
     });
     // How often players won when they expected a given chance.
     let mut bins = [(0., 0., 0u32); 5];
-    for r in rows.iter().flat_map(|(_, _, a, b)| [a, b]) {
+    let records = rows.iter().flat_map(|(_, _, a, b)| [a, b]);
+    for (r, bout) in records.zip(bouts.iter().flatten()) {
         for &(seat, value) in &r.forecasts {
             let bin = &mut bins[((value * 5.) as usize).min(4)];
             bin.0 += value;
-            bin.1 += points(r.outcome, seat);
+            bin.1 += bout.points(seat);
             bin.2 += 1;
         }
     }
@@ -142,38 +140,11 @@ fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result
         .filter(|b| b.2 > 0)
         .map(|(said, won, n)| json!({"expected": said / f64::from(*n), "won": won / f64::from(*n), "turns": n}))
         .collect();
-    let count = scores.len() as f64;
-    let mean = scores.iter().sum::<f64>() / count;
-    let var = scores.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (count - 1.).max(1.);
-    let played = 2. * count;
-    let decks: serde_json::Map<_, _> = lib
-        .decks
-        .iter()
-        .zip(&table)
-        .map(|(d, row)| {
-            let cells = row
-                .iter()
-                .map(|(won, n)| json!((won / f64::from(*n) * 100.).round() / 100.));
-            let mirrorless = row
-                .iter()
-                .enumerate()
-                .filter(|(i, _)| lib.decks[*i].key != d.key);
-            let (won, n) = mirrorless.fold((0., 0), |(w, n), (_, c)| (w + c.0, n + c.1));
-            (
-                d.key.clone(),
-                json!({"overall": won / f64::from(n.max(1)), "against": cells.collect::<Vec<_>>()}),
-            )
-        })
-        .collect();
-    Ok(json!({
-        "players": names, "games": played, "score": mean,
-        "margin": 1.96 * (var / count).sqrt(),
-        "first_player": lead / played,
-        "turns": turns as f64 / played,
-        "decisions": actions as f64 / played,
-        "seconds": start.elapsed().as_secs_f64(), "decks": decks,
-        "forecasts": forecasts, "habits": habits,
-    }))
+    report["players"] = json!(names);
+    report["seconds"] = json!(start.elapsed().as_secs_f64());
+    report["forecasts"] = json!(forecasts);
+    report["habits"] = json!(habits);
+    Ok(report)
 }
 
 /// Logistic regression of the final result on the position at each turn start.
@@ -195,79 +166,11 @@ fn tune(cards: Option<&str>, name: &str, games: u64, seed: u64) -> Result<Value>
             r.samples.into_iter().map(move |x| (x, y, i % 5 == 0))
         })
         .collect();
-    let loss = |w: &[f64; FEATURES], held: bool| {
-        let (mut sum, mut n) = (0., 0.);
-        for (x, y, _) in rows.iter().filter(|r| r.2 == held) {
-            let z: f64 = x.iter().zip(w).map(|(x, w)| f64::from(*x) * w).sum();
-            sum += (1. + (-z).exp()).ln() + (1. - y) * z;
-            n += 1.;
-        }
-        sum / n
-    };
-    let prior = lib.weights.map(f64::from);
-    let mut w = prior;
-    // Newton's method. Many features move together, such as attack and health on
-    // the board, and plain gradient descent diverges on them.
-    let train: Vec<_> = rows.iter().filter(|r| !r.2).collect();
-    for _ in 0..12 {
-        let (mut hess, mut grad) = train
-            .par_chunks(4096)
-            .map(|chunk| {
-                let (mut h, mut g) = ([[0.; FEATURES]; FEATURES], [0.; FEATURES]);
-                for (x, y, _) in chunk {
-                    let x = x.map(f64::from);
-                    let z: f64 = x.iter().zip(&w).map(|(x, w)| x * w).sum();
-                    let p = 1. / (1. + (-z).exp());
-                    for i in 0..FEATURES {
-                        g[i] += (p - y) * x[i];
-                        for j in 0..FEATURES {
-                            h[i][j] += p * (1. - p) * x[i] * x[j];
-                        }
-                    }
-                }
-                (h, g)
-            })
-            .reduce(
-                || ([[0.; FEATURES]; FEATURES], [0.; FEATURES]),
-                |mut a, b| {
-                    for i in 0..FEATURES {
-                        a.1[i] += b.1[i];
-                        for j in 0..FEATURES {
-                            a.0[i][j] += b.0[i][j];
-                        }
-                    }
-                    a
-                },
-            );
-        // A light pull towards the old weights settles what the games never show.
-        for i in 0..FEATURES {
-            hess[i][i] += 5.;
-            grad[i] += 5. * (w[i] - prior[i]);
-        }
-        let step = solve(hess, grad);
-        for (w, step) in w.iter_mut().zip(step) {
-            *w -= step;
-        }
-    }
+    let (w, before, after) = lab::fit(&rows, lib.weights.map(f64::from));
     Ok(json!({
         "positions": rows.len(), "weights": w.map(|x| (x * 1e4).round() / 1e4),
-        "held_out_loss": {"before": loss(&prior, true), "after": loss(&w, true)},
+        "held_out_loss": {"before": before, "after": after},
     }))
-}
-
-/// Solve `a * x = b` for a positive definite matrix by elimination.
-pub fn solve<const N: usize>(mut a: [[f64; N]; N], mut b: [f64; N]) -> [f64; N] {
-    for i in 0..N {
-        let (row, right) = (a[i], b[i]);
-        for j in (0..N).filter(|&j| j != i) {
-            let factor = a[j][i] / row[i];
-            for (x, y) in a[j].iter_mut().zip(&row) {
-                *x -= factor * y;
-            }
-            b[j] -= factor * right;
-        }
-    }
-    std::array::from_fn(|i| b[i] / a[i][i])
 }
 
 /// What the engine makes of a card file: its own words for each card next to

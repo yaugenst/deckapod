@@ -709,6 +709,128 @@ export const lines = {
     "That’s it, the ears come off. …No. No, I need them.",
   ],
 
+  // ── Riptide ───────────────────────────────────────────────────
+  yourPatrol: [
+    "Gulls. You brought GULLS. Do you know what gulls EAT?",
+    "Gull Patrol. I’ll just put this umbrella up. No reason.",
+  ],
+  asPatrol: [
+    "The gulls work for me now. We don’t talk about how we met.",
+    "Today I say no a lot. It’s wonderful. You should try it.",
+  ],
+  yourNightwatch: [
+    "Night Watch. That deck drowned my uncle. He still talks about it.",
+    "Skulls and ghosts. At a FAMILY casino.",
+  ],
+  asNightwatch: [
+    "The dead work nights here. No breaks. No pension. Great attitude.",
+    "I brought ghosts. They’re very quiet. They’re behind you.",
+  ],
+  yourFireship: [
+    "You set your own ship on fire? And that’s the PLAN?",
+    "No open flames in the casino. There’s a sign. Your deck ate the sign.",
+  ],
+  asFireship: [
+    "Everything burns. Including, possibly, me. We’ll see.",
+    "My insurance said no fire. So I got new insurance. From a man on a pier.",
+  ],
+  yourBreakers: [
+    "Big animals. Big hugs? No? Big teeth. I see.",
+    "Your deck has a walrus. I dated a walrus. Let’s not.",
+  ],
+  asBreakers: ["I brought everyone from the gym.", "My walrus skipped breakfast. That’s all I’ll say."],
+  yourSpringtide: [
+    "So many little boats. Who’s paying for the parking?",
+    "A whole fleet! For me? You shouldn’t have. No, really.",
+  ],
+  asSpringtide: [
+    "We’re small, but there are LOTS of us. That’s the whole speech.",
+    "I invited everyone I know. And their cousins. It’s going to be loud.",
+  ],
+  counters: [
+    "{card}? No. …I LOVE this job.",
+    "Return to sender! {card} never happened. Ask anyone.",
+    "You were so happy about {card}. For a whole second.",
+    "Request for {card}: DENIED. Next!",
+  ],
+  countered: [
+    "You can’t say no to me! This is MY house!",
+    "{by}?! In MY casino?! I had PLANS for {card}!",
+    "My {card}! It was right there! It was ABOUT to be something!",
+    "No? What do you mean, no? Nobody ever says no to {card}!",
+  ],
+  yourFizzle: [
+    "{card} arrives, looks around, nobody’s home.",
+    "You threw {card} at a chair. The chair is fine.",
+    "Too late! There’s nothing left to {card}!",
+  ],
+  fizzle: ["Where did it go? I was AIMING at that!", "{card} for… nobody. Great. I paid full price."],
+  paid: [
+    "{n} more? Fine. FINE. Keep the change.",
+    "You tax me {n}? I invented taxing people!",
+    "I’ve got {n} right here. In the other claw. Ha!",
+  ],
+  ambushed: [
+    "AH! {card}! How long has THAT been there?!",
+    "You can’t just… arrive! There’s a DOOR!",
+    "{card}! In the dark! On my own TURN! Who does that?!",
+  ],
+  ambush: [
+    "Boo. It’s {card}. You should see your face.",
+    "You thought I was out of ideas. {card} was under the table. Since lunch.",
+    "SURPRISE GUEST! Everyone say hello to {card}!",
+  ],
+  fogged: [
+    "I can’t see a thing. Who’s there? Is that my own claw?",
+    "Fog. Fine. I’ll be mean to you in a minute.",
+  ],
+  robbed: [
+    "Hey! I was going to read that! {card}! I hadn’t finished it!",
+    "You took {card} right out of my claw. I felt it leave.",
+  ],
+  badAttack: [
+    "{unit}! I said LOOK at them, not run INTO them!",
+    "That was a wall. {unit} found the wall. {card} was the wall.",
+    "Nobody told me {card} could DO that. Did you know that? You knew.",
+  ],
+  goodBlock: [
+    "{unit} stood there. {card} came. {unit} still stands there. Poetry.",
+    "Never knock on a door {unit} is holding.",
+    "That’s what I pay {unit} for. I don’t. But that would be why.",
+  ],
+  badBlock: [
+    "{unit} was brave. {unit} was also very flat.",
+    "Somebody had to stand there. It didn’t have to be {unit}.",
+  ],
+  unblocked: [
+    "No block? {n} right in the face? I respect that. I don’t get it.",
+    "You just… let us in. {n} damage. Did you want a receipt?",
+    "{health} left, and the front door wide open. Lovely home, by the way.",
+  ],
+  openLands: [
+    "{n} lands, still ready. You’re up to something. I can SMELL it.",
+    "You kept {n} open. That’s either a trap or you forgot. I’m sweating either way.",
+    "Nothing? With {n} lands left? …What’s in the hand? Blink once for a trap.",
+  ],
+  yourDry: [
+    "Stuck on {n}? I’d lend you a land. I won’t. But I’d.",
+    "No land again? It’s the sea. It’s mostly NOT land. I warned you.",
+    "{n} lands. I’ve had bathtubs with more property.",
+  ],
+  dry: [
+    "No land. NO LAND. I shuffled this MYSELF.",
+    "{n} lands. Who built this deck? Oh. Right.",
+    "I’m not stuck. I’m… saving up.",
+  ],
+  yourAgain: [
+    "Didn’t like them? They liked YOU.",
+    "A new hand! With one card less! I love a discount for me.",
+  ],
+  newHand: [
+    "This hand is GARBAGE. Again. AGAIN! Who shuffled? …Don’t look at me.",
+    "I’m sending these back to the kitchen.",
+  ],
+
   // ── High Tide: it runs the stall, in a rain hat ──────────────
   // {n} is a number of points, pearls, hands or tides. {kind} is a poker hand and
   // {shell} one of the shells it sells.

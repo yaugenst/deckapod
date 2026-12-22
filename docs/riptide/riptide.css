@@ -1,0 +1,565 @@
+/* Riptide sits at the table of the first duel. This adds its five currents, the
+   stack, the lands, and what creatures look like while they attack and block. */
+
+.crew-rt-l {
+  --tone: #c98a1a;
+  --light: #ffeeb0;
+}
+.crew-rt-d {
+  --tone: #2f6fd6;
+  --light: #bfe3ff;
+}
+.crew-rt-w {
+  --tone: #6f4fb0;
+  --light: #e0d0f8;
+}
+.crew-rt-e {
+  --tone: #d8402f;
+  --light: #ffc9ae;
+}
+.crew-rt-k {
+  --tone: #2f8a48;
+  --light: #ccf0b8;
+}
+/* Cards and decks of two currents mix the one's ink with the other's paper. */
+.crew-rt-ld {
+  --tone: #2f6fd6;
+  --light: #ffe79a;
+}
+.crew-rt-dw {
+  --tone: #6f4fb0;
+  --light: #b4dcff;
+}
+.crew-rt-we {
+  --tone: #d8402f;
+  --light: #d9c4f6;
+}
+.crew-rt-ek {
+  --tone: #2f8a48;
+  --light: #ffc3a4;
+}
+.crew-rt-kl {
+  --tone: #c98a1a;
+  --light: #c4eda8;
+}
+
+/* ── The rules in a minute ─────────────────────── */
+.rt-lessons {
+  max-width: 1080px;
+  margin: 4px auto 30px;
+  padding: 16px 22px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.rt-lessons > summary {
+  color: var(--ink);
+  font: 400 20px / 1.2 var(--display);
+  cursor: pointer;
+}
+.rt-lessons dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px 26px;
+  margin: 14px 0 2px;
+}
+.rt-lessons dt {
+  font: 400 16px / 1.3 var(--display);
+}
+.rt-lessons dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.riptide .decks {
+  grid-template-columns: repeat(5, 1fr);
+}
+.riptide .decks.slim {
+  grid-template-columns: repeat(6, 1fr);
+}
+.riptide .decks.slim .deck {
+  padding-inline: 8px;
+}
+.riptide .decks.slim .deck-art {
+  margin-inline: -8px;
+}
+
+/* ── Cards ─────────────────────────────────────── */
+.rt-pip {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-inline: 0.05em;
+  vertical-align: -0.26em;
+  font: 400 0.95em / 1 var(--display);
+  color: var(--tone);
+  background: var(--light);
+  border: 0.11em solid var(--ink);
+  border-radius: 50%;
+}
+.rt-any {
+  --tone: #2b4a4c;
+  --light: #e3e9e4;
+}
+.rt-pip svg {
+  width: 74%;
+  height: 74%;
+}
+.rt-price {
+  position: absolute;
+  top: -0.55em;
+  right: -0.4em;
+  z-index: 2;
+  display: flex;
+  gap: 0.05em;
+  font-size: 1.16em;
+}
+.rt-price .rt-pip {
+  box-shadow: 0 0.14em 0 #00282a90;
+}
+.dcard.rt-land .art .glyph {
+  width: 5.4em;
+  height: 5.4em;
+}
+.dcard .text .rt-pip {
+  font-size: 0.92em;
+}
+
+/* ── Lands ─────────────────────────────────────── */
+.rt-field {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-height: 27px;
+}
+.rt-lands {
+  display: flex;
+}
+.rt-lands i,
+.rt-tile {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 27px;
+  color: var(--tone);
+  background: var(--light);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  transition:
+    transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1),
+    filter 0.25s;
+}
+.rt-lands i + i {
+  margin-left: -8px;
+}
+.rt-lands .glyph {
+  width: 15px;
+  height: 15px;
+}
+.rt-lands .rt-spent {
+  filter: brightness(0.5) saturate(0.6);
+  transform: translateY(2px) rotate(16deg);
+}
+.rt-sum {
+  font: 400 16px / 1 var(--display);
+}
+.theirs .rt-field {
+  max-width: 300px;
+}
+.rt-grave {
+  font-size: 12px;
+  color: inherit;
+  max-width: 84px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── The mat ───────────────────────────────────── */
+.riptide .den {
+  --big: clamp(56px, min(10.4cqw, calc((100dvh - 612px) / 2.5)), 118px);
+}
+.riptide .mat {
+  padding-left: 158px;
+}
+.riptide .shelf {
+  --unit: min(var(--big), calc((100cqw - 268px) / max(var(--crowd, 1), 1) / 1.13));
+  min-height: calc(var(--big) * 1.2 + 24px);
+}
+.riptide .middle {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  height: 34px;
+}
+.riptide .middle::before {
+  grid-area: 1 / 1 / 2 / 3;
+}
+.riptide .say {
+  grid-area: 1 / 2;
+  justify-self: center;
+  text-align: center;
+}
+.rt-stages {
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  background: #06393a;
+  border-radius: 20px;
+}
+.rt-stages:empty {
+  display: none;
+}
+.rt-stages i {
+  width: 8px;
+  height: 8px;
+  background: #feead12e;
+  border-radius: 50%;
+}
+.rt-stages .yours,
+.rt-stages .its {
+  width: auto;
+  height: auto;
+  padding: 2px 10px 3px;
+  font: 400 13px / 1.2 var(--display);
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 12px;
+}
+.rt-stages .its {
+  color: #fff;
+  background: #d8402f;
+}
+.rt-also {
+  position: absolute;
+  top: calc(50% + 44px);
+  right: -20px;
+  z-index: 5;
+  width: 100px;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 6px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+}
+.rt-also[hidden] {
+  display: none;
+}
+.riptide .end b {
+  font: inherit;
+}
+.riptide .end {
+  font-size: 17px;
+}
+.end.rt-answer {
+  color: var(--ink);
+  text-shadow: none;
+  background: #7fe3d4;
+  box-shadow:
+    inset 0 -7px 0 #3fae9f,
+    inset 0 5px 0 #d3fff6,
+    0 7px 0 var(--ink);
+  animation: duel-ready 1.2s infinite;
+}
+.mat.covered .rt-stack,
+.mat.covered .rt-also {
+  opacity: 0.1;
+}
+
+/* ── The stack ─────────────────────────────────── */
+.rt-stack {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 22px;
+  z-index: 4;
+  width: 122px;
+}
+.rt-stack > small {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 15px / 1 var(--display);
+  color: #feead15c;
+  border: 2px dashed #feead12e;
+  border-radius: 18px;
+}
+.rt-pile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.rt-pile .seat + .seat {
+  margin-top: -118px;
+}
+.rt-pile .seat:nth-child(even) {
+  rotate: 2.5deg;
+}
+.rt-pile .seat:nth-child(odd) {
+  rotate: -1.5deg;
+}
+.rt-waiting {
+  display: block;
+}
+.rt-waiting,
+.rt-waiting:hover {
+  background: none;
+}
+.rt-waiting .dcard {
+  font-size: 11.6px;
+}
+.rt-waiting[data-seat="1"] .dcard {
+  box-shadow:
+    0 0 0 4px #ff6a4a,
+    0 10px 22px #001618c0;
+}
+.rt-waiting[data-seat="0"] .dcard {
+  box-shadow:
+    0 0 0 4px #7dffb0,
+    0 10px 22px #001618c0;
+}
+.rt-ability .dcard {
+  scale: 0.86;
+}
+.rt-waiting.aim .dcard {
+  outline: 4px solid #ff7a4a;
+  outline-offset: 5px;
+  cursor: crosshair;
+  animation: duel-target 0.7s infinite alternate;
+}
+.rt-ties {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rt-ties path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 6;
+  filter: drop-shadow(0 0 0.5px var(--ink)) drop-shadow(0 2px 0 var(--ink));
+}
+.rt-aims {
+  stroke: #ff7a4a;
+  stroke-dasharray: 2 14;
+  animation: duel-march 0.5s linear infinite;
+}
+.rt-blocks {
+  stroke: #ffe39a;
+  stroke-dasharray: 14 9;
+}
+
+/* ── Creatures ─────────────────────────────────── */
+.piece.rt-tapped {
+  rotate: 11deg;
+}
+.piece.rt-tapped:not(.attacking) .body {
+  filter: brightness(0.66) saturate(0.75);
+}
+.shelf[data-row="0"] .attacking,
+.shelf[data-row="0"] .rt-named {
+  translate: 0 -16px;
+}
+.shelf[data-row="1"] .attacking {
+  translate: 0 16px;
+}
+.riptide .piece {
+  transition:
+    transform 0.16s cubic-bezier(0.3, 1.8, 0.5, 1),
+    translate 0.2s cubic-bezier(0.3, 1.8, 0.5, 1),
+    rotate 0.25s;
+}
+.piece.attacking .body,
+.piece.rt-named .body {
+  outline: 0.22em solid #ff6a3d;
+  box-shadow:
+    inset 0 0 0 0.2em var(--tone),
+    0 0.32em 0 var(--ink),
+    0 0 22px 5px #ff6a3d;
+}
+.riptide:has(.rt-blocks) .rt-named .body {
+  outline-color: #ffe39a;
+  box-shadow:
+    inset 0 0 0 0.2em var(--tone),
+    0 0.32em 0 var(--ink),
+    0 0 22px 5px #ffd35a;
+}
+.piece.rt-flies .art {
+  margin-top: 0.15em;
+  filter: drop-shadow(0 0.75em 0.12em #00282a4d);
+}
+.piece.rt-proof .body {
+  border-style: double;
+  border-width: 0.42em;
+}
+.riptide .badges i {
+  width: 1.55em;
+  height: 1.55em;
+}
+.riptide .badges .glyph {
+  width: 1.15em;
+  height: 1.15em;
+}
+.badges .rt-worn {
+  color: var(--tone);
+  background: var(--light);
+  outline: 0.14em solid var(--ink);
+}
+.rt-charm {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: calc(var(--unit) * 0.8);
+  font-size: calc(var(--unit) * 0.13);
+  color: var(--tone);
+}
+.rt-charm,
+.rt-charm:hover {
+  background: none;
+}
+.rt-charm .glyph {
+  width: calc(var(--unit) * 0.62);
+  height: calc(var(--unit) * 0.62);
+  padding: calc(var(--unit) * 0.08);
+  background: radial-gradient(circle at 50% 30%, #fff, var(--light) 60%);
+  border: 0.24em solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 18px var(--light);
+}
+.rt-charm .name {
+  font: 400 1em / 1.05 var(--display);
+  color: var(--cream);
+}
+.rt-fog::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 50% 60% at 25% 45%, #e8f6f599, transparent),
+    radial-gradient(ellipse 50% 60% at 75% 60%, #e8f6f599, transparent);
+  border-radius: 24px;
+  pointer-events: none;
+  animation: duel-breathe 4s ease-in-out infinite;
+}
+.pop.rt-word {
+  width: max-content;
+  height: auto;
+  padding: 5px 13px;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.riptide .near {
+  grid-template-columns: 208px minmax(0, 1fr) 78px;
+}
+.riptide .rt-deck {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+/* A whole opening hand fits in one row. */
+.riptide .talk .offer {
+  gap: 1.4cqw;
+}
+.riptide .talk .offer .dcard {
+  font-size: clamp(8px, 1.18cqw, 13px);
+}
+
+@media (max-width: 720px) {
+  .riptide .decks,
+  .riptide .decks.slim {
+    grid-template-columns: 1fr 1fr;
+  }
+  .riptide .den {
+    --big: clamp(40px, 13cqw, 78px);
+  }
+  .riptide .mat {
+    padding-left: 9px;
+  }
+  .riptide .shelf {
+    --unit: min(var(--big), calc((100cqw - 34px) / max(var(--crowd, 1), 1) / 1.1));
+  }
+  /* The stack, the words and the buttons share the space between the rows. */
+  .riptide .middle {
+    grid-template: auto auto / minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    gap: 7px;
+    height: 104px;
+    padding: 0 118px 0 86px;
+  }
+  .riptide .middle::before {
+    display: none;
+  }
+  .rt-stages {
+    grid-area: 1 / 1;
+  }
+  .rt-stages i {
+    width: 6px;
+    height: 6px;
+  }
+  .riptide .say {
+    grid-area: 2 / 1;
+    justify-self: start;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.25;
+    text-align: left;
+    background: none;
+  }
+  .rt-stack {
+    top: 50%;
+    bottom: auto;
+    left: 16px;
+    width: 70px;
+    height: 100px;
+    margin-top: -50px;
+  }
+  .rt-stack > small {
+    font-size: 12px;
+    border-radius: 11px;
+  }
+  .rt-waiting .dcard {
+    font-size: 6.8px;
+  }
+  .rt-pile .seat + .seat {
+    margin-top: -84px;
+  }
+  .riptide .end {
+    margin-top: -43px;
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .rt-grave {
+    max-width: none;
+  }
+  .rt-also {
+    top: calc(50% + 9px);
+    right: 8px;
+    width: 104px;
+  }
+  .riptide .near {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .riptide .theirs .rt-field {
+    grid-column: 1 / -1;
+    max-width: 150px;
+  }
+}

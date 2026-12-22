@@ -48,6 +48,27 @@ async function hearthstone(page, fits) {
   }
 }
 
+// Take a card out of the hand with the mouse, and tell where it was.
+async function lift(page, card) {
+  await card.scrollIntoViewIfNeeded();
+  // Cards in a fan overlap, and one that is pointed at or focused covers its
+  // neighbors. Leave them all alone, then take the middle of what shows.
+  await page.mouse.move(1, 1);
+  const at = await card.evaluate((el) => {
+    document.activeElement.blur();
+    const box = el.getBoundingClientRect();
+    const y = box.top + 30;
+    const free = [];
+    for (let x = Math.ceil(box.left); x < box.right; x++)
+      if (el.contains(document.elementFromPoint(x, y))) free.push(x);
+    return { x: free[free.length >> 1], y };
+  });
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x, at.y - 20, { steps: 3 });
+  return at;
+}
+
 async function duel(page, fits) {
   const over = page.locator(".finale");
   const choice = page.locator(".duel[aria-busy=false] .offer [data-act]");
@@ -114,22 +135,7 @@ async function duel(page, fits) {
       await page.keyboard.press("Enter");
       if (await aim.count()) await aim.click();
     } else {
-      await card.scrollIntoViewIfNeeded();
-      // Cards in a fan overlap, and one that is pointed at or focused covers its
-      // neighbors. Leave them all alone, then take the middle of what shows.
-      await page.mouse.move(1, 1);
-      const at = await card.evaluate((el) => {
-        document.activeElement.blur();
-        const box = el.getBoundingClientRect();
-        const y = box.top + 30;
-        const free = [];
-        for (let x = Math.ceil(box.left); x < box.right; x++)
-          if (el.contains(document.elementFromPoint(x, y))) free.push(x);
-        return { x: free[free.length >> 1], y };
-      });
-      await page.mouse.move(at.x, at.y);
-      await page.mouse.down();
-      await page.mouse.move(at.x, at.y - 20, { steps: 3 });
+      const at = await lift(page, card);
       const to = (await aim.count())
         ? await aim.boundingBox()
         : { x: at.x, y: at.y - 160, width: 0, height: 0 };
@@ -216,6 +222,79 @@ async function highTide(page, fits) {
   await fits();
   await page.locator("[data-do=again]").click();
   await cards.nth(7).waitFor();
+}
+
+async function riptide(page, fits) {
+  const over = page.locator(".finale");
+  const idle = page.locator(".riptide[aria-busy=false]");
+  const main = page.locator(".riptide .end");
+  const lands = page.locator(".riptide .rt-field").last().locator(".rt-sum");
+  const ready = () => idle.waitFor({ timeout: 30000 });
+  await page.locator(".riptide .lounge").waitFor();
+  await fits();
+  await page.locator("[name=mine]").nth(3).check({ force: true });
+  await page.locator("[name=theirs]").nth(1).check({ force: true });
+  await page.locator("[name=level]").first().check({ force: true });
+  await page.locator(".duel-setup [type=submit]").click();
+  await page.locator("[data-do=keep]").waitFor();
+  await fits();
+  await page.locator("[data-do=keep]").click();
+  await ready();
+
+  // One land a turn, laid by a click and then by dragging it onto the table.
+  const land = page.locator(".grip-card.can:has(.rt-land)");
+  for (const way of ["click", "drag"]) {
+    for (let i = 0; !(await land.count()); i++) {
+      assert(i < 12 && !(await over.count()), "Never drew a land to play");
+      await main.click();
+      await ready();
+    }
+    const before = await lands.textContent();
+    if (way === "click") await land.last().click();
+    else {
+      const at = await lift(page, land.last());
+      await page.mouse.move(at.x, at.y - 200, { steps: 4 });
+      await page.mouse.up();
+    }
+    await page.waitForFunction(
+      (was) => [...document.querySelectorAll(".rt-sum")].at(-1).textContent !== was,
+      before,
+    );
+    await ready();
+  }
+
+  // A reload brings back the same table.
+  const table = () => page.locator(".riptide .mat").innerText();
+  const before = await table();
+  await page.reload();
+  await page.locator("[data-do=resume]").click();
+  await ready();
+  assert.equal(await table(), before);
+
+  // The best moves for a while: spells, attacks, blocks and answers.
+  await page.locator("#stage [data-early]").check();
+  const best = page.locator("#stage .winner");
+  for (let moves = 0; moves < 30 && !(await over.count()); moves++) {
+    await best.locator("> [aria-expanded=false]").click();
+    await best.locator("[data-act=play]").click();
+    await ready();
+  }
+  await fits();
+  const listed = await page.locator("#stage .timeline").innerText();
+  for (const word of [/Attack with/, / on /, /Lay /]) assert.match(listed, word);
+
+  // Then let the crab have it.
+  await page.locator("#stage [data-early]").uncheck();
+  const discard = page.locator(".grip-card.can");
+  for (let moves = 0; !(await over.count()); moves++) {
+    assert(moves < 150, "The match never ends");
+    await main.or(discard).or(over).first().waitFor();
+    if (await main.isEnabled()) await main.click();
+    else if (!(await over.count())) await discard.first().click();
+    await ready();
+  }
+  await over.locator("[data-do=again]").click();
+  await page.locator("[data-do=keep]").waitFor();
 }
 
 const docs = new URL("../docs/", import.meta.url);
@@ -335,6 +414,16 @@ try {
   });
   await beach.goto(`${base}#tide`);
   await highTide(beach, () => fits(beach));
+
+  // Riptide has many small steps, so the clock runs faster.
+  await beach.emulateMedia({ reducedMotion: "reduce" });
+  await beach.addInitScript(() => {
+    const later = window.setTimeout;
+    window.setTimeout = (f, ms, ...rest) => later(f, ms / 6, ...rest);
+  });
+  await beach.goto("about:blank");
+  await beach.goto(`${base}#riptide`);
+  await riptide(beach, () => fits(beach));
   await beach.close();
 
   // Play first and compare after, or take the move back and compare before.
@@ -487,6 +576,10 @@ try {
   await page.goto(`${offline}#tide`);
   await page.locator(".duel-setup [type=submit]").click();
   await page.locator(".ht-hand .card").nth(7).waitFor();
+  await page.goto(`${offline}#riptide`);
+  await page.locator(".duel-setup [type=submit]").click();
+  await page.locator("[data-do=keep]").click();
+  await page.locator(".grip-card").nth(6).waitFor();
   await page.goto(`${offline}#draw`);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();

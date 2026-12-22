@@ -36,7 +36,21 @@ The smaller tables ask for one decision a hand. Make your move and watch the fir
 * **Deep Wardens** hide behind walls until the whales arrive.
 * **Ghost Fleet** profits from its own losses.
 
-Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. When it's losing, it may help itself to one extra card. Click that card in time and it has to put it back, or forbid it before the match. You can also give it a style: a **brawler** goes for you, a **bouncer** clears the table first. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
+### Riptide
+
+[Riptide](https://yaugenst.github.io/deckapod/#riptide) is a duel in which nothing is certain until both sides let it happen. Lands pay for everything. A spell waits on the stack, where the other side can answer it, even with another answer. You choose who attacks, but never who blocks. Five 40-card decks come from an original set of 72 cards.
+
+* **Gull Patrol** flies over everything and says no to the rest.
+* **Night Watch** leaves nothing alive and wins while nobody is looking.
+* **Fire Ship** burns everything aboard, crew included.
+* **Reef Breakers** grow large and settle the rest in person.
+* **Spring Fleet** is many small sails, all at once.
+
+The crab holds cards back for your turn too. If it leaves lands open and says nothing, that may be a reason. Or it may just like the look of it.
+
+### At both tables
+
+Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. When it's losing, it may help itself to one extra card in the first duel. Click that card in time and it has to put it back, or forbid it before the match. There you can also give it a style: a **brawler** goes for you, a **bouncer** clears the table first. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
 
 An unfinished match stays in your browser's storage so you can resume it. It never leaves your machine.
 
@@ -127,6 +141,7 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
 * [The card reader](src/duel/reader.rs) turns the printed text of a card file into the same kind of entry, and says which sentence stopped it. [The importer](src/duel/import.rs) builds a playable library from the result. Hero powers, tokens and nine classic decks, as lists of card ids, are in [a small file of our own](cards/classic.json).
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
+* [Riptide](src/riptide/) adds what the duel can do without: a stack, a right to answer that goes back and forth, and attacks and blocks that are named together. The search walks into such a set one creature at a time and plays it as a whole. [Its cards](cards/riptide.json) are data as well.
 * [High Tide](src/tide/) is driven by data too. [A shell](cards/high-tide.json) lists when it acts and what it does, and shells act on each other from left to right. [The crab](src/tide/weigh.rs) plays its most promising moves out on the same reshuffled decks and keeps the one that beats the most tides.
 * [The learning layer](src/learn.rs) turns positions into numbers and moves into a fixed list, and runs a batch of games in parallel. It only shows what a player could see, which a test checks by dealing the hidden cards again. [Python](python/src/lib.rs) just passes the arrays on.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
@@ -140,9 +155,11 @@ target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 
 target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
 ```
 
-High Tide has its own bench.
+Riptide and High Tide have benches of their own.
 
 ```sh
+target/release/deckapod riptide arena 200 instinct 200 # Does looking ahead pay?
+target/release/deckapod riptide watch 200 0 2 1967     # Every move of one match, deck 0 against deck 2
 target/release/deckapod tide runs weigh/60 100         # How many tides does the sharp crab beat?
 target/release/deckapod tide gifts instinct 1000       # What is each shell worth to a new run?
 target/release/deckapod tide watch 60 1967             # Every move of one run
