@@ -1,4 +1,8 @@
-use super::{arena::Bot, brain, rules::Event, *};
+use super::{
+    arena::{Bot, think},
+    rules::Event,
+    *,
+};
 use crate::search::{Game, Search, Settings};
 use rand::{SeedableRng, rngs::StdRng};
 use std::mem::size_of;
@@ -127,10 +131,11 @@ fn shells_venom_and_drain_change_damage() {
     let shell = put(&mut g, 0, "pebble_crab");
     let venom = put(&mut g, 1, "anemone");
     act(&mut g, Action::Attack(shell, Who::Unit(venom)));
+    let health = g.lib[id("anemone")].health;
     // The shell absorbs the blow, venom included.
     assert_eq!(
         (body(&g, shell), body(&g, venom)),
-        (Some((1, 1)), Some((1, 4)))
+        (Some((1, 1)), Some((1, health - 1)))
     );
     g.players[0].health = 10;
     let orca = put(&mut g, 0, "orca");
@@ -162,6 +167,7 @@ fn deaths_settle_together_and_then_trigger_in_order() {
 fn a_witness_to_a_death_grows_and_auras_follow_the_board() {
     let mut g = table();
     let ferryman = put(&mut g, 0, "ferryman");
+    let before = body(&g, ferryman).unwrap();
     let flea = put(&mut g, 0, "sand_flea");
     let sergeant = put(&mut g, 0, "sergeant");
     let crab = put(&mut g, 0, "pebble_crab");
@@ -171,7 +177,7 @@ fn a_witness_to_a_death_grows_and_auras_follow_the_board() {
     );
     cast(&mut g, "plank", Some(Who::Unit(sergeant)));
     assert_eq!(body(&g, crab), Some((1, 1)));
-    assert_eq!(body(&g, ferryman), Some((3, 5)));
+    assert_eq!(body(&g, ferryman), Some((before.0 + 1, before.1 + 1)));
     assert_eq!(g.players[0].hand.len(), 2);
     let drummer = put(&mut g, 0, "drummer");
     assert_eq!(
@@ -275,7 +281,7 @@ fn random_matches_always_finish_in_a_consistent_state() {
             assert!(!actions.is_empty());
             let mut keys: Vec<_> = actions.iter().map(|&a| g.key(a)).collect();
             keys.sort_unstable();
-            let action = Bot::Random.choose(&g, &mut rng);
+            let action = Bot::Random.choose(&g, &mut rng).0;
             let mut log = vec![];
             g.play(action, &mut log).unwrap();
             if g.phase == Phase::Main {
@@ -304,7 +310,7 @@ fn redealing_changes_only_what_a_seat_cannot_see() {
             if g.actor().is_none() {
                 break;
             }
-            let action = Bot::Instinct.choose(&g, &mut rng);
+            let action = Bot::Instinct.choose(&g, &mut rng).0;
             g.apply(action, &mut ());
         }
         let mut guess = g;
@@ -337,7 +343,7 @@ fn the_computer_cannot_react_to_cards_it_should_not_see() {
     let mut g = Duel::new(lib, [0, 1], 0, 12);
     let mut rng = StdRng::seed_from_u64(3);
     while g.turn < 9 {
-        let action = Bot::Instinct.choose(&g, &mut rng);
+        let action = Bot::Instinct.choose(&g, &mut rng).0;
         g.apply(action, &mut ());
     }
     let seat = usize::from(g.side);
@@ -365,7 +371,7 @@ fn the_computer_takes_a_win_and_blocks_a_loss() {
     });
     let mut wins = g;
     while wins.outcome == Outcome::Open {
-        let action = brain::choose(&wins, 400, 1, Settings::default()).unwrap();
+        let action = think(&wins, 400, 1, Settings::default()).0;
         assert_ne!(action, Action::End, "Missed a win on the board");
         wins.apply(action, &mut ());
     }
@@ -381,7 +387,7 @@ fn the_computer_takes_a_win_and_blocks_a_loss() {
             origin: Origin::Deck,
         });
     }
-    let action = brain::choose(&g, 2000, 1, Settings::default()).unwrap();
+    let action = think(&g, 2000, 1, Settings::default()).0;
     assert_eq!(action, Action::Play(1, None));
     assert_ne!(a, 0);
 }

@@ -52,7 +52,7 @@ impl Default for Settings {
 pub struct Line<A> {
     pub action: A,
     pub visits: u32,
-    /// Mean result for the deciding seat, from 0 to 1.
+    /// Mean result for the deciding seat, from 0 to 1. Meaningless without visits.
     pub value: f64,
 }
 
@@ -74,6 +74,8 @@ pub struct Search<G: Game> {
     root: G,
     seat: usize,
     settings: Settings,
+    /// Commit to this first move and learn only what it is worth.
+    only: Option<u64>,
     nodes: Vec<Node>,
     rng: StdRng,
     path: Vec<u32>,
@@ -125,6 +127,7 @@ impl<G: Game> Search<G> {
             root,
             seat,
             settings,
+            only: None,
             nodes: vec![Node {
                 key: 0,
                 child: NONE,
@@ -140,6 +143,22 @@ impl<G: Game> Search<G> {
             odds: vec![],
             children: vec![],
             scores: vec![],
+        }
+    }
+
+    /// Judge a single first move. Comparing two moves this way is fairer than
+    /// reading `lines`, where a move that looked bad was barely explored.
+    pub fn committed(
+        root: G,
+        seat: usize,
+        seed: u64,
+        settings: Settings,
+        first: G::Action,
+    ) -> Self {
+        let only = Some(root.key(first));
+        Self {
+            only,
+            ..Self::new(root, seat, seed, settings)
         }
     }
 
@@ -166,6 +185,11 @@ impl<G: Game> Search<G> {
         while let Some(seat) = game.actor() {
             self.actions.clear();
             game.actions(&mut self.actions);
+            if at == 0
+                && let Some(only) = self.only
+            {
+                self.actions.retain(|&a| game.key(a) == only);
+            }
             let (choice, key, fresh) = self.select(&game, at);
             game.apply(self.actions[choice]);
             let mut next = self.find(at, key);

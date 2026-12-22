@@ -27,7 +27,7 @@
     { "id": "cartographer", "name": "Cartographer", "cost": 4, "body": [3, 4], "art": "map", "play": [{ "discover": {} }] },
     { "id": "cannoneer", "name": "Cannoneer", "cost": 5, "body": [4, 4], "aim": "characters", "art": "cannon", "play": [{ "damage": { "n": 3, "to": "picked" } }] },
     { "id": "ink_squid", "name": "Ink Squid", "cost": 5, "body": [5, 5], "aim": "enemy_units", "tribe": "jelly", "art": "squid", "play": [{ "freeze": "picked" }] },
-    { "id": "boarding_captain", "name": "Boarding Captain", "cost": 5, "body": [4, 3], "art": "captain", "play": [{ "summon": { "card": "sailor", "n": 2 } }] },
+    { "id": "boarding_captain", "name": "Boarding Captain", "cost": 5, "body": [4, 4], "art": "captain", "play": [{ "summon": { "card": "sailor", "n": 2 } }] },
     { "id": "frigatebird", "name": "Frigatebird", "cost": 6, "body": [4, 5], "keys": ["rush", "flurry"], "tribe": "bird", "art": "gull" },
     { "id": "old_snapper", "name": "Old Snapper", "cost": 6, "body": [5, 7], "keys": ["guard"], "art": "turtle" },
     { "id": "orca", "name": "Orca", "cost": 7, "body": [6, 6], "keys": ["rush", "drain"], "tribe": "leviathan", "art": "whale" },
@@ -60,9 +60,9 @@
     { "id": "barnacles", "name": "Barnacle Armor", "kind": "spell", "cost": 3, "crew": "deep", "art": "shell", "play": [{ "armor": 4 }, { "draw": 1 }] },
     { "id": "deep_current", "name": "Deep Current", "kind": "spell", "cost": 3, "crew": "deep", "art": "spiral", "play": [{ "choose": [{ "name": "Ride it", "do": [{ "crystal": 1 }, { "armor": 2 }] }, { "name": "Read it", "do": [{ "draw": 2 }] }] }] },
     { "id": "reef_wall", "name": "Raise the Reef", "kind": "spell", "cost": 3, "crew": "deep", "art": "coral", "play": [{ "summon": { "card": "coral_wall", "n": 2 } }] },
-    { "id": "coral_healer", "name": "Coral Healer", "cost": 4, "body": [2, 5], "crew": "deep", "art": "coral", "on": [{ "when": "turn_end", "do": [{ "heal": { "n": 2, "to": { "all": "allies" } } }] }] },
+    { "id": "coral_healer", "name": "Coral Healer", "cost": 4, "body": [3, 5], "crew": "deep", "art": "coral", "on": [{ "when": "turn_end", "do": [{ "heal": { "n": 2, "to": { "all": "allies" } } }] }] },
     { "id": "drag_under", "name": "Drag Under", "kind": "spell", "cost": 5, "aim": "enemy_units", "crew": "deep", "art": "squid", "play": [{ "destroy": "picked" }] },
-    { "id": "elder_turtle", "name": "Elder Turtle", "cost": 6, "body": [3, 8], "keys": ["guard"], "crew": "deep", "art": "turtle", "on": [{ "when": "hurt", "do": [{ "armor": 2 }] }] },
+    { "id": "elder_turtle", "name": "Elder Turtle", "cost": 6, "body": [3, 8], "keys": ["guard"], "crew": "deep", "art": "turtle", "on": [{ "when": "hurt", "do": [{ "armor": 3 }] }] },
     { "id": "whirlpool", "name": "Whirlpool", "kind": "spell", "cost": 8, "crew": "deep", "art": "spiral", "play": [{ "destroy": { "all": "units" } }] },
     { "id": "abyssal_whale", "name": "Abyssal Whale", "cost": 8, "body": [6, 8], "keys": ["guard", "drain"], "tribe": "leviathan", "crew": "deep", "art": "whale" },
 
@@ -74,7 +74,7 @@
     { "id": "powder_monkey", "name": "Powder Keg", "cost": 3, "body": [3, 2], "crew": "ghost", "art": "keg", "death": [{ "damage": { "n": 3, "to": { "random": "enemy_units" } } }] },
     { "id": "life_leech", "name": "Leech Life", "kind": "spell", "cost": 2, "aim": "characters", "crew": "ghost", "art": "heart", "play": [{ "damage": { "n": 3, "to": "picked" } }, { "heal": { "n": 3, "to": "hero" } }] },
     { "id": "siren", "name": "Siren", "cost": 5, "body": [4, 5], "keys": ["drain"], "crew": "ghost", "art": "siren", "play": [{ "damage": { "n": 1, "to": { "all": "enemy_units" } } }] },
-    { "id": "cursed_captain", "name": "Cursed Captain", "cost": 6, "body": [5, 5], "tribe": "ghost", "crew": "ghost", "art": "captain", "death": [{ "summon": { "card": "ghost", "n": 3 } }] },
+    { "id": "cursed_captain", "name": "Cursed Captain", "cost": 6, "body": [5, 4], "tribe": "ghost", "crew": "ghost", "art": "captain", "death": [{ "summon": { "card": "ghost", "n": 3 } }] },
     { "id": "ghost_ship", "name": "The Ghost Ship", "cost": 8, "body": [6, 8], "tribe": "ghost", "crew": "ghost", "art": "ship", "on": [{ "when": "turn_end", "do": [{ "summon": { "card": "ghost", "n": 2 } }] }] }
   ],
   "decks": [

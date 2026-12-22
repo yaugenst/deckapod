@@ -238,9 +238,16 @@ fn sentence(lib: &Library, e: &Effect, aim: Option<Filter>) -> String {
             let modes: Vec<_> = modes
                 .iter()
                 .map(|m| {
-                    let s = sentences(lib, &m.effects, aim);
-                    let s = s.trim_end_matches('.');
-                    format!("{}{}", s[..1].to_ascii_lowercase(), &s[1..])
+                    let steps: Vec<_> = m
+                        .effects
+                        .iter()
+                        .map(|e| {
+                            let s = sentence(lib, e, aim);
+                            let s = s.trim_end_matches('.');
+                            format!("{}{}", s[..1].to_ascii_lowercase(), &s[1..])
+                        })
+                        .collect();
+                    list(&steps)
                 })
                 .collect();
             format!("Choose one: {}.", modes.join(", or "))

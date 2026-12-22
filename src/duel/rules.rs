@@ -79,6 +79,8 @@ pub enum Event {
     Gain {
         seat: u8,
         card: Option<CardId>,
+        /// Chosen in private.
+        secret: bool,
     },
     /// Drawn or gained with a full hand, and lost.
     Burn {
@@ -587,7 +589,8 @@ impl<L: Log> Resolver<'_, L> {
             if origin == Origin::Deck {
                 Event::Draw { seat, card }
             } else {
-                Event::Gain { seat, card }
+                let secret = matches!(origin, Origin::Found(_));
+                Event::Gain { seat, card, secret }
             }
         } else {
             Event::Burn { seat, card: def }

@@ -8,6 +8,11 @@ import { games } from "./classic.js";
 import { $, escapeHtml } from "./ui.js";
 
 export const catalog = {
+  duel: {
+    title: "Duel",
+    description: "Pick one of four decks and fight the crab, unit by unit, from 30 health to zero.",
+    load: () => import("./duel/duel.js"),
+  },
   ...games,
   hearthstone: {
     title: "Hearthstone",

@@ -15,7 +15,7 @@ const USAGE: &str = "deckapod demo | info | run [REQUEST.json] | selfplay [OPTIO
 deckapod import BUILD cards.collectible.json > pool.json
 deckapod replay GAME FRAME --data DIR
 deckapod bench --data DIR
-deckapod duel arena PLAYER PLAYER [GAMES] [SEED]
+deckapod duel match | arena | tune
 
 Source options
   --data DIR                       Local benchmark (or DECKAPOD_DATA)

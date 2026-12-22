@@ -1,6 +1,7 @@
 //! A two-player card battler. Position, rules and card data are separate:
 //! `cards` defines what a card says, `rules` resolves it, `brain` plays it and
 //! `table` runs a match between a person and the computer.
+#[cfg(not(target_arch = "wasm32"))]
 mod arena;
 mod brain;
 mod cards;
@@ -12,6 +13,8 @@ pub mod table;
 #[cfg(test)]
 mod tests;
 mod text;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 use cards::{Amount, Aura, CardId, Effect, Filter, Group, Keys, Kind, Library, Measure, Mode};
 use list::List;

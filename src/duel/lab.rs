@@ -4,6 +4,7 @@ use super::{
     arena::{self, Bot},
     brain::{FEATURES, WEIGHTS},
     cards::Library,
+    table::{Match, Setup},
     *,
 };
 use crate::search::Settings;
@@ -80,6 +81,21 @@ fn arena(names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
             }
         }
     }
+    // How often players won when they expected a given chance.
+    let mut bins = [(0., 0., 0u32); 5];
+    for r in rows.iter().flat_map(|(_, _, a, b)| [a, b]) {
+        for &(seat, value) in &r.forecasts {
+            let bin = &mut bins[((value * 5.) as usize).min(4)];
+            bin.0 += value;
+            bin.1 += points(r.outcome, seat);
+            bin.2 += 1;
+        }
+    }
+    let forecasts: Vec<_> = bins
+        .iter()
+        .filter(|b| b.2 > 0)
+        .map(|(said, won, n)| json!({"expected": said / f64::from(*n), "won": won / f64::from(*n), "turns": n}))
+        .collect();
     let count = scores.len() as f64;
     let mean = scores.iter().sum::<f64>() / count;
     let var = scores.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (count - 1.).max(1.);
@@ -110,6 +126,7 @@ fn arena(names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
         "turns": turns as f64 / played,
         "decisions": actions as f64 / played,
         "seconds": start.elapsed().as_secs_f64(), "decks": decks,
+        "forecasts": forecasts,
     }))
 }
 
@@ -189,6 +206,18 @@ pub fn run(args: &[String]) -> Result<Value> {
             let player = args.get(1).map_or("300", String::as_str);
             tune(player, number(2, 2000)?.max(10), number(3, 1_000_000)?)
         }
-        _ => bail!("duel arena PLAYER PLAYER [GAMES] [SEED] | duel tune [PLAYER] [GAMES] [SEED]"),
+        Some("match") => {
+            let decks = [number(1, 0)? as usize, number(2, 1)? as usize];
+            let mut game = Match::new(Setup {
+                decks,
+                seed: number(3, 1967)?,
+                moves: vec![],
+            })?;
+            let moves = game.finish(number(4, 200)?.max(1) as usize)?;
+            Ok(json!({"moves": moves, "view": game.view()}))
+        }
+        _ => bail!(
+            "duel match [DECK] [DECK] [SEED] [ITERATIONS] | duel arena PLAYER PLAYER [GAMES] [SEED] | duel tune [PLAYER] [GAMES] [SEED]"
+        ),
     }
 }

@@ -1,12 +1,15 @@
 //! How the computer plays. Quick rules of thumb order the moves, a weighted
 //! sum estimates who is ahead, and `search` does the actual thinking.
 use super::{cards::*, *};
-use crate::search::{self, Search, Settings};
+use crate::search;
 use rand::{Rng, rngs::StdRng, seq::SliceRandom};
 
 /// Estimated advantage in log-odds per unit of each feature in `measure`.
 /// Fitted to self-play results by `deckapod duel tune`.
-pub(super) const WEIGHTS: [f32; FEATURES] = [0.0649,-0.0918,0.0447,0.0698,-0.2675,0.0651,0.0497,0.4159,-0.0013,0.2842,0.6183,0.1358,-0.146,0.0646,0.7708,-0.03];
+pub(super) const WEIGHTS: [f32; FEATURES] = [
+    0.0649, -0.0918, 0.0447, 0.0698, -0.2675, 0.0651, 0.0497, 0.4159, -0.0013, 0.2842, 0.6183,
+    0.1358, -0.146, 0.0646, 0.7708, -0.03,
+];
 pub const FEATURES: usize = 16;
 
 /// One side's features. The estimate uses the difference between the sides.
@@ -404,11 +407,4 @@ impl search::Game for Duel {
         };
         out.extend([first, 1. - first]);
     }
-}
-
-/// Think for a number of iterations and return the most trusted action.
-pub fn choose(g: &Duel, iterations: usize, seed: u64, settings: Settings) -> Option<Action> {
-    let mut search = Search::new(*g, usize::from(g.actor()?), seed, settings);
-    search.run(iterations);
-    search.best()
 }
