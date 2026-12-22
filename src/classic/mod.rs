@@ -8,7 +8,7 @@ mod draw;
 use crate::paired::{self, Ranking, Sample};
 use anyhow::{Context, Result, bail, ensure};
 use rand::{RngCore, SeedableRng, rngs::StdRng, seq::SliceRandom};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{fmt, str::FromStr};
 
@@ -52,10 +52,40 @@ impl FromStr for Card {
     }
 }
 
+fn codes(cards: impl IntoIterator<Item = Card>) -> Vec<String> {
+    cards.into_iter().map(|c| c.to_string()).collect()
+}
+
+/// One finished trial as cards on a table, so a front end can lay it out
+/// without parsing the trace.
+#[derive(Serialize)]
+struct Deal {
+    piles: Vec<Pile>,
+    result: String,
+}
+
+#[derive(Serialize)]
+struct Pile {
+    name: &'static str,
+    cards: Vec<String>,
+    note: String,
+}
+
+impl Pile {
+    fn new(name: &'static str, cards: impl IntoIterator<Item = Card>, note: impl ToString) -> Self {
+        Self {
+            name,
+            cards: codes(cards),
+            note: note.to_string(),
+        }
+    }
+}
+
 #[derive(Default)]
 struct ResultRow {
     score: f64,
     trace: Vec<String>,
+    deal: Option<Deal>,
     hand: f64,
     crib: f64,
     heels: f64,
@@ -101,6 +131,7 @@ struct Record {
     losses: usize,
     draws: usize,
     trace: Vec<String>,
+    deal: Option<Deal>,
     hand: f64,
     crib: f64,
     heels: f64,
@@ -171,6 +202,7 @@ fn evaluate<G: Game>(game: &G, deck: &[Card], q: &Request, seed: u64) -> Result<
                 }
                 if !detail.trace.is_empty() {
                     r.trace = detail.trace;
+                    r.deal = detail.deal;
                 }
             })
         },
@@ -184,6 +216,7 @@ fn evaluate<G: Game>(game: &G, deck: &[Card], q: &Request, seed: u64) -> Result<
         };
         if q.trace {
             v["trace"] = json!(r.trace);
+            v["deal"] = json!(r.deal);
         }
         v
     });
@@ -292,7 +325,7 @@ pub fn run(input: Value) -> Result<Value> {
         }
     };
     result["mode"] = json!(mode);
-    result["hand"] = json!(hand.iter().map(ToString::to_string).collect::<Vec<_>>());
+    result["hand"] = json!(codes(hand));
     Ok(result)
 }
 

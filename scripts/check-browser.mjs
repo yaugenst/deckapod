@@ -23,30 +23,71 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on("pageerror", (e) => failures.push(e.message));
+  const settled = () => page.locator("#workbench[aria-busy=false]").waitFor();
   const results = async (count) => {
-    await page.locator("#table[aria-busy=false]").waitFor();
-    assert.match(await page.locator("#meta").innerText(), new RegExp(`\\b${count} lines\\b`));
-    assert.equal(await page.locator(".winner").count(), 1);
+    await page.locator("#meta", { hasText: new RegExp(`\\b${count} lines\\b`) }).waitFor();
+    await settled();
+    assert.equal(await page.locator("#rows .winner").count(), 1);
+    assert.equal(await page.locator("#error").isVisible(), false);
   };
+  const fits = async () =>
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Page is too wide");
 
+  // The front page leads to every game, and Back returns to it.
   await page.goto(base);
+  assert.equal(await page.locator("dialog").count(), 0);
+  await page.locator(".tile[href='#draw']").click();
   await results(26);
+  await page.goBack();
+  await page.locator("#home").waitFor();
+  await page.goForward();
+  await results(26);
+
+  // Play on the table, take the move back, then read a line in the ranking.
+  await page.locator("#practice").check();
+  assert.equal(await page.locator("#rows").isVisible(), false);
   await page.locator("#take").click();
-  await page.locator("#detail[open]").waitFor();
-  await page.keyboard.press("Escape");
+  await page.locator(".verdict").waitFor();
+  assert.equal(await page.locator(".showdown .card").count(), 10);
+  assert.equal(await page.locator(".mine").count(), 1);
+  await page.locator("#undo").click();
+  await page.locator("#practice").uncheck();
+  await page.locator("#rows button").nth(1).click();
+  await page.locator(".detail .trace").waitFor();
+
+  // Changing the hand happens in the table's place.
+  await page.locator("#edit").click();
+  assert.equal(await page.locator("#table").isVisible(), false);
+  await page.locator("#clear").click();
+  for (const card of ["Ace", "King", "Queen", "Jack", "10"]) {
+    await page.locator(`#deck [aria-label="${card} of hearts"]`).click();
+  }
+  await page.locator("#apply-hand").click();
+  await page.locator("#table", { hasText: "Royal flush" }).waitFor();
+  await page.locator("#seed").fill("-1");
+  await page.locator("#seed").blur();
+  await page.locator("#error", { hasText: "Seed" }).waitFor();
+  await page.locator("#shuffle").click();
+  await results(26);
+
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [game, lines] of [
-    ["blackjack", 4],
-    ["cribbage", 15],
-    ["hearthstone", 0],
+  for (const [game, lines, move] of [
+    ["blackjack", 4, "[data-plan=hit19]"],
+    ["cribbage", 15, "#take"],
+    ["hearthstone"],
   ]) {
-    await page.locator("#games").click();
-    await page.locator(`[data-game=${game}]`).click();
-    if (lines) await results(lines);
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator(`#tabs [href="#${game}"]`).click();
+    await page.locator(`#tabs [href="#${game}"][aria-current]`).waitFor();
+    if (lines) {
+      await results(lines);
+      await fits();
+      if (game === "cribbage") for (const i of [0, 5]) await page.locator("#table .card").nth(i).click();
+      await page.locator(move).click();
+      await page.locator(".verdict").waitFor();
+    }
+    await fits();
   }
 
-  await page.locator("#start").click();
   await context.unrouteAll({ behavior: "wait" });
   await context.setOffline(true);
   context.on("request", (request) => {
@@ -69,12 +110,20 @@ try {
   await page.locator("#decks-step button[type=submit]").click();
   await results(3);
   await page.locator("#position").click();
-  await page.locator("#table[aria-busy=false]").waitFor();
+  await page.locator("#table .lane").first().waitFor();
+  await settled();
+  await page.locator("#edit").click();
+  await page.locator("#hp").fill("77");
+  await page.locator("#edit-form button[type=submit]").click();
+  await page.locator("#table .lane", { hasText: "77" }).waitFor();
   await page.locator("#rows .winner").waitFor();
   assert.equal(await page.locator("#error").isVisible(), false);
+  await fits();
 
-  await page.goto(new URL("../output/Deckapod.html", import.meta.url).href);
+  await page.goto(new URL("../output/Deckapod.html#draw", import.meta.url).href);
   await results(26);
+  await page.locator("#take").click();
+  await page.locator(".verdict").waitFor();
   assert.deepEqual(failures, []);
   console.log("Browser checks passed for all four studies and the offline bundle.");
 } finally {

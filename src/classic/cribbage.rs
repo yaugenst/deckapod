@@ -1,6 +1,6 @@
 //! Six-card cribbage discard values using [Pagat's scoring rules](https://www.pagat.com/adders/crib6.html).
 //! Count the show and heels, excluding pegging and the other player's kept hand.
-use super::{Card, Game, ResultRow};
+use super::{Card, Deal, Game, Pile, ResultRow};
 
 pub(super) struct Cribbage {
     pub hand: [Card; 6],
@@ -97,6 +97,22 @@ impl Game for Cribbage {
                     "Starter {starter}. Hand {hand}, crib {crib:+}, heels {heels:+}, net {score:+}."
                 ),
             ];
+            row.deal = Some(Deal {
+                piles: vec![
+                    Pile::new("you", plan.keep, format!("{hand:+}")),
+                    Pile::new(
+                        "starter",
+                        [starter],
+                        if heels == 0 {
+                            String::new()
+                        } else {
+                            format!("{heels:+}")
+                        },
+                    ),
+                    Pile::new("crib", [a, b, x, y], format!("{crib:+}")),
+                ],
+                result: format!("{score:+} points"),
+            });
         }
         row
     }
@@ -160,6 +176,9 @@ mod tests {
             (4., 28., 2., 34.)
         );
         assert!(!ours.trace.is_empty());
+        let deal = ours.deal.unwrap();
+        assert_eq!(deal.piles[2].cards, ["5S", "5D", "5C", "5H"]);
+        assert_eq!(deal.result, "+34 points");
         game.own = false;
         let theirs = game.play(choice, &unseen, false);
         assert_eq!(

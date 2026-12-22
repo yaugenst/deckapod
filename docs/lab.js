@@ -38,6 +38,7 @@ function step(decks) {
   message("file-error");
   $("file-step").hidden = decks;
   $("decks-step").hidden = !decks;
+  $("setup-title").textContent = decks ? "Choose the decks" : "Bring your own cards";
 }
 $("back").onclick = () => step(false);
 $("advanced").onchange = () => {
@@ -69,10 +70,8 @@ $("file-step").onsubmit = async (event) => {
   }
 };
 
-export function library(onStudy, edit = false) {
+export function library(onStudy, edit) {
   step(edit);
-  message("file-error");
-  $("library").showModal();
   $("decks-step").onsubmit = async (event) => {
     event.preventDefault();
     const button = $("decks-step").querySelector("button[type=submit]");
@@ -91,7 +90,6 @@ export function library(onStudy, edit = false) {
       }
       const study = await ask("activate", spec);
       study.cards = new Map(study.cards.map((c) => [c.id, c]));
-      $("library").close();
       onStudy(study);
     } catch (e) {
       message("file-error", e.message);
@@ -113,7 +111,6 @@ export function editor(pos, submit) {
   $("lines").value = (lines || []).join("\n");
   $("rest").value = JSON.stringify(rest, null, 2);
   message("edit-error");
-  $("editor").showModal();
   $("edit-form").onsubmit = async (event) => {
     event.preventDefault();
     const button = $("edit-form").querySelector("button[type=submit]");
@@ -144,7 +141,6 @@ export function editor(pos, submit) {
         lines: lines.length ? lines : undefined,
       };
       await submit(next);
-      $("editor").close();
     } catch (e) {
       message("edit-error", e.message);
     } finally {

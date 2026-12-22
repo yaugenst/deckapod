@@ -7,31 +7,15 @@ export const escapeHtml = (text) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+export const signed = (text) => text.replace("-", "−");
 export const count = (n) => n.toLocaleString("en-US");
 export function message(id, text = "") {
   $(id).textContent = text;
   $(id).hidden = !text;
 }
-export function label(id, pic, text) {
-  $(id).innerHTML = icon(pic) + escapeHtml(text);
-}
 
 for (const el of document.querySelectorAll("[data-icon]"))
   el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
-for (const el of document.querySelectorAll("[data-close]")) el.onclick = () => el.closest("dialog").close();
-for (const dialog of document.querySelectorAll("dialog")) {
-  dialog.onclick = (event) => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    )
-      dialog.close();
-  };
-}
 
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
 const pending = new Map();
