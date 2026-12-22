@@ -36,13 +36,16 @@
       <section id="home" hidden aria-labelledby="home-title">
         <div class="hero">
           <div>
-            <h1 id="home-title" tabindex="-1">Pick a game</h1>
+            <h1 id="home-title" tabindex="-1">Beat the crab</h1>
             <p>
-              Take on the crab, or study one decision: it deals the same hidden cards to every move you could
-              make, plays them all out and shows how much your choice mattered.
+              It runs a casino, it hides three cards, and it takes losing badly. Play it at any table. A sheet
+              beside you shows how your moves compare.
             </p>
           </div>
-          <img class="crab" src="./deckapod.png" width="300" height="200" alt="">
+          <div id="doorman">
+            <button type="button" class="poke" aria-label="Poke the crab"><span class="rig"></span></button>
+            <p class="bubble" role="status"></p>
+          </div>
         </div>
         <div id="lobby"></div>
       </section>
@@ -306,7 +309,7 @@
         </div>
       </section>
 
-      <article id="guide" hidden aria-labelledby="about-title">
+      <article id="guide" class="panel" hidden aria-labelledby="about-title">
         <h1 id="about-title" tabindex="-1">How it works</h1>
         <h3>One deal, several decisions</h3>
         <p>

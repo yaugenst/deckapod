@@ -2,16 +2,12 @@
 // it speaks. It reacts only to what both players can see, so it gives nothing
 // away. The one exception is on purpose: now and then its face shows how it
 // rates its own hand, for a player who looks closely.
-import { play, speak } from "../sound.js";
-import { language, translate } from "../text.js";
-
-// One script per language. Without its own, the crab speaks English.
-const voices = { en: () => import("./voice/en.js"), de: () => import("./voice/de.js") };
-const { names, lines: script } = await (voices[language] ?? voices.en)();
+import { play } from "../sound.js";
+import { names, pick, script, talker } from "../talk.js";
+import { translate } from "../text.js";
 
 const YOU = 0;
 const store = "deckapod.duel.memory";
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // What it remembers from one match to the next.
 const blank = { you: 0, crab: 0, last: "", streak: 0, tab: 0, killer: undefined, lost: [] };
@@ -36,9 +32,8 @@ function remember(changes) {
  */
 export function host(rig, bubble, { card, decks, tricks }) {
   let base = "smug";
-  let calmDown, hush, bored;
-  let spoke = Number.NEGATIVE_INFINITY;
-  let last = {}; // When each occasion last came up.
+  let calmDown, bored;
+  let last = {}; // The occasions that came up in this match.
   let staff = new Map(); // Its creatures by id: { name, since }.
   let grudges = new Map(); // Your creatures that killed one of them.
   let mourned = [];
@@ -50,46 +45,12 @@ export function host(rig, bubble, { card, decks, tricks }) {
   let peeking = false;
   let turnAt = 0;
   let threat; // Your last card or creature that did it real harm.
-  const used = {};
 
-  // Fill in a line, or refuse it while one of its words is missing.
-  function fill(line, words) {
-    let whole = true;
-    const text = line.replace(/\{(\w+)\}/g, (_, key) => {
-      whole &&= words[key] !== undefined;
-      return words[key];
-    });
-    return whole ? text : undefined;
-  }
-  // Go through every line of an occasion before one comes back.
-  function choose(occasion, words) {
-    used[occasion] ??= new Set();
-    const fits = script[occasion].filter((line) => fill(line, words));
-    let left = fits.filter((line) => !used[occasion].has(line));
-    if (!left.length) {
-      used[occasion].clear();
-      left = fits;
-    }
-    const next = pick(left);
-    used[occasion].add(next);
-    return fill(next, words);
-  }
-  function say(occasion, words = {}, { force = false, line } = {}) {
-    const now = performance.now();
-    if (!force && now - spoke < 3600) return false;
-    const text = line ?? choose(occasion, { killer: threat, ...words });
-    spoke = now;
-    last[occasion] = now;
-    clearTimeout(hush);
-    bubble.textContent = text;
-    bubble.classList.remove("up");
-    void bubble.offsetWidth; // Restart the bubble's entrance.
-    bubble.classList.add("up");
-    const loud = text === text.toUpperCase();
-    rig.talk(Math.min(1500, 200 + text.length * 22));
-    speak(text, loud ? 1.35 : 0.95);
-    hush = setTimeout(() => bubble.classList.remove("up"), 2400 + text.length * 52);
-    return true;
+  const voice = talker(rig, bubble);
+  function say(occasion, words = {}, options) {
+    const spoken = voice.say(occasion, { killer: threat, ...words }, options);
+    if (spoken) last[occasion] = true;
+    return spoken;
   }
   function feel(mood, gesture, ms = 2400) {
     clearTimeout(calmDown);
@@ -331,7 +292,7 @@ export function host(rig, bubble, { card, decks, tricks }) {
         n === 6 ? "jump" : n > 3 ? "slam" : "nod",
         1700,
       );
-      say("poke", {}, { force: true, line: script.poke[n] });
+      voice.show(script.poke[n]);
     },
     /** You are aiming something at its face, or stopped doing so. */
     cower(on) {
@@ -386,7 +347,7 @@ export function host(rig, bubble, { card, decks, tricks }) {
     leave() {
       clearInterval(bored);
       clearTimeout(calmDown);
-      clearTimeout(hush);
+      voice.hush();
     },
   };
 }

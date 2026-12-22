@@ -1,13 +1,14 @@
 // The page shell. The address picks the view, so links, reloads and the Back
 // button all work: `#draw` opens a game and `#about/scores` a part of the guide.
 import { catalog, markTab, renderCatalog } from "./catalog.js";
+import { welcome } from "./home.js";
 import { openStudy } from "./study.js";
 import { language, languages, offered, t } from "./text.js";
 import { $, ask } from "./ui.js";
 import { flood } from "./water.js";
 
 const views = ["home", "study", "guide", "stage"];
-let game, mounted;
+let game, mounted, goodbye;
 
 function show(view, title) {
   for (const id of views) $(id).hidden = id !== view;
@@ -36,6 +37,8 @@ function open() {
   game = id;
   mounted?.unmount();
   mounted = undefined;
+  goodbye?.();
+  goodbye = undefined;
   $("stage").replaceChildren();
   markTab(id);
   const entry = Object.hasOwn(catalog, id) ? catalog[id] : undefined;
@@ -44,7 +47,10 @@ function open() {
     show("study", entry.title);
     openStudy(id);
   } else if (id === "about") show("guide", t`How it works`);
-  else show("home");
+  else {
+    show("home");
+    goodbye = welcome();
+  }
 
   // Start each view at its top, and let a keyboard or screen reader follow.
   if (first && !part) return;

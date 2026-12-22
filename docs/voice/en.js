@@ -63,6 +63,40 @@ export const names = [
 ];
 
 export const lines = {
+  // ── At the door: the front page ──────────────────────────────
+  door: [
+    "Come in, come in. Wipe your feet. All of them.",
+    "Pick a table. I win at all of them.",
+    "Welcome! Everything here is fair. I’m contractually obliged to say that.",
+    "A customer! Kevin, look busy!",
+    "We’re open. We’re always open. The door rotted off.",
+  ],
+  doorDuel: [
+    "YES. Fight me. I’ve been stretching.",
+    "The big table. Bold. Bring tissues.",
+    "I’ve named everyone on my team. Don’t make it weird.",
+  ],
+  doorMaumau: [
+    "Mau. I say it better than you.",
+    "Fun fact: I invented Mau-Mau. Unfun fact: I didn’t.",
+    "Mind the sevens. I love the sevens.",
+  ],
+  doorDraw: [
+    "Five cards for you. Five for me. And three for nobody, don’t look.",
+    "I have a great poker face. It’s this one. It’s the only one.",
+  ],
+  doorBlackjack: [
+    "The dealer is my cousin. He’s very fair. He’s very poor.",
+    "Hit me. NOT YOU. It’s an expression.",
+  ],
+  doorCribbage: [
+    "Nobody knows the rules. That’s how I win.",
+    "Fifteen-two, fifteen-four, and a leg makes nine.",
+  ],
+  doorHearthstone: [
+    "Bring your own cards. I’ll bring mine. They’re under h– they’re elsewhere.",
+    "Oh, the fancy cards. Let me put on my good shell.",
+  ],
   // ── Sitting down ─────────────────────────────────────────────
   hello: [
     "Welcome to my casino. Yes, it’s damp. It’s atmosphere.",

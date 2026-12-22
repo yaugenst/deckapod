@@ -5,6 +5,7 @@
 // some of them.
 import { back, face } from "./art.js";
 import { games } from "./classic.js";
+import { glyph } from "./duel/art.js";
 import { $, escapeHtml } from "./ui.js";
 
 export const catalog = {
@@ -28,21 +29,25 @@ export const catalog = {
   },
 };
 
-const groups = [
-  ["Play against the crab", (game) => game.load],
-  ["Study a decision", (game) => !game.load],
+// The crews of the duel, dealt as a hand.
+const emblem = (crew, art) => `<span class="emblem crew-${crew}">${glyph(art)}</span>`;
+const emblems = [
+  emblem("storm", "bolt"),
+  emblem("claw", "crab"),
+  emblem("ghost", "ship"),
+  emblem("deep", "turtle"),
 ];
 
-function tile([id, { title, description, cards = ["", "", ""], raised = [], load }]) {
-  const fan = cards
-    .map((card, i) => {
-      const d = i - (cards.length - 1) / 2;
+function tile([id, { title, description, cards = ["", "", ""], raised = [] }]) {
+  const fan = (id === "duel" ? emblems : cards.map((card) => (card ? face(card) : back)))
+    .map((card, i, { length }) => {
+      const d = i - (length - 1) / 2;
       const lift = raised.includes(i) ? 16 : 0;
-      return `<span class="card" style="--angle:${d * 5}deg;--drop:${d * d * 2 - lift}px">${card ? face(card) : back}</span>`;
+      return `<span class="card" style="--d:${d};--angle:${d * 5}deg;--drop:${d * d * 2 - lift}px">${card}</span>`;
     })
     .join("");
-  return `<a class="tile${load ? " playable" : ""}" href="#${id}">
-    <span class="fan" aria-hidden="true" style="--cards:${cards.length}">${fan}</span>
+  return `<a class="tile table-${id}" href="#${id}">
+    <span class="fan" aria-hidden="true" style="--cards:${id === "duel" ? emblems.length : cards.length}">${fan}</span>
     <b>${escapeHtml(title)}</b><span>${escapeHtml(description)}</span></a>`;
 }
 
@@ -50,13 +55,7 @@ export function renderCatalog() {
   $("tabs").innerHTML = Object.entries(catalog)
     .map(([id, { title }]) => `<a href="#${id}">${escapeHtml(title)}</a>`)
     .join("");
-  $("lobby").innerHTML = groups
-    .map(([name, belongs]) => {
-      const tiles = Object.entries(catalog).filter(([, game]) => belongs(game));
-      return tiles.length && `<h2>${name}</h2><div class="tiles">${tiles.map(tile).join("")}</div>`;
-    })
-    .filter(Boolean)
-    .join("");
+  $("lobby").innerHTML = Object.entries(catalog).map(tile).join("");
 }
 
 export function markTab(active) {

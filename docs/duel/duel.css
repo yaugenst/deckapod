@@ -10,26 +10,6 @@
 body[data-scene="duel"] main {
   width: min(1560px, 96vw);
 }
-.crew-claw {
-  --tone: #e2452c;
-  --light: #ffc2a8;
-}
-.crew-storm {
-  --tone: #3d74d6;
-  --light: #bfe0ff;
-}
-.crew-deep {
-  --tone: #16937c;
-  --light: #b4f0d6;
-}
-.crew-ghost {
-  --tone: #7d5fc7;
-  --light: #ddd0ff;
-}
-.crew-neutral {
-  --tone: #c08a35;
-  --light: #ffe3a8;
-}
 .duel .glyph {
   display: block;
   width: 100%;
@@ -547,57 +527,6 @@ body[data-scene="duel"] main {
   font: 400 16px / 1 var(--display);
 }
 
-/* What it says */
-.bubble {
-  position: absolute;
-  bottom: 52px;
-  left: calc(50% + 122px);
-  z-index: 12;
-  width: max-content;
-  max-width: min(330px, calc(50% - 130px));
-  padding: 11px 17px 12px;
-  font: 400 18px / 1.22 var(--display);
-  color: var(--ink);
-  background: #fff8ea;
-  border: 3px solid var(--ink);
-  border-radius: 20px;
-  box-shadow: 0 4px 0 var(--ink);
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.4) rotate(-6deg);
-  transform-origin: -10px 100%;
-  transition:
-    opacity 0.2s,
-    transform 0.2s,
-    visibility 0.2s;
-  pointer-events: none;
-}
-.bubble::after {
-  content: "";
-  position: absolute;
-  left: -15px;
-  bottom: 10px;
-  width: 22px;
-  height: 18px;
-  background: inherit;
-  border: solid var(--ink);
-  border-width: 0 0 3px 3px;
-  border-radius: 0 0 0 22px;
-  transform: skewX(28deg);
-}
-.bubble.up {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: none;
-  animation: duel-say 0.42s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-@keyframes duel-say {
-  from {
-    opacity: 0;
-    transform: scale(0.3) rotate(-9deg);
-  }
-}
 .dropped {
   position: absolute;
   left: 46%;

@@ -3,7 +3,7 @@
   flex: 1 1 0;
 }
 .mm-score b {
-  color: var(--ink);
+  color: var(--cream);
 }
 .mm-rules {
   max-width: 860px;

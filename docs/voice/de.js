@@ -59,6 +59,40 @@ export const names = [
 ];
 
 export const lines = {
+  // ── At the door: the front page ──────────────────────────────
+  door: [
+    "Immer rein, immer rein. Füße abtreten. Alle.",
+    "Such dir einen Tisch aus. Ich gewinne an jedem.",
+    "Willkommen! Hier geht alles mit rechten Dingen zu. Das muss ich sagen, steht im Vertrag.",
+    "Kundschaft! Günther, tu beschäftigt!",
+    "Wir haben offen. Wir haben immer offen. Die Tür ist weggerostet.",
+  ],
+  doorDuel: [
+    "JA. Kämpf gegen mich. Ich hab mich schon gedehnt.",
+    "Der große Tisch. Mutig. Taschentücher sind am Eingang.",
+    "Mein ganzes Team hat Namen. Mach’s nicht komisch.",
+  ],
+  doorMaumau: [
+    "Mau. Ich sage es schöner als du.",
+    "Mau-Mau habe ich erfunden. Also, ich war dabei. Also, ich habe davon gehört.",
+    "Vorsicht mit den Siebenen. Ich LIEBE die Siebenen.",
+  ],
+  doorDraw: [
+    "Fünf Karten für dich. Fünf für mich. Und drei für niemanden, guck weg.",
+    "Ich habe ein super Pokerface. Das hier. Ich habe nur das.",
+  ],
+  doorBlackjack: [
+    "Der Dealer ist mein Cousin. Sehr ehrlich. Sehr arm.",
+    "Gib mir eine! Eine KARTE. Finger weg.",
+  ],
+  doorCribbage: [
+    "Die Regeln kennt keiner. So gewinne ich.",
+    "Fünfzehn-zwei, fünfzehn-vier, und ein Bein macht neun.",
+  ],
+  doorHearthstone: [
+    "Bring deine Karten mit. Ich hab meine dabei. Die liegen unter m– woanders.",
+    "Oh, die guten Karten. Moment, ich hole den Sonntagspanzer.",
+  ],
   // ── Sitting down ─────────────────────────────────────────────
   hello: [
     "Willkommen in meiner Spielbank. Ja, es ist feucht. Das ist Ambiente.",
