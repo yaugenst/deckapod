@@ -7,6 +7,7 @@ const costumes = {
   duel: ["claw", "storm", "deep", "ghost"],
   maumau: ["cat"],
   tide: ["rain"],
+  dive: ["captain"],
   draw: ["cowboy"],
   blackjack: ["cousin"],
   cribbage: ["knit"],

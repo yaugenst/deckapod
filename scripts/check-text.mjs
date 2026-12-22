@@ -8,6 +8,7 @@ import { chromium } from "playwright-core";
 import {
   Cards,
   classic,
+  dive_library,
   duel_library,
   initSync,
   riptide_library,
@@ -36,7 +37,10 @@ function visit(node, worker) {
 for (const file of readdirSync(docs, { recursive: true })) {
   if (!file.endsWith(".js") || /^(engine|lang)\b/.test(file)) continue;
   const tree = parse(read(file), { ecmaVersion: "latest", sourceType: "module" });
-  visit(tree, ["worker.js", "duel/engine.js", "riptide/engine.js", "tide/engine.js"].includes(file));
+  visit(
+    tree,
+    ["worker.js", "duel/engine.js", "riptide/engine.js", "tide/engine.js", "dive/engine.js"].includes(file),
+  );
 }
 
 // What the engine says: the duel's cards, and a spread of classic hands.
@@ -69,6 +73,20 @@ for (const ink of ["Clubs", "Spades", "Diamonds", "Hearts"]) printed.add(`${ink}
 const riptide = JSON.parse(riptide_library());
 for (const { name, blurb, text = blurb } of [...riptide.cards, ...riptide.decks])
   for (const said of [name, ...sentencesOf(text)]) printed.add(said);
+// And Deep Dive, where creatures and deals have texts of their own.
+const wreck = JSON.parse(dive_library());
+for (const { name } of [...wreck.statuses, ...wreck.cards, ...wreck.finds, ...wreck.foes, ...wreck.deals])
+  printed.add(name);
+for (const { pitch, offers } of wreck.deals)
+  for (const said of [pitch, ...offers.map((o) => o.say)]) printed.add(said);
+for (const { name } of wreck.foes.flatMap((foe) => foe.moves)) printed.add(name);
+for (const { text } of [
+  ...wreck.cards.flatMap((card) => card.faces),
+  ...wreck.finds,
+  ...wreck.foes.flatMap((foe) => foe.moves),
+  ...wreck.deals.flatMap((deal) => deal.offers),
+])
+  for (const said of sentencesOf(text)) printed.add(said);
 printed.delete("");
 const rare = ["TS JS QS KS AS", "5H 6H 7H 8H 9H", "9C 9D 9H 9S 2D", "9C 9D 9H 2S 2D", "2H 6H 7H 8H 9H"];
 const hands = rare.map((hand) => ({ game: "draw", hand: hand.split(" ") }));
@@ -108,6 +126,28 @@ async function speechless(code) {
 }
 
 // Card texts have to fit between the name and the numbers in the corners.
+function tight(list) {
+  const range = document.createRange();
+  const boxes = (el) => {
+    range.selectNodeContents(el);
+    return [...range.getClientRects()];
+  };
+  const meet = (a, b) =>
+    a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+  const fits = (card) => {
+    const [text, name] = [".text", ".name"].map((part) => boxes(card.querySelector(part)));
+    const others = [...name, ...boxes(card.querySelector(".tribe"))];
+    for (const stat of card.querySelectorAll(".stat")) others.push(stat.getBoundingClientRect());
+    const edge = card.getBoundingClientRect();
+    return (
+      !text.some((line) => line.bottom > edge.bottom || others.some((other) => meet(line, other))) &&
+      !name.some((line) => line.left < edge.left || line.right > edge.right)
+    );
+  };
+  return [...list.querySelectorAll(".dcard")]
+    .filter((card) => !fits(card))
+    .map((card) => card.querySelector(".name").textContent);
+}
 async function crowded(page, game, table) {
   await page.evaluate((hash) => {
     location.hash = hash;
@@ -117,32 +157,27 @@ async function crowded(page, game, table) {
   await decks.first().waitFor({ state: "attached" });
   for (const deck of await decks.all()) {
     await deck.check({ force: true });
-    const names = await page.locator(".deck-cards").evaluate((list) => {
-      list.querySelector("details").open = true;
-      const range = document.createRange();
-      const boxes = (el) => {
-        range.selectNodeContents(el);
-        return [...range.getClientRects()];
-      };
-      const meet = (a, b) =>
-        a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
-      const fits = (card) => {
-        const [text, name] = [".text", ".name"].map((part) => boxes(card.querySelector(part)));
-        const others = [...name, ...boxes(card.querySelector(".tribe"))];
-        for (const stat of card.querySelectorAll(".stat")) others.push(stat.getBoundingClientRect());
-        const edge = card.getBoundingClientRect();
-        return (
-          !text.some((line) => line.bottom > edge.bottom || others.some((other) => meet(line, other))) &&
-          !name.some((line) => line.left < edge.left || line.right > edge.right)
-        );
-      };
-      return [...list.querySelectorAll(".dcard")]
-        .filter((card) => !fits(card))
-        .map((card) => card.querySelector(".name").textContent);
+    const cards = page.locator(".deck-cards");
+    await cards.locator("details").evaluate((details) => {
+      details.open = true;
     });
-    for (const name of names) found.add(name);
+    for (const name of await cards.evaluate(tight)) found.add(name);
   }
   return [...found];
+}
+// Deep Dive has no decks to look at before a run, so its cards are laid out here.
+async function crowdedDive(page, library) {
+  await page.evaluate(async (raw) => {
+    location.hash = "dive";
+    const { dress, face } = await import("./dive/cards.js");
+    const lib = dress(raw);
+    const all = lib.cards.flatMap((_, def) => [false, true].map((sharp) => face(lib, { def, sharp })));
+    const list = Object.assign(document.createElement("div"), { id: "laid-out", className: "dd-spread" });
+    list.innerHTML = all.join("");
+    document.body.append(list);
+  }, library);
+  await page.locator(".dive .lounge").waitFor();
+  return page.locator("#laid-out").evaluate(tight);
 }
 
 const base = "https://example.test/";
@@ -227,6 +262,7 @@ try {
     const full = [
       ...(await crowded(page, "duel", ".duel:not(.riptide)")),
       ...(await crowded(page, "riptide", ".riptide")),
+      ...(await crowdedDive(page, wreck)),
     ];
     const problems = lacks.size + stale.length + uneven.length + silent.length + full.length;
     console.log(`${name}${draft ? " (draft)" : ""}: ${problems ? `${problems} to fix` : "complete"}`);

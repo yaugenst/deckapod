@@ -297,6 +297,82 @@ async function riptide(page, fits) {
   await page.locator("[data-do=keep]").waitFor();
 }
 
+// Dive through the first rooms with the moves the analysis likes, then stop fighting.
+async function deepDive(page, fits) {
+  const scene = page.locator(".dive[aria-busy=false] .scene");
+  const mode = async () => {
+    await scene.waitFor({ timeout: 30000 });
+    return scene.getAttribute("data-mode");
+  };
+  const best = page.locator("#stage .winner");
+  const cards = page.locator(".dd-near [data-hand]");
+  await page.locator(".dive .lounge").waitFor();
+  await fits();
+  await page.locator("[name=level]").first().check({ force: true });
+  await page.locator(".duel-setup [type=submit]").click();
+  assert.equal(await mode(), "map");
+  await fits();
+  await page.locator(".dd-room.open").first().click();
+  await cards.nth(4).waitFor();
+  assert.equal(await mode(), "fight");
+  await fits();
+
+  // The first attack is dragged onto a creature, and shows what it will do on the way.
+  const health = () => page.locator(".dd-foes").innerText();
+  const at = await lift(page, page.locator(".dd-near [data-hand]:has(.crew-dd-attack)").first());
+  const target = await page.locator(".dd-target").first().boundingBox();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
+  assert(at && (await page.locator(".dd-foe .dd-bar", { hasText: "→" }).count()), "No forecast");
+  const was = await health();
+  await page.mouse.up();
+  await scene.waitFor({ timeout: 30000 });
+  assert.notEqual(await health(), was);
+
+  // The draw pile opens in the table's place, and Escape closes it.
+  await page.locator('[data-heap="draw"]').click();
+  await page.locator(".dd-look .dcard").first().waitFor();
+  await fits();
+  await page.keyboard.press("Escape");
+  await page.locator(".dd-look").waitFor({ state: "hidden" });
+
+  await page.locator("#stage [data-early]").check();
+  const seen = new Set();
+  const room = page.locator(".dd-where small");
+  for (let moves = 0; !/ [5-9] /.test(await room.innerText()); moves++) {
+    assert(moves < 160, "The best moves lead nowhere");
+    const now = await mode();
+    assert.notEqual(now, "over", "The best moves drowned in the first rooms");
+    if (!seen.has(now)) await fits();
+    seen.add(now);
+    await best.locator("> [aria-expanded=false]").click();
+    await best.locator("[data-act=play]").click();
+  }
+  for (const kind of ["map", "fight", "loot"]) assert(seen.has(kind), `Never saw the ${kind}`);
+
+  // A reload brings back the same room and the same deck.
+  await scene.waitFor({ timeout: 30000 });
+  const table = async () => [
+    await page.locator(".dd-top").innerText(),
+    await page.locator(".dd-you").innerText(),
+  ];
+  const before = await table();
+  await page.reload();
+  await page.locator("[data-do=resume]").click();
+  await scene.waitFor({ timeout: 30000 });
+  assert.deepEqual(await table(), before);
+
+  // Then walk on, take whatever comes first and never play a card again.
+  await page.locator("#stage [data-early]").uncheck();
+  for (let moves = 0; (await mode()) !== "over"; moves++) {
+    assert(moves < 250, "Nobody drowns down here");
+    if ((await mode()) === "fight") await page.locator(".dive .end").click();
+    else await page.locator(".dd-room.open, .dd-board [data-act]:enabled").last().click();
+  }
+  await fits();
+  await page.locator(".dd-board .primary").first().click();
+  await page.locator(".dd-room.open").first().waitFor();
+}
+
 const docs = new URL("../docs/", import.meta.url);
 const base = "https://example.test/deckapod/";
 const assets = new Set(readdirSync(docs, { recursive: true }));
@@ -424,6 +500,9 @@ try {
   await beach.goto("about:blank");
   await beach.goto(`${base}#riptide`);
   await riptide(beach, () => fits(beach));
+  await beach.goto("about:blank");
+  await beach.goto(`${base}#dive`);
+  await deepDive(beach, () => fits(beach));
   await beach.close();
 
   // Play first and compare after, or take the move back and compare before.
@@ -580,6 +659,9 @@ try {
   await page.locator(".duel-setup [type=submit]").click();
   await page.locator("[data-do=keep]").click();
   await page.locator(".grip-card").nth(6).waitFor();
+  await page.goto(`${offline}#dive`);
+  await page.locator(".duel-setup [type=submit]").click();
+  await page.locator(".dd-room.open").first().waitFor();
   await page.goto(`${offline}#draw`);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();

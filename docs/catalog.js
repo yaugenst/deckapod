@@ -10,7 +10,7 @@ import { t } from "./text.js";
 import { shellArt } from "./tide/art.js";
 import { $, escapeHtml } from "./ui.js";
 
-// The first four get the big tables on the front page.
+// The first five get the big tables on the front page.
 export const catalog = {
   duel: {
     title: t`Duel`,
@@ -32,6 +32,11 @@ export const catalog = {
     description: t`Cast, block and answer. Nothing happens until both of you let it.`,
     load: () => import("./riptide/riptide.js"),
   },
+  dive: {
+    title: t`Deep Dive`,
+    description: t`Take a growing deck down a sunken ship. Everything in it obeys the crab.`,
+    load: () => import("./dive/dive.js"),
+  },
   maumau: {
     title: t`Mau-Mau`,
     description: t`A full game against the crab. Shed your cards, and mind the sevens.`,
@@ -50,6 +55,12 @@ const listed = Object.entries(catalog).filter(([, { within }]) => !within);
 const emblem = (crew, art) => `<span class="emblem crew-${crew}">${glyph(art)}</span>`;
 const washed = (...look) => `<span class="ht-washed">${shellArt(look)}</span>`;
 const emblems = {
+  dive: [
+    emblem("dd-attack", "harpoon"),
+    emblem("dd-skill", "helmet"),
+    emblem("dd-power", "lantern"),
+    emblem("dd-attack", "anchor"),
+  ],
   duel: [emblem("storm", "bolt"), emblem("claw", "crab"), emblem("ghost", "ship"), emblem("deep", "turtle")],
   hearthstone: [
     emblem("mage", "bolt"),

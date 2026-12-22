@@ -903,6 +903,263 @@ export const lines = {
     "Die gehen zurück in die Küche.",
   ],
 
+  // ── Deep Dive: a cruise with everything included, mostly teeth ──
+  // {foe}, {card}, {find} and {thing} come without an article and can be of any
+  // gender. The guardians bring their own article along.
+  diveHello: [
+    "Willkommen an Bord! Das Schiff liegt nur ETWAS tiefer als im Prospekt.",
+    "Die Fahrkarte, bitte. Keine? Dann müssen wir dich leider umbringen. Steht in den AGB.",
+    "Mein Schiff. Selbst versenkt. Oben kostet der Liegeplatz ein Vermögen.",
+    "Moin! Rettungswesten sind unter dem Sitz. Der Sitz ist weg. Das Meer hat den Sitz.",
+  ],
+  diveBack: [
+    "Da bist du ja wieder! Raum {n}. Ich hab dir die Pfütze warm gehalten.",
+    "Raum {n}, wie du ihn verlassen hast. Wir haben nicht gewischt. Wir sind unter WASSER.",
+  ],
+  diveCabins: [
+    "Die Kabinen. Frühstück ist um acht. Du BIST das Frühstück um acht.",
+    "Zweites Deck! Nachtruhe ab zehn. Geschrien wird bitte vorher.",
+  ],
+  diveHold: [
+    "Der Frachtraum. Hier liegt die Ladung. Und das, was die Ladung gefressen hat.",
+    "So tief unten bringt jeder Fisch seine eigene Lampe mit. Betriebsrat hat das durchgesetzt.",
+  ],
+  diveMe: [
+    "Tja. Ich bin’s. Ich war es die GANZE Zeit! … Wusstest du? War es die Mütze?",
+    "Alle anderen haben Feierabend. Bleibt die Geschäftsführung.",
+    "Du kommst bis hier runter, um dich zu beschweren? Ich BIN die Beschwerdestelle!",
+  ],
+  diveBrute: [
+    "{foe} hat das Mittagessen ausfallen lassen. Für DICH. Ist das nicht süß?",
+    "{foe}. Das letzte Mitarbeitergespräch lief nicht gut. Für den Chef. Also den davor.",
+  ],
+  diveCrowd: [
+    "{n} gegen einen. Ich hab’s zweimal nachgerechnet. Das nennt man Mathe.",
+    "Ich schicke {n}. Das ist ein Betriebsausflug. Du bist das Ausflugsziel.",
+  ],
+  diveFight: [
+    "{foe}! Da ist wer an der Tür. Einmal beißen, bitte.",
+    "{foe} glaubt, du bist ein Kauspielzeug. Von wem das kommt? Keine Ahnung. Von mir.",
+  ],
+  meetHermit: ["Mein Cousin. Wohnt zur Miete. Wenn du gewinnst, übernimmst du die drei Monate Rückstand."],
+  meetPuffer: ["Den bitte nicht aufregen. Der nimmt alles persönlich. Und dann nimmt er ZU."],
+  meetSiren: [
+    "Sie kann nur ein Lied. Das hab ich seit 1987 im Kopf. Jetzt bist DU dran.",
+    "Halt dir die Ohren zu. Nicht wegen der Magie. Es ist Schlager.",
+  ],
+  meetMimic: [
+    "Oh, eine Truhe! Glückspilz! Greif ruhig rein. Mit dem ganzen Arm. Ganz tief.",
+    "Eine ehrliche Truhe. Steht sogar drauf. In Sabber.",
+  ],
+  meetCaptain: [
+    "Der Kapitän ist mit dem Schiff untergegangen. Dass jetzt Schluss ist, hat ihm keiner gesagt.",
+    "Mein Vorgänger. Wir haben uns geeinigt. Ich hab die Mütze, er hat die Gefühle.",
+  ],
+  meetBosun: ["Außer Dienst seit 1911. Kommt trotzdem jeden Tag. So einer war das. IST das."],
+  meetBarnacles: ["Der Chor! Die können nur einen Ton. Den aber zu vierzigst."],
+  meetFigurehead: ["Die gehört vorne ans Schiff. Jetzt ist sie hier drin. Wir fragen nicht. Frag NICHT."],
+  meetAngler: ["Immer dem Lichtlein nach! Da ist der Notausgang! Ein sehr enger Notausgang! Mit Zähnen!"],
+  meetSwordfish: [
+    "Er sagt immer „En garde“. Das ist sein GESICHT, er kann das nicht weglegen. Fondue war schwierig.",
+  ],
+  meetGrouper: ["Der Alte hat schon alles gesehen. Meistens von innen."],
+  meetHammerhead: ["Der ist nicht böse. Der sucht seit Jahren einen Nagel. Du siehst aus wie ein Nagel."],
+  meetGulper: ["Ein Maul mit Schwanz dran. Wir hatten eine Stelle für ihn. Er hat die Stelle gefressen."],
+  meetIsopod: ["Meine Putzfrau. Ist eine Riesenassel. Die macht ALLES weg. Jetzt macht sie dich weg."],
+  meetVampire: ["Er sagt, er kommt aus Transsilvanien. Er kommt aus Wilhelmshaven."],
+  meetGoblinShark: ["Kein Wort über die Nase. Seine Mutter sagt, die Nase ist schön. Es ist auch IHRE Nase."],
+  meetColossalSquid: [
+    "Das größte Auge der Welt. Und trotzdem das Schild „Tauchen verboten“ übersehen. Wie DU.",
+  ],
+  meetLobster: [
+    "DER HUMMER?! Auf MEINEM Schiff?! Na schön. Hau drauf. FEST. Ich helfe nicht, ich guck nur weg.",
+    "Der Hummer sagt, er arbeitet hier. Ich hab den nie eingestellt! Der hat einen eigenen SCHLÜSSEL!",
+  ],
+  meetOctopus: [
+    "Der Oktopus macht die Kabinen. Acht Arme, acht Schlüssel, keine Erstattung.",
+    "Gib ihm die Hand. Und die nächste. Und die nächste. Die anderen fünf sind in deinen Taschen.",
+  ],
+  diveLobsterGone: [
+    "Du hast den HUMMER geschafft? Also. Oh nein. Mein Wächter. Schnief. Mit welcher Schere hat er geweint?",
+    "Der Hummer liegt! Schönster Tag meines LEBENS! … Offiziell bin ich entsetzt.",
+  ],
+  diveOctopusGone: [
+    "Der Oktopus ist weg. Und wer macht jetzt acht Türen gleichzeitig auf? GÜNTHER?",
+    "Er hat gewinkt zum Abschied. ACHTMAL. Ich weine nicht. Das ist das Meer.",
+  ],
+  // What it has told them to do next. {n} is damage.
+  diveOrder: [
+    "{foe}, jetzt die Nummer mit den {n} Schaden! Die haben wir geübt!",
+    "Siehst du die {n}? Hab ich gemalt. Mit der eigenen Schere.",
+    "{foe} sollte {n} machen und hat sich auch noch BEDANKT. Das ist Arbeitsmoral.",
+    "{n} Schaden. Man könnte sich ducken. Da gibt es eine Karte für. HAST du die Karte?",
+  ],
+  diveMyTurn: [
+    "{n}. Von MIR. Persönlich. Das macht hier sonst das Personal.",
+    "Ich hab mich extra gedehnt. Für {n} Schaden gedehnt.",
+  ],
+  diveDeadly: [
+    "{n}. Und du hast … oh. Oh, das ist jetzt unangenehm. Magst du dich setzen?",
+    "Guck mal auf die {n}. Jetzt auf dein Leben. Jetzt wieder auf die {n}. Schön, oder?",
+  ],
+  divePause: [
+    "Diese Runde beißt keiner. Fünfzehn Minuten Pause, steht im Tarifvertrag.",
+    "Die posieren nur kurz. Guck sie dir an. PROFIS.",
+  ],
+  diveLong: [
+    "Zug {n}. Ich hab Seepocken gesehen, die schneller waren. Die sind FESTGEWACHSEN.",
+    "{n} Züge. Das Wasser wird schon schwer. Vor lauter Fremdscham.",
+  ],
+  // Your cards.
+  diveKill: [
+    "{foe}! NEIN! Morgen wäre Kegeln gewesen!",
+    "{foe} wollte bald in Rente. In die andere Ecke.",
+    "{foe} ist hin. Wer sagt das jetzt der Mutter? Ach nee. Die Mutter wurde ja gefressen. Vom Kind.",
+    "{foe}! Weißt du, was so was im Einkauf KOSTET?",
+  ],
+  diveSwarm: [
+    "{n} auf EINMAL? Mit {card}? Ich hatte die ALPHABETISCH sortiert!",
+    "{n} Stück weg. Das war die komplette Nachtschicht!",
+  ],
+  diveHuge: [
+    "{n}?! Mit {card}?! Das hab ich durch die BORDWAND gespürt!",
+    "{n} Schaden. Ist die Karte überhaupt zugelassen? Ich frag für den TÜV.",
+    "{card} für {n}. Einmal die Papiere bitte.",
+  ],
+  diveMany: [
+    "{n} Karten. In einem Zug. Baust du da ein FLOSS?",
+    "Karte Nummer {n}! Atmen! Nein, halt. NICHT atmen. So gewinne ich ja.",
+  ],
+  diveOuch: [
+    "AUA! {n}! Das war meine Schokoladenseite! Ich hab ZWEI davon!",
+    "{n}! Mit {card}! Ich krieg blaue Flecken! SEITWÄRTS!",
+  ],
+  diveHalf: [
+    "Das war die Hälfte von mir! Die hab ich noch GEBRAUCHT!",
+    "Auszeit! AUSZEIT! Mir ist die Würde runtergefallen. Die liegt hier irgendwo.",
+  ],
+  diveLast: [
+    "Moment. MOMENT. Darüber kann man reden. Ich hab PERLEN. Ich hab DEINE Perlen!",
+    "Ich möchte jetzt doch mit dem Oktopus tauschen. Geht das noch? OKTOPUS?!",
+  ],
+  // The creatures have done their work.
+  diveHurt: [
+    "{n}! Hast du das gesehen? Hab ich denen beigebracht! Also das ZÄHLEN hab ich beigebracht.",
+    "{n} Leben weg. Eine Delle. Ab jetzt giltst du als Sammlerstück.",
+    "{n}. Schreib’s auf den Helm. Da ist noch Platz.",
+  ],
+  diveBlocked: [
+    "Alle {n} abgeblockt?! Die haben den ganzen VORMITTAG geprobt!",
+    "{n} Schutz. Das ist nicht mutig. Das ist ein SCHRANK, hinter dem du stehst.",
+  ],
+  diveLeft: [
+    "Da waren noch {n} Luft, und du hast sie einfach … angehalten. Respekt. Dumm. Aber Respekt.",
+    "{n} Luft übrig. Kann ich die haben? Ich brauch keine. Ich hab nur gern Sachen.",
+  ],
+  divePressure: [
+    "Merkst du das? Da sitzt gerade der ganze Atlantik auf deinem Hut.",
+    "Plopp! Eine Niete. Du hast noch vierzig. Neununddreißig.",
+  ],
+  diveRescue: [
+    "Ein RETTUNGSRING?! Der gehört zum SCHIFF! Häng den zurück und ertrink ordentlich!",
+    "Du warst TOT! Ich hatte das FORMULAR schon fertig!",
+  ],
+  diveClean: [
+    "Kein Kratzer? KEIN KRATZER? Wofür bezahle ich die? … Ich bezahle die gar nicht.",
+    "Du bist nicht mal nass geworden. Wir sind UNTER WASSER.",
+  ],
+  diveBarely: [
+    "{n} Leben. Ich hatte schon Stullen, die sahen besser aus.",
+    "Gewonnen. Mit {n} Leben. Das ist kein Sieg, das ist eine verspätete Niederlage.",
+  ],
+  diveSheet: [
+    "Auf dem Zettel steht, das hat dich {n} Leben gekostet. ICH hab nichts gesagt. Der ZETTEL war’s.",
+    "Es gab was Besseres. Sagt der Zettel. Ich darf nicht lachen. Ich lache.",
+  ],
+  // The rooms between the fights.
+  diveTake: [
+    "{card}? Das wollte ich noch nach jemandem werfen.",
+    "{card}. Mutig. Hatte der letzte Taucher auch. Du trägst seine Stiefel.",
+  ],
+  diveSkip: [
+    "Keine davon? Die können dich HÖREN, weißt du.",
+    "Drei Karten, und du nimmst KEINE. Du warst bestimmt auch auf dem Flohmarkt so einer.",
+  ],
+  diveGrand: [
+    "{find}. Das lag in meinem BÜRO. Hinter einem Wächter. Aus GRÜNDEN.",
+    "{find}. Bitte. Ich schreib wieder „gestohlen“ hin. Dafür hab ich einen Stempel.",
+  ],
+  diveFind: [
+    "{find}! Das hab ich GESUCHT! Lag also in der Kiste mit „Nicht gucken“ drauf.",
+    "{find}. Da liegt ein Fluch drauf. Stimmt nicht. Aber jetzt überlegst du.",
+  ],
+  diveSharpen: [
+    "Du SCHLEIFST? {card}? In einer LUFTBLASE? Dafür gibt’s eine Vorschrift. Die denk ich mir gleich aus.",
+    "{card}, aber spitzer. Toll. Ich sag allen, sie sollen einen Schritt zurückgehen.",
+  ],
+  diveDrop: [
+    "Tschüs, {card}! Liegt jetzt im Meer. Wir liegen ALLE im Meer. Liegt also ungefähr hier.",
+    "{card} wegwerfen? Und wer trennt das? Das ist PAPPE! Nasse PAPPE! Welche TONNE?",
+  ],
+  diveTwin: ["Zweimal {card}. Jetzt streiten die beiden, wer echt ist. Würde ich auch."],
+  divePocket: [
+    "Das ist meine Luft. Die ist für die Zimmerpflanzen. Die sind aus Plastik. Trotzdem MEINE Luft.",
+    "Eine Luftblase. Rauchen, Rennen und Atmen verboten. Das Schild hängt da nicht zum Spaß.",
+  ],
+  diveRest: [
+    "Lass dir Zeit. Wir warten alle draußen. Mit unseren Zähnen.",
+    "Pause? In einem SCHIFFSWRACK? Fehlt nur noch, dass du ein Handtuch auslegst.",
+  ],
+  diveNap: ["Du warst gar nicht müde! Das war ein TROTZSCHLÄFCHEN!"],
+  diveShop: [
+    "Willkommen am Kiosk! Alle Ausgänge führen hier durch. Auch die Löcher.",
+    "{n} Perlen! Komm rein, komm rein! Nichts anfassen! ALLES kaufen!",
+  ],
+  divePoor: [
+    "{n} Perlen. Dafür darfst du den Tresen ANGUCKEN. Nicht den ganzen Tresen.",
+    "{n} Perlen? Dafür verkaufe ich dir das Wort „Nein“.",
+  ],
+  diveBuy: [
+    "{thing}, {n} Perlen. Kein Umtausch. Kein Bon. Keine Zeugen.",
+    "Verkauft! {thing}! Aus erster Hand! Die Hand ist noch dran.",
+  ],
+  diveNothing: [
+    "Du kommst rein, tropfst mir auf den Teppich und gehst WIEDER?",
+    "Gar nichts? Dafür hab ich die GUTE Mütze aufgesetzt!",
+  ],
+  diveDeal: [
+    "War mir ein Vergnügen! Lies nicht die Rückseite. Da steht nichts. NICHT lesen.",
+    "Hand drauf! Au. Pass auf die Schere auf. Nein, DU pass auf die Schere auf.",
+  ],
+  diveNoDeal: [
+    "Nein? Zu DIESEM Gesicht? An dem Gesicht hab ich JAHRE gearbeitet.",
+    "Wie du willst. Dann biete ich es dem nächsten Taucher an. Und DICH gleich dazu.",
+  ],
+  // The end. {n} is the room you got to.
+  diveBeaten: [
+    "Ich bin nicht besiegt. Ich liege hier TAKTISCH. Nimm die Mütze. Nimm NICHT die Mütze!",
+    "Na gut. Das Schiff ist deins. Etwas feucht. Es ist AUSSCHLIESSLICH feucht.",
+  ],
+  diveEarly: [
+    "Raum {n}! Das ist die LOBBY! Du bist in der LOBBY ertrunken!",
+    "Schon? Ich war noch bei der Begrüßung. Es hätte ein LIED gegeben.",
+  ],
+  diveWon: [
+    "Raum {n}. Da kommt ein kleines Schild hin. „Vorsicht, Stufe.“",
+    "Du gehörst jetzt zum Personal. Morgen geht’s los. Du spukst in Kabine {n}.",
+    "Das Meer behält, was es kriegt. Und ich behalte, was das Meer behält. Nennt sich Leasing.",
+  ],
+  pokeCaptain: [
+    "Finger weg von der Mütze. Die Mütze hat das Kommando. Ich trage sie nur.",
+    "Man stupst keinen Kapitän! Das ist Meuterei! Das ist KITZLIGE Meuterei!",
+  ],
+  pokeOrders: [
+    "Ich gebe hier BEFEHLE. {foe}! Beiß, wer da stupst!",
+    "Stups doch mal {foe}. Na los. Da freut sich jeder drüber. {foe} nicht.",
+  ],
+  pokeDeck: ["{n} Karten im Deck, und auf keiner steht „Krabbe in Ruhe lassen“?"],
+  pokeLow: ["Noch {n} Leben, und DAMIT verbringst du deine Zeit? Ich bin gerührt. Wörtlich."],
+
   // ── High Tide: it sells beachwear and wears a Südwester ──────
   // {shell} comes without an article and can be of any gender.
   tideHello: [
