@@ -37,7 +37,7 @@ pub struct Match {
 pub struct Ranking {
     step: usize,
     g: Duel,
-    played: Option<u64>,
+    played: Option<Action>,
     moves: Vec<(Action, Search<Duel>)>,
 }
 
@@ -76,8 +76,19 @@ fn keys(keys: Keys) -> Vec<String> {
     names.map(|(name, _)| name.to_ascii_lowercase()).collect()
 }
 
-/// Name an action by what it does on this position.
+/// Name an action by what it does on this position. Moves that come to the
+/// same thing, such as playing either copy of a card, share an `id`.
 fn describe(g: &Duel, action: Action) -> Value {
+    let mut shown = detail(g, action);
+    shown["id"] = json!(name(g, action));
+    shown
+}
+
+fn name(g: &Duel, action: Action) -> String {
+    format!("{:x}", g.key(action))
+}
+
+fn detail(g: &Duel, action: Action) -> Value {
     let me = g.player(g.side);
     let target = |who: Option<Who>| {
         who.map(|who| {
@@ -305,7 +316,7 @@ impl Match {
     pub fn rank(&self, step: Option<usize>) -> Result<Ranking> {
         let step = step.unwrap_or(self.steps.len());
         let (g, played) = match self.steps.get(step) {
-            Some(s) => (s.before, Some(s.before.key(s.action))),
+            Some(s) => (s.before, Some(s.action)),
             None if step == self.steps.len() => (self.g, None),
             None => bail!("No such decision"),
         };
@@ -367,17 +378,16 @@ impl Ranking {
     /// Best first. Values are estimates that more iterations can still move, by
     /// more than their sampling noise suggests, so no margin is claimed.
     pub fn view(&self) -> Value {
-        let id = |key: u64| format!("{key:x}");
         let mut rows: Vec<_> = self.moves.iter().collect();
         rows.sort_by(|(_, a), (_, b)| b.value().total_cmp(&a.value()));
         let moves: Vec<_> = rows
             .iter()
             .map(|(action, search)| {
-                json!({"id": id(self.g.key(*action)), "action": describe(&self.g, *action),
+                json!({"id": name(&self.g, *action), "action": describe(&self.g, *action),
                     "value": search.value(), "visits": search.iterations()})
             })
             .collect();
-        json!({"step": self.step, "turn": self.g.turn, "played": self.played.map(id), "moves": moves})
+        json!({"step": self.step, "turn": self.g.turn, "played": self.played.map(|a| name(&self.g, a)), "moves": moves})
     }
 }
 
@@ -456,6 +466,11 @@ mod tests {
         };
         let mut before = rank(&game, None)?;
         assert!(before["played"].is_null());
+        let ids = |moves: &Value| -> std::collections::BTreeSet<String> {
+            let moves = moves.as_array().unwrap().iter();
+            moves.map(|m| m["id"].to_string()).collect()
+        };
+        assert_eq!(ids(&game.view()["actions"]), ids(&before["moves"]));
         let step = before["step"].as_u64().unwrap() as usize;
         game.play(0)?;
         let after = rank(&game, Some(step))?;
