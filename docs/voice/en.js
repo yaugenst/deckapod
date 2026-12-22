@@ -405,7 +405,7 @@ export const lines = {
   ],
   brawlTrade: ["Fine. {card} first. THEN the face.", "{unit}, that’s not a face. That’s {card}. …It’ll do."],
   // A unit of yours meets the bouncer, and leaves.
-  door: [
+  turnedAway: [
     "{card}? Not in those shoes.",
     "Name? {card}? Hm. Hmmm. No.",
     "{card} doesn’t look old enough to be in here.",

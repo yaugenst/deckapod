@@ -281,7 +281,7 @@ export function host(el, rig, bubble, { lib, find, hat, diary, style = "even" })
           add("yourCrowd", { n: view.you.board.length }, 0.4, "worried", "clack");
         if (c.keys.includes("guard")) add("yourWall", { card }, 0.3, "angry", "roll");
         if (c.kind === "unit" && c.cost === 1) add("yourTiny", { card }, 0.25, "smug", "shrug");
-        if (c.kind === "unit" && style === "bouncer") add("door", { card }, 0.36, "suspicious", "roll");
+        if (c.kind === "unit" && style === "bouncer") add("turnedAway", { card }, 0.36, "suspicious", "roll");
         if (c.kind === "unit") add("yourUnit", { card }, 0.2, "suspicious", "nod");
         else if (c.kind === "weapon") add("yourWeapon", { card }, 0.5, "worried", "cover");
         else add("yourSpell", { card, unit: staff[action.to?.id] }, 0.3, "suspicious", "roll");

@@ -435,7 +435,7 @@ export const lines = {
     "{unit}, das ist kein Gesicht. Das ist {card}. … Egal.",
   ],
   // A unit of yours meets the bouncer, and leaves.
-  door: [
+  turnedAway: [
     "{card}? Nicht mit DEN Schuhen.",
     "Name? {card}? Hm. Hmmm. Nee.",
     "{card}? Heute nur Stammgäste.",
