@@ -6,7 +6,7 @@
 <p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
 <p align="center"><strong><a href="https://yaugenst.github.io/deckapod/">Play in your browser</a></strong> · <a href="https://yaugenst.github.io/deckapod/Deckapod.zip">Download offline</a> · <a href="LICENSE">MIT license</a></p>
 
-**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
+**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
 
 You can misplay a hand once. The crab can misplay it 8,192 times and put error bars on it.
 
@@ -127,8 +127,9 @@ Every other language is one file in [docs/lang](docs/lang/) that maps the Englis
 
 1. List it in `languages` at the top of [text.js](docs/text.js), with `draft: true`.
 2. Create its file with the exports of [de.js](docs/lang/de.js). `letters` holds the corners of the court cards, so a German Jack shows a B.
-3. Run `npm run words fr` after a build. It prints every text without a translation, ready to paste, and every translation the site no longer uses.
-4. Open the site with `?lang=fr`. When it reads well, remove `draft` to offer it in the header and to browsers set to that language.
+3. Run `npm run words fr` after a build. It prints every text without a translation, ready to paste, every translation the site no longer uses, and every card whose text no longer fits.
+4. Give the crab a voice. Its lines are in [docs/voice](docs/voice/), one file per language, listed in [talk.js](docs/talk.js). Write new jokes instead of translating the old ones. There can be more or fewer of them, as long as it has something to say on every occasion.
+5. Open the site with `?lang=fr`. When it reads well, remove `draft` to offer it in the header and to browsers set to that language.
 
 A translation is a text with `{0}` for the first value. Where grammar needs more, use one text per plural form, such as `{ one, few, other }`, or a function of the values. Anything missing falls back to English. The text on the duel's cards comes from their effects, so a changed effect asks for a new translation instead of keeping a wrong one. `npm test` fails on a missing or outdated text, unless the language is still a draft.
 

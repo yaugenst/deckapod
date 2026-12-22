@@ -273,7 +273,7 @@ export const words = {
   "All the details": "Alle Regeln im Detail",
 
   // The duel: choosing decks
-  "Duel the crab": "Duell mit der Krabbe",
+  "Duel the crab": "Krabbenduell",
   "Build a board, protect your hero and take the crab from 30 health to zero.":
     "Bau deine Truppe auf, schütz deinen Helden und bring die Krabbe von 30 Leben auf null.",
   "You {0}, the crab {1}": "Du {0}, die Krabbe {1}",
@@ -319,7 +319,7 @@ export const words = {
   "Pick a glowing target. Escape cancels.": "Wähl ein leuchtendes Ziel. Escape bricht ab.",
   "Tap again to play it.": "Noch einmal tippen zum Ausspielen.",
   "Nothing left to do this turn.": "In diesem Zug geht nichts mehr.",
-  "Goes by {0}": "Hört auf den Namen {0}",
+  "Goes by {0}": "alias {0}",
   "{0}, costs {1}, {2} attack, {3} health.": "{0}, kostet {1}, {2} Angriff, {3} Leben.",
   "{0}, costs {1}.": "{0}, kostet {1}.",
   "You, {0} health, {1} armor": "Du, {0} Leben, {1} Rüstung",
