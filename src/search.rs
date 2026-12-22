@@ -78,6 +78,8 @@ pub struct Search<G: Game> {
     only: Option<u64>,
     nodes: Vec<Node>,
     rng: StdRng,
+    /// Separate from `rng`, so searches with one seed meet the same deals.
+    deals: StdRng,
     path: Vec<u32>,
     actions: Vec<G::Action>,
     odds: Vec<f32>,
@@ -138,6 +140,7 @@ impl<G: Game> Search<G> {
                 total: 0.,
             }],
             rng: StdRng::seed_from_u64(seed),
+            deals: StdRng::seed_from_u64(!seed),
             path: vec![],
             actions: vec![],
             odds: vec![],
@@ -147,7 +150,8 @@ impl<G: Game> Search<G> {
     }
 
     /// Judge a single first move. Comparing two moves this way is fairer than
-    /// reading `lines`, where a move that looked bad was barely explored.
+    /// reading `lines`, where a move that looked bad was barely explored. Give
+    /// both the same seed and they are judged on the same hidden cards.
     pub fn committed(
         root: G,
         seat: usize,
@@ -178,7 +182,7 @@ impl<G: Game> Search<G> {
 
     fn iterate(&mut self) {
         let mut game = self.root.clone();
-        game.redeal(self.seat, &mut self.rng);
+        game.redeal(self.seat, &mut self.deals);
         let mut at = 0;
         self.path.clear();
         self.path.push(at);
@@ -280,6 +284,13 @@ impl<G: Game> Search<G> {
 
     pub fn iterations(&self) -> u32 {
         self.nodes[0].visits
+    }
+
+    /// Mean result over all iterations for the deciding seat, from 0 to 1. For
+    /// a committed search this is what its move is worth.
+    pub fn value(&self) -> f64 {
+        let root = &self.nodes[0];
+        root.total / f64::from(root.visits.max(1))
     }
 
     /// The moves available now, most trusted first.
