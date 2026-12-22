@@ -6,10 +6,8 @@ use rand::{Rng, rngs::StdRng, seq::SliceRandom};
 
 /// Estimated advantage in log-odds per unit of each feature in `measure`.
 /// Fitted to self-play results by `deckapod duel tune`.
-pub(super) const WEIGHTS: [f32; FEATURES] = [
-    0.030, 0.35, 0.085, 0.055, 0.10, 0.020, 0.05, 0.20, 0.04, 0.22, 0.05, 0.12, 0.0, 0.10,
-];
-pub const FEATURES: usize = 14;
+pub(super) const WEIGHTS: [f32; FEATURES] = [0.0649,-0.0918,0.0447,0.0698,-0.2675,0.0651,0.0497,0.4159,-0.0013,0.2842,0.6183,0.1358,-0.146,0.0646,0.7708,-0.03];
+pub const FEATURES: usize = 16;
 
 /// One side's features. The estimate uses the difference between the sides.
 fn measure(g: &Duel, seat: u8) -> [f32; FEATURES] {
@@ -48,6 +46,10 @@ fn measure(g: &Duel, seat: u8) -> [f32; FEATURES] {
     f[9] = p.hand.len() as f32;
     f[10] = f32::from(p.crystals);
     f[12] = f32::from(u8::from(g.side == seat));
+    // How much of the enemy's remaining life this board threatens per turn.
+    let rival = f32::from(g.player(1 - seat).effective().max(1));
+    f[14] = (f[2] / rival).min(1.5);
+    f[15] = f32::from(u8::from(f[2] >= rival));
     f
 }
 

@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use serde_json::{Value, json};
 use std::time::Instant;
 
-/// "random", "instinct" or an iteration count, optionally "N/explore/horizon".
+/// "random", "instinct" or an iteration count, optionally "N/explore/horizon/focus".
 fn bot(name: &str) -> Result<Bot> {
     Ok(match name {
         "random" => Bot::Random,
@@ -31,6 +31,9 @@ fn bot(name: &str) -> Result<Bot> {
             }
             if let Some(x) = parts.next() {
                 settings.horizon = x.parse()?;
+            }
+            if let Some(x) = parts.next() {
+                settings.focus = x.parse()?;
             }
             Bot::Search(n, settings)
         }

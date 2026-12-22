@@ -35,12 +35,15 @@ pub struct Settings {
     pub explore: f32,
     /// How many turns to play out by instinct before estimating the result.
     pub horizon: u32,
+    /// How strictly playouts follow instinct. Zero plays at random.
+    pub focus: f32,
 }
 impl Default for Settings {
     fn default() -> Self {
         Self {
             explore: 1.2,
-            horizon: 2,
+            horizon: 6,
+            focus: 1.,
         }
     }
 }
@@ -96,11 +99,15 @@ fn softmax(odds: &mut [f32]) {
 pub fn instinctive<G: Game>(
     game: &G,
     actions: &[G::Action],
+    focus: f32,
     odds: &mut Vec<f32>,
     rng: &mut StdRng,
 ) -> usize {
     odds.clear();
     game.instinct(actions, odds);
+    for x in odds.iter_mut() {
+        *x *= focus;
+    }
     softmax(odds);
     let mut left: f32 = rng.random();
     for (i, p) in odds.iter().enumerate() {
@@ -186,7 +193,13 @@ impl<G: Game> Search<G> {
         while game.actor().is_some() && game.clock() < end {
             self.actions.clear();
             game.actions(&mut self.actions);
-            let i = instinctive(&game, &self.actions, &mut self.odds, &mut self.rng);
+            let i = instinctive(
+                &game,
+                &self.actions,
+                self.settings.focus,
+                &mut self.odds,
+                &mut self.rng,
+            );
             game.apply(self.actions[i]);
         }
         self.scores.clear();
