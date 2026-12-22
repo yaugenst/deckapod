@@ -9,6 +9,7 @@ const costumes = {
   draw: ["cowboy"],
   blackjack: ["cousin"],
   cribbage: ["knit"],
+  hearthstone: ["mage", "warrior", "priest", "druid", "shaman", "paladin", "hunter", "rogue", "warlock"],
 };
 let greeted = false;
 

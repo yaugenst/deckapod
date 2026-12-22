@@ -279,8 +279,9 @@ export function mount(root, { ask, house = tide }) {
     const form = $("form");
     const dress = () => {
       const theirs = lib.decks[form.elements.theirs.value];
-      small[0].wear(theirs?.id);
-      sea.tint(theirs?.id ?? "sea");
+      const its = theirs?.crew ?? theirs?.id;
+      small[0].wear(its);
+      sea.tint(its ?? "sea");
     };
     const list = () => {
       const d = lib.decks[form.elements.mine?.value];
@@ -358,7 +359,7 @@ export function mount(root, { ask, house = tide }) {
 
   // Set the table once. A match only ever changes what lies on it.
   function sit() {
-    const its = lib.decks[view.crab.deck].id;
+    const its = crewOf(view.crab);
     sea.tint(its);
     root.innerHTML = `<div class="den">
       <div class="den-bar"><h1 tabindex="-1">${house.title}</h1><button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div>

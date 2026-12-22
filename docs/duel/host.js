@@ -89,7 +89,11 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
     return true;
   }
   // Everyone it plays gets a name, and nobody shares one with the recently dead.
-  function hire({ board }) {
+  function hire({ board }, events = []) {
+    // Whatever one of them is turned into, it is still the same Wendy.
+    events.forEach(({ event, unit }, i) => {
+      if (event === "transform" && staff[unit]) staff[events[i + 1].unit] = staff[unit];
+    });
     for (const { id } of board) {
       if (staff[id]) continue;
       const taken = new Set([...past.lost, ...mourned, ...Object.values(staff)]);
@@ -115,6 +119,9 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
   const takes = {
     fall(m) {
       const words = { turns: m.turns > 1 ? m.turns : undefined, kills: m.kills > 1 ? m.kills : undefined };
+      // One that you had taken from it.
+      if (m.unit.seat === YOU && staff[m.unit.id])
+        return ["poachedFall", { unit: staff[m.unit.id] }, "sad", undefined, 3000];
       if (m.unit.seat === YOU)
         return ["yourFall", { ...words, card: name(m.unit.card), unit: staff[m.by?.id] }, "happy", "clack"];
       const unit = staff[m.unit.id];
@@ -195,6 +202,8 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
       const found = takes[m.kind]?.(m);
       if (!found) continue;
       const [occasion, words, mood, gesture, ms] = found;
+      // Your secrets lie face down for the crab, too.
+      if (seen.you.secrets.some((card) => Object.values(words).includes(name(card)))) continue;
       if (!shown) feel(mood, gesture, ms);
       if (remark(occasion, words, m.weight)) return true;
       shown = true;
@@ -231,9 +240,34 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
     const { type } = action;
     const c = lib.cards[action.card];
     const card = name(action.card);
+    const all = (kind) => events.filter((e) => e.event === kind);
     const at = (who) => events.reduce((n, e) => n + (e.event === "damage" && e.to === who ? e.n : 0), 0);
-    const died = events.filter((e) => e.event === "death");
+    const died = all("death");
+    const mine = (id) => before.crab.board.some((u) => u.id === id) && staff[id];
+    const cardOf = (id) => name(before.you.board.find((u) => u.id === id)?.card);
+    for (const e of all("reveal"))
+      if (e.seat === YOU) add("sprung", { card: name(e.card) }, 0.75, "shocked", "jump");
+      else add("trap", { card: name(e.card) }, 0.75, "gloating", "dance");
+    for (const { seat: to, unit } of all("steal"))
+      if (to === YOU) add("poached", { unit: staff[unit] }, 0.85, "sad", "cover");
+      else add("adopted", { unit: staff[unit], card: cardOf(unit) }, 0.8, "happy", "bow");
+    events.forEach(({ event, unit }, i) => {
+      if (event !== "transform") return;
+      const into = name(events[i + 1].card);
+      if (mine(unit)) add("sheep", { unit: staff[unit], card: into }, 0.75, "shocked", "cover");
+      else if (cardOf(unit)) add("yourSheep", { card: cardOf(unit), into }, 0.6, "gloating", "wink");
+    });
     if (seat === YOU) {
+      for (const [kind, about, mood, gesture] of [
+        ["return", "sentBack", "shocked", "shrug"],
+        ["silence", "silenced", "angry", "slam"],
+        ["freeze", "chilled", "angry", "roll"],
+      ])
+        for (const { unit } of all(kind))
+          if (mine(unit)) add(about, { unit: staff[unit] }, 0.5, mood, gesture);
+      for (const e of all("discard"))
+        if (e.seat === YOU) add("yourDiscard", { card: name(e.card) }, 0.45, "suspicious", "peek");
+      if (all("hide").length) add("yourSecret", {}, 0.6, "suspicious", "peek");
       if (type === "play" && c) {
         played.push(card);
         copies[card] = (copies[card] ?? 0) + 1;
@@ -245,13 +279,18 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
         if (c.keys.includes("guard")) add("yourWall", { card }, 0.3, "angry", "roll");
         if (c.kind === "unit" && c.cost === 1) add("yourTiny", { card }, 0.25, "smug", "shrug");
         if (c.kind === "unit") add("yourUnit", { card }, 0.2, "suspicious", "nod");
+        else if (c.kind === "weapon") add("yourWeapon", { card }, 0.5, "worried", "cover");
         else add("yourSpell", { card, unit: staff[action.to?.id] }, 0.3, "suspicious", "roll");
       }
       if (type === "power" && ++powered > 2)
         add("yourHabit", { card, n: powered }, 0.35, "suspicious", "roll");
       if (type === "attack" && at("h1")) {
         const words = { card: name(action.from.card), n: at("h1"), health: view.crab.health };
-        if (words.n >= 4) add("bitten", words, 0.4, "angry", "hurt");
+        const old = staff[action.from.id];
+        if (old) add("betrayed", { unit: old, n: words.n }, 0.7, "sad", "hurt");
+        else if (action.from.id === "h0")
+          add("slapped", { n: words.n, card: name(before.you.weapon?.card) }, 0.5, "shocked", "hurt");
+        else if (words.n >= 4) add("bitten", words, 0.4, "angry", "hurt");
         else if (words.n === 1) add("tickled", words, 0.35, "gloating", "shrug");
       }
       if (type === "end") {
@@ -262,7 +301,9 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
       return list;
     }
     const unit = staff[action.from?.id];
-    if (type === "play" && c?.kind === "unit") {
+    if (all("hide").length) add("secret", {}, 0.6, "smug", "roll");
+    if (type === "play" && c?.kind === "weapon") add("armed", { card }, 0.5, "gloating", "slam");
+    else if (type === "play" && c?.kind === "unit") {
       const id = events.find((e) => e.event === "summon" && e.card === action.card)?.unit;
       const words = { unit: staff[id], card, n: view.crab.board.length };
       if (c.cost >= 7) add("meetBig", words, 0.5, "gloating", "bow");
@@ -272,7 +313,9 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
     if (type === "attack") {
       const n = at("h0");
       const served = view.crab.board.find((u) => u.id === action.from.id);
-      if (n >= 3) add("bite", { unit, n, health: view.you.health }, 0.35, "gloating", "clack");
+      if (n && action.from.id === "h1")
+        add("swung", { n, card: name(before.crab.weapon?.card) }, 0.5, "gloating", "dance");
+      else if (n >= 3) add("bite", { unit, n, health: view.you.health }, 0.35, "gloating", "clack");
       const prey = died.find((e) => e.unit === action.to?.id);
       if (prey && served) add("kill", { unit, card: name(prey.card) }, 0.35, "happy", "clack");
     }
@@ -307,11 +350,15 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
       settle(view);
       if (resumed) return feel("happy", "nod");
       const { last, streak, tab, killer, you, crab: its, lost, cheated } = past;
-      const deck = lib.decks[view.you.deck].id;
-      const about = `your${deck[0].toUpperCase()}${deck.slice(1)}`;
+      // Our own decks are characters. Of others it knows the class.
+      const [yourDeck, itsDeck] = [view.you, view.crab].map(({ deck }) => {
+        const { id, hero } = lib.decks[deck];
+        return hero ? hero[0] + hero.slice(1).toLowerCase() : id[0].toUpperCase() + id.slice(1);
+      });
       const openings = ["hello"];
       if (view.you.deck === view.crab.deck) openings.push("mirror", "mirror");
-      else if (script[about]) openings.push(about);
+      else openings.push(`your${yourDeck}`);
+      if (script[`as${itsDeck}`]) openings.push(`as${itsDeck}`);
       if (you + its) {
         if (last === "you") openings.push("beaten", "beaten", ...(streak > 1 ? ["beatenAgain"] : []));
         if (last === "crab") openings.push("winner", "winner");
@@ -326,7 +373,7 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
     brace(step) {
       stopThinking();
       asleep = wake();
-      hire(step.view.crab);
+      hire(step.view.crab, step.events);
       // Before it settles an old score, it says so.
       if (step.seat !== YOU && grudge && step.action?.to?.id === grudge.id)
         take([{ kind: "revenge", ...grudge, weight: 0.8 }]);

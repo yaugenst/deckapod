@@ -1579,14 +1579,30 @@ body[data-scene="duel"] main {
     margin-bottom: -22px;
   }
   .theirs {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-bottom: 12px;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 4px 0;
+    padding-bottom: 8px;
   }
+  .theirs .arms,
+  .theirs .mana {
+    grid-column: 1 / -1;
+  }
+  .theirs .arms:empty,
   .theirs .who,
-  .mana i,
+  .mana i + i,
   .far .pile {
     display: none;
+  }
+  /* One crystal stands for all of them. */
+  .mana i {
+    background: linear-gradient(120deg, #c5e6ff 30%, #3f94ff 32%);
+  }
+  .armor {
+    width: 38px;
+    height: 42px;
+    margin-left: -14px;
   }
   .heart {
     width: 52px;
@@ -1727,7 +1743,11 @@ body[data-scene="duel"] main {
   position: absolute;
   bottom: 100%;
   left: 78px;
+  gap: 3px;
   margin: 0 0 8px;
+}
+.ours .secret + .secret {
+  margin-left: -14px;
 }
 .weapon {
   position: relative;
