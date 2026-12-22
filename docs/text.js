@@ -85,6 +85,9 @@ function match(text) {
 /** A text the engine or the worker wrote, already filled in. */
 export const translate = (text) => match(text) ?? find(sentences, text) ?? text;
 
+/** Some engine texts are translated sentence by sentence. A sentence can start with a number. */
+export const sentencesOf = (text) => text.split(/(?<=[.!?]) (?=[A-Z+×−\d])/);
+
 // index.html carries its English. The longest piece with a translation wins, so
 // a paragraph with a link inside can be translated as a whole.
 const squeeze = (text) => text.replace(/\s+/g, " ").trim();

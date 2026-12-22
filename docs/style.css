@@ -715,6 +715,9 @@ header {
 .table-maumau .fan {
   --felt: #c98a22;
 }
+.table-tide .fan {
+  --felt: #2f7fa8;
+}
 .table-blackjack .fan {
   --felt: #22527f;
 }
@@ -1554,7 +1557,7 @@ button.card[aria-pressed="true"]:hover {
 }
 /* Search estimates look softer than counted deals. */
 .soft .bar :nth-child(2),
-.soft .legend :nth-child(2) {
+.legend :empty {
   display: none;
 }
 .soft .bar {

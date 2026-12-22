@@ -155,6 +155,69 @@ async function duel(page, fits) {
   if (await end.count()) await page.locator("#stage .winner").waitFor();
 }
 
+// Beat a tide with the moves the analysis likes, shop, then lose on purpose.
+async function highTide(page, fits) {
+  const idle = page.locator(".tide:not(.busy)");
+  const cards = page.locator(".ht-hand [data-card]");
+  const stall = page.locator(".ht-wares");
+  const end = page.locator(".ht-end");
+  // A click on the table while a hand is counted hurries it along.
+  const counted = async () => {
+    await page.locator(".ht-count").click();
+    await idle.waitFor({ timeout: 30000 });
+  };
+  await page.locator(".tide .lounge").waitFor();
+  await fits();
+  await page.locator("[name=level]").first().check({ force: true });
+  await page.locator(".duel-setup [type=submit]").click();
+  await cards.nth(7).waitFor();
+  await fits();
+
+  // A sixth card stays where it is. The sum of the picked ones shows at once.
+  for (let i = 0; i < 6; i++) await cards.nth(i).click();
+  assert.equal(await page.locator(".ht-hand [aria-pressed=true]").count(), 5);
+  await page.locator(".ht-sum:not(.empty)").waitFor();
+  await page.locator("[data-do=discard]").click();
+  await idle.waitFor();
+  assert.equal(await cards.count(), 8);
+
+  await page.locator("#stage [data-early]").check();
+  for (let moves = 0; !(await stall.count()); moves++) {
+    assert(moves < 8 && !(await end.count()), "The best moves did not beat the first tide");
+    await page.locator("#stage .winner > [aria-expanded=false]").click();
+    await page.locator("#stage .winner [data-act=play]").click();
+    if (await page.locator(".tide.busy .ht-sand [data-card]").count()) await counted();
+    await idle.waitFor({ timeout: 30000 });
+  }
+  await fits();
+  const purse = page.locator(".ht-money b");
+  const pearls = await purse.textContent();
+  await page.locator("[data-buy]:enabled").first().click();
+  await page.waitForFunction((was) => document.querySelector(".ht-money b").textContent !== was, pearls);
+  await fits();
+
+  // A reload brings back the same table.
+  const table = async () => [await page.locator(".ht-side").innerText(), await stall.innerText()];
+  await idle.waitFor();
+  const before = await table();
+  await page.reload();
+  await page.locator("[data-do=resume]").click();
+  await stall.waitFor();
+  assert.deepEqual(await table(), before);
+  await page.locator("[data-do=leave]").click();
+  for (let hands = 0; !(await end.count()); hands++) {
+    assert(hands < 5, "Single cards beat a tide");
+    await cards.last().click();
+    await page.locator("[data-do=play]:enabled").click();
+    await counted();
+  }
+  // The crab plays on until it is done, and only then somebody has won.
+  await end.locator("[role=status]", { hasText: /You win|wins/ }).waitFor({ timeout: 30000 });
+  await fits();
+  await page.locator("[data-do=again]").click();
+  await cards.nth(7).waitFor();
+}
+
 const docs = new URL("../docs/", import.meta.url);
 const base = "https://example.test/deckapod/";
 const assets = new Set(readdirSync(docs, { recursive: true }));
@@ -183,8 +246,8 @@ try {
     assert.equal(await page.locator("#analysis .winner").count(), 1);
     assert.equal(await page.locator("#error").isVisible(), false);
   };
-  const fits = async () => {
-    const wide = await page.evaluate(() => {
+  const fits = async (at = page) => {
+    const wide = await at.evaluate(() => {
       if (document.documentElement.scrollWidth <= innerWidth) return [];
       const past = (el) => el.getBoundingClientRect().right > innerWidth + 1;
       const found = [...document.querySelectorAll("body *")].filter(past);
@@ -192,7 +255,7 @@ try {
     });
     assert.deepEqual(wide, [], "Page is too wide");
     // Every crab on the page needs its own ids, or its eyelids lose their shape.
-    const ids = await page.locator("[id]").evaluateAll((all) => all.map(({ id }) => id));
+    const ids = await at.locator("[id]").evaluateAll((all) => all.map(({ id }) => id));
     assert.deepEqual(
       ids.filter((id, i) => ids.indexOf(id) !== i),
       [],
@@ -262,6 +325,17 @@ try {
   await table.locator("#sound [data-sound=effects]").click();
   await table.locator("#sound [data-sound=effects][aria-pressed=false]").waitFor();
   await table.close();
+
+  // High Tide on a phone, with the same luck every time.
+  const beach = await context.newPage();
+  beach.on("pageerror", (e) => failures.push(e.message));
+  await beach.setViewportSize({ width: 390, height: 844 });
+  await beach.addInitScript(() => {
+    Math.random = () => 0.25;
+  });
+  await beach.goto(`${base}#tide`);
+  await highTide(beach, () => fits(beach));
+  await beach.close();
 
   // Play first and compare after, or take the move back and compare before.
   await settled();
@@ -410,6 +484,9 @@ try {
   await page.goto(`${offline}#maumau`);
   await page.locator(".mm-hand .card").nth(4).waitFor();
   await page.locator("#stage .rig svg").waitFor();
+  await page.goto(`${offline}#tide`);
+  await page.locator(".duel-setup [type=submit]").click();
+  await page.locator(".ht-hand .card").nth(7).waitFor();
   await page.goto(`${offline}#draw`);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();

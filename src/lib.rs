@@ -6,6 +6,7 @@ mod engine;
 pub mod import;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod learn;
+mod list;
 mod opening;
 mod plans;
 mod policy;
@@ -15,6 +16,7 @@ pub mod search;
 mod selfplay;
 mod study;
 mod table;
+pub mod tide;
 pub use study::Study;
 pub mod classic;
 pub mod duel;

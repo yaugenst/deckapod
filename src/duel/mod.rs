@@ -10,7 +10,6 @@ pub mod import;
 pub mod lab;
 #[cfg(not(target_arch = "wasm32"))]
 mod learn;
-mod list;
 mod moments;
 mod reader;
 mod rules;
@@ -25,11 +24,11 @@ mod web;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use learn::batch;
 
+use crate::list::List;
 use cards::{
     Amount, Aura, CardId, Deck, Def, Effect, Filter, Group, Keys, Kind, Library, Measure, Mode,
     Target,
 };
-use list::List;
 use rand::{
     Rng, RngCore,
     seq::{IndexedRandom, SliceRandom},

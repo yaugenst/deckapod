@@ -777,6 +777,195 @@ export const lines = {
     "Jetzt reicht’s, die Ohren kommen ab. … Nein. Nein, ich brauche sie.",
   ],
 
+  // ── High Tide: it sells beachwear and wears a Südwester ──────
+  // {shell} comes without an article and can be of any gender.
+  tideHello: [
+    "Moin. Macht drei Perlen Kurtaxe. Nein? War einen Versuch wert.",
+    "Gleiche Karten für uns beide. Aber ICH habe eine Baugenehmigung.",
+    "Das Meer nimmt alles. Außer Muscheln. Die nehme ich.",
+    "Ich habe noch nie eine Burg verloren. Manchmal ziehen sie um. Nach unten.",
+  ],
+  tideBack: [
+    "Flut {n}. Dein Handtuch lag noch da. Jetzt liegt meins drauf.",
+    "Du bist mitten in Flut {n} gegangen. Das Meer hat geklingelt. Mehrmals.",
+  ],
+  tideOneHand: [
+    "{n}. Mit EINEM Blatt. Und was mache ich jetzt mit dem ganzen Feierabend?",
+    "{kind}, {n}, fertig. Ich hatte STULLEN geschmiert für diese Flut.",
+    "Ein Blatt?! Das Meer hatte noch nicht mal die Badekappe auf!",
+  ],
+  tideRecord: [
+    "{n}?! So viele Stellen hat meine Kasse gar nicht!",
+    "{n}. Das hat hier noch niemand hingelegt. Günther, schließ die guten Muscheln weg.",
+  ],
+  tideClose: [
+    "Mit dem LETZTEN Blatt. Deine Schaufel stand schon bei den Kleinanzeigen!",
+    "Auf den letzten Drücker! Ich musste mich setzen. Ich KANN gar nicht sitzen!",
+    "Das war knapp. Die Beileidskarte war schon frankiert.",
+  ],
+  tideTiny: [
+    "{n}. Das Meer hat kurz hochgeguckt. Und weitergegessen.",
+    "{n} Punkte. Da hat mein Strandkorb mehr. Und der steht in Flensburg.",
+    "{kind}. {n}. Soll ich die Wasserwacht rufen, oder war das Absicht?",
+  ],
+  tideNeed: [
+    "Ein Blatt noch, und es fehlen {n}. Schwimmflügel wären im Angebot.",
+    "Noch {n}, noch ein Blatt. Ich bin ganz ruhig. Ist ja nicht MEINE Burg.",
+  ],
+  tideStale: ["Kennt der Fisch schon. Der Fisch schreibt jetzt eine Rezension. Ein Stern."],
+  tideChain: [
+    "{n} Sachen auf einmal! Hat das jemand angemeldet?!",
+    "Ding, ding, ding, {n}-mal. Gleich klopft Frau Möller von oben. Moment. Oben ist WASSER.",
+  ],
+  tideShatter: [
+    "Glas. Am Strand. Und wer hat hier zehn nackte Füße? ICH.",
+    "Scherben bringen Glück. Mir. Dir bringen sie den Besen.",
+  ],
+  tideAte: [
+    "Die Mondschnecke hat {shell} gefressen. Umtausch nur unverdaut.",
+    "{shell}? WEG? Die Schnecke sagt, sie war’s nicht. Mit vollem Mund.",
+  ],
+  tideBurst: ["Plopp. Zwei Jahre Gewährleistung. Außer bei Plopp."],
+  tideCrabLost: [
+    "Flut {n}. Ich bin nicht untergegangen. Ich wohne jetzt im Souterrain.",
+    "Meine Burg ist weg. Flut {n}. Das war ein geplanter Rückbau. Mit Fördermitteln.",
+    "Abgesoffen. In Flut {n}. Als KRABBE. Kein Wort zu Mutti.",
+  ],
+  tideCrabAhead: [
+    "Ich hatte noch {n} Blätter übrig. Damit fächle ich mir jetzt Luft zu. Siehst du? Luft.",
+    "{n} Blätter übrig, bei mir drüben. Ich sag’s nur fürs Protokoll.",
+  ],
+  tideYouAhead: [
+    "Weniger Blätter als ich? Ich habe SCHEREN. Dafür gibt’s Zeitzuschlag.",
+    "Schneller als ich. Soso. Akkordarbeit ist hier verboten, sagt der Betriebsrat.",
+  ],
+  tideBuy: [
+    "Einmal {shell}, macht {n}. Tüte kostet extra.",
+    "{shell}! Kaum bewohnt. Der Auszug war … spontan.",
+    "Gute Wahl. Halt’s ans Ohr. Das Rauschen ist meine Kasse.",
+    "{shell}, handverlesen. Also, ich bin heute früh draufgetreten.",
+  ],
+  buyHermit: [
+    "Halt, da WOHNT wer! Das ist mein Cousin! … Acht Perlen? Nimm ihn mit.",
+    "Den Einsiedler? Der schuldet mir drei Monatsmieten! Jetzt schuldest DU sie mir.",
+  ],
+  buyBarnacle: ["Seepocken. Sehr anhänglich. Ich hatte mal EINE."],
+  tideStar: [
+    "{kind} hat jetzt einen Stern. Mein Restaurant wartet seit zwölf Jahren.",
+    "Ein Seestern. Fünf Arme, und beim Umzug hat er Rücken.",
+  ],
+  tideBottle: [
+    "Nicht trinken. Auf die Karte kippen. Das Pfand gehört MIR.",
+    "Hausmarke. Hat Mutti abgefüllt. Beim Öffnen bitte Abstand halten.",
+  ],
+  tideBroke: [
+    "Pleite! Willkommen im Club. Der Club kostet Eintritt.",
+    "Null Perlen. Eben warst du noch meine liebste Kundschaft. Wer bist du?",
+  ],
+  tideSell: [
+    "{n} für {shell}. Steht gleich wieder im Regal, dreimal so teuer. Das ist Einzelhandel.",
+    "{shell} nehme ich zurück. Da sind Fingerabdrücke drauf. Also: Vintage.",
+  ],
+  tideReroll: [
+    "{n}-mal geguckt, nichts gekauft. Das ist eine BUDE, kein Museum. Das Museum hat Garderobe.",
+    "Schon {n}-mal umgeräumt. Ich habe Rücken. Ich BESTEHE aus Rücken.",
+  ],
+  tideNothing: [
+    "Nichts? GAR NICHTS? Die habe ich alle poliert! Mit SPUCKE!",
+    "Nur gucken. Ja, ja. Das sagt das Meer auch immer.",
+  ],
+  tideRich: [
+    "{n} Perlen, und damit gehst du RAUS? Bei dem Wetter?",
+    "Du hast {n} Perlen. Ich höre sie klimpern. Ich schlafe nicht mehr.",
+  ],
+  tideOffer: [
+    "{shell}, nur {n} Perlen! Die anderen bitte nicht ansehen. Die sind Deko.",
+    "Siehst du das da? {shell}. Vom Laster gefallen. Der Laster war ein Schiff.",
+    "{shell}. Für dich {n} Perlen. Für den Hummer eine Million.",
+  ],
+  tideNight: [
+    "Nacht {n}. Das Wasser wird kälter, und mein Südwester hat ein Loch.",
+    "Nacht {n}. Ab jetzt gilt der Nachtzuschlag. Für mich.",
+  ],
+  tideSheet: [
+    "Der Zettel hatte eine bessere Idee. Der Zettel hat IMMER eine bessere Idee.",
+    "Oh. Der Zettel hat gerade geseufzt. Ganz leise. Aus Papier.",
+  ],
+  // The end. {mine} is how many tides you beat and {theirs} how many it did.
+  tideAll: [
+    "Alle. ALLE! Das Meer hat gekündigt! Fristlos!",
+    "Du hast das MEER geschlagen. Da WOHNE ich! Was sage ich denn jetzt meinem Vermieter?!",
+  ],
+  tideLost: [
+    "{mine} zu {theirs}. Ich möchte sofort die Geschäftsleitung vom Mond sprechen.",
+    "Deine Burg stand länger. Eine Burg aus DRECK. Ich gehe nach Hause.",
+  ],
+  tideWon: [
+    "{theirs} zu {mine} fürs Haus! Das Haus steht unter Wasser, aber es STEHT!",
+    "Das war eine schöne Burg. Jetzt ist es Suppe. Die Suppe geht aufs Haus!",
+  ],
+  tideEven: ["Je {mine}. Zusammen baden gegangen. Andere buchen so was."],
+  pokeShell: [
+    "Pieks doch mal {shell}. Da kommt nichts zurück. Von mir schon.",
+    "Die Ware liegt da drüben. {shell}, zum Beispiel. Das hier ist die Geschäftsleitung.",
+  ],
+  pokeRain: [
+    "Das ist Ölzeug. Da perlt alles ab. Auch du.",
+    "Berühren verboten. Steht auf dem Schild. Das Schild hat der Wind.",
+  ],
+  pokePurse: ["Du hast {n} Perlen in der Tasche und piekst die KASSE?"],
+
+  // The guests, before the third tide of a night. It knows all of them.
+  guestSquid: [
+    "Der Kalmar! Gib ihm nicht die Hand. Sonst schüttelst du bis Dienstag.",
+    "Versteck die guten Karten. Wenn der Kalmar lacht, läuft er aus.",
+  ],
+  guestJellyfish: [
+    "Die Qualle. Kein Hirn, kein Rückgrat, hat den Adel abgeschafft.",
+    "Vorsicht, die Qualle. Könige sind ihr egal. Ihr ist alles egal. Sie ist WASSER.",
+  ],
+  guestWhale: [
+    "Der Wal geht baden. Behalt den Pegel im Auge. DEN da.",
+    "Ich hatte dem Wal gesagt: ein Glas. Er hat den Hafen genommen.",
+  ],
+  guestOctopus: [
+    "Der Oktopus hält nur mal kurz deine Karten. So fängt es an.",
+    "Acht Arme, und die Tür musste trotzdem ICH aufhalten.",
+  ],
+  guestEel: [
+    "Der Aal hat’s eilig. Also hast du’s auch eilig. Ein Blatt weniger, und weg ist er.",
+    "Der Aal. Windet sich aus allem raus. Jetzt auch aus deinem letzten Blatt.",
+  ],
+  guestTurtle: [
+    "Die Schildkröte wirft nichts weg. Du also auch nicht. Da steht noch ein Röhrenfernseher.",
+    "Abwerfen ist heute nicht. Die Schildkröte ist zweihundert und trennt Müll.",
+  ],
+  guestGull: [
+    "KARTEN FESTHALTEN! Die Möwe! Auf Norderney hat sie mir ein Brötchen geklaut. Und Onkel Heinz!",
+    "Die Möwe. Zwei Karten pro Besuch. Sie nennt das ‚Pommes‘.",
+  ],
+  guestParrotfish: [
+    "Der Papageifisch hasst Wiederholungen. Der Papageifisch hasst Wiederholungen. … Jetzt ist er sauer.",
+    "Jedes Blatt nur einmal. Der Papageifisch hat deswegen schon den Fernseher abgemeldet.",
+  ],
+  guestWalrus: [
+    "Das Walross will fünf Karten. Jedes Mal. Bei DEN Zähnen frage ich nicht nach.",
+    "Fünf Karten fürs Walross. Bei vier ruft es den Kellner. ICH bin der Kellner.",
+  ],
+  guestShark: [
+    "Der Kredithai. Eine Perle pro Karte. Der hat bei MIR gelernt.",
+    "Lächle den Kredithai an. Aber zeig nicht mehr Zähne als er. Gut. Das schafft auch keiner.",
+  ],
+  guestStingray: [
+    "Der Stachelrochen halbiert alles. War auf Kindergeburtstagen sehr beliebt. Einmal.",
+    "Halbe Punkte, halber Mult. Beim Bezahlen macht der Stachelrochen das genauso.",
+  ],
+  guestLobster: [
+    "Der Hummer. In MEINEM Priel. Mach ihn fertig, dann gibt’s Muscheln zum halben Pr– nein. Aber mach ihn FERTIG!",
+    "DER. Kneift dir die Muscheln zu. Das ist MEIN Kniff! Den hat er von MIR!",
+    "Der Hummer ist da. Ich zittere nicht. Der Hut zittert. Ersäuf ihn. Geht nicht. VERSUCH’S.",
+  ],
+
   // ── Five-card draw: it has seen one western ──────────────────
   // {mine} is the crab’s hand and {yours} is yours.
   drawHello: [

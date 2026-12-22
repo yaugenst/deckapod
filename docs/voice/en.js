@@ -709,6 +709,190 @@ export const lines = {
     "That’s it, the ears come off. …No. No, I need them.",
   ],
 
+  // ── High Tide: it runs the stall, in a rain hat ──────────────
+  // {n} is a number of points, pearls, hands or tides. {kind} is a poker hand and
+  // {shell} one of the shells it sells.
+  tideHello: [
+    "Beachfront casino, they said. Great location, they said.",
+    "Same cards for you and me. My castle has a better view.",
+    "The sea comes in at every table. I just sell the shells.",
+    "I drowned once. Worst Tuesday of my life. Let’s go!",
+  ],
+  tideBack: [
+    "Tide {n}. I kept your bucket. I also used your bucket.",
+    "You left during tide {n}. The sea did NOT wait politely.",
+  ],
+  tideOneHand: [
+    "{n}. In ONE hand. What do I do with the other three? Wave?",
+    "{kind}, {n}, done. I’d packed SANDWICHES for this tide.",
+    "One hand?! The sea hadn’t even taken its shoes off!",
+  ],
+  tideRecord: [
+    "{n}?! I don’t have enough legs to count to {n}!",
+    "{n}. That’s the biggest hand I’ve seen here. I’m hiding the good shells.",
+  ],
+  tideClose: [
+    "On the LAST hand. I’d already sold your bucket!",
+    "Your last hand! My heart! I have three! ALL THREE HURT!",
+    "So close. I had my little ‘closed’ sign out and everything.",
+  ],
+  tideTiny: [
+    "{n}. The sea saw that. The sea is laughing.",
+    "{n} points. I’ve sneezed bigger sandcastles.",
+    "{kind}. {n}. Was that a hand or a cry for help?",
+  ],
+  tideNeed: [
+    "One hand left and {n} to go. Want to buy a snorkel?",
+    "{n} to go, one hand. I’m not worried. It isn’t MY castle.",
+  ],
+  tideStale: ["The fish has seen that one. The fish is a critic."],
+  tideChain: [
+    "{n} things happened. I counted. I had to sit down.",
+    "Ding, ding, ding, {n} times. The neighbors are going to complain. I’M the neighbors.",
+  ],
+  tideShatter: [
+    "Glass cards. On a beach. With bare feet. Lovely.",
+    "That was glass! I have TEN FEET down here!",
+  ],
+  tideAte: [
+    "The moon snail ate your {shell}. We don’t do refunds on lunch.",
+    "It ATE the {shell}? I shook hands with that snail!",
+  ],
+  tideBurst: ["Pop! No returns on bubbles. It’s on the sign. The sign was a bubble."],
+  tideCrabLost: [
+    "Tide {n}. I didn’t drown. I’m taking a very long bath.",
+    "My castle’s gone. Tide {n}. It was a TEAR-DOWN. I was renovating.",
+    "I drowned on tide {n}. I’m a CRAB. Do you know how embarrassing that is?",
+  ],
+  tideCrabAhead: [
+    "I did that one with {n} hands to spare. I spent them clapping. For me.",
+    "{n} hands left over at my table. I’m not showing off. I’m INFORMING.",
+  ],
+  tideYouAhead: [
+    "You needed fewer hands than me? Mine are claws. It’s not the same.",
+    "Fine, yours was faster. Mine has a gift shop.",
+  ],
+  tideBuy: [
+    "The {shell}! One owner. Quiet fellow. Left in a hurry.",
+    "The {shell} for {n}. I’d have taken two. I mean, congratulations!",
+    "Excellent choice. Hold it to your ear. That’s me, counting your pearls.",
+    "Take good care of the {shell}. I found it this morning. I mean, my grandmother did.",
+  ],
+  buyHermit: [
+    "Wait, that one’s OCCUPIED! That’s my cousin! …Eight pearls? Take him.",
+    "The hermit? He still owes me rent! He IS rent now.",
+  ],
+  buyBarnacle: ["Barnacles. Very loyal. I’ve been trying to get rid of those for years."],
+  tideStar: [
+    "{kind}. The star likes that one now. Stars are easy to impress.",
+    "One starfish, five arms, no opinions. My favorite employee.",
+  ],
+  tideBottle: [
+    "Don’t drink it. Pour it on a card. Kevin drank it. Kevin’s a coaster now.",
+    "House brand. Bottled by Mother. Stand back when you open it.",
+  ],
+  tideBroke: [
+    "That was your last pearl! I’ll frame it. Next to the others.",
+    "Zero pearls. You’re my favorite customer and you’re no use to me at all.",
+  ],
+  tideSell: [
+    "The {shell} for {n}. It’s back on the shelf for triple. That’s called retail.",
+    "I’ll take the {shell}. It has your fingerprints on it. That’s ‘vintage’.",
+  ],
+  tideReroll: [
+    "Look {n} times, buy nothing. That’s a museum. This is a STALL.",
+    "{n} times I’ve carried these in and out. I have a BACK, you know. It’s all back.",
+  ],
+  tideNothing: [
+    "Nothing? NOTHING? I polished these! With my MOUTH!",
+    "Just looking. Sure. The sea’s just looking, too.",
+  ],
+  tideRich: [
+    "{n} pearls, and you’re going OUTSIDE with them? In this weather?",
+    "You’ve got {n} pearls. I can hear them. I can’t hear anything else.",
+  ],
+  tideOffer: [
+    "See the {shell}? {n} pearls. Don’t look at the others. The others are sad.",
+    "The {shell} fell off a ship. I was nearby. With a rope.",
+    "For you? The {shell}, {n} pearls. For the Lobster? A million.",
+  ],
+  tideNight: [
+    "Night {n}. The water’s colder and I’ve got a hole in my hat.",
+    "Night {n}. My castle has a night porter now. It’s Kevin.",
+  ],
+  tideSheet: [
+    "The sheet had a better idea. The sheet ALWAYS has a better idea.",
+    "Ooh. The sheet didn’t like that. It’s gone all quiet and papery.",
+  ],
+  // The end. {mine} is how many tides you beat and {theirs} how many it did.
+  tideAll: [
+    "All of them. ALL OF THEM. The sea is asking for your autograph.",
+    "You beat the SEA. I live there! What am I supposed to tell it?!",
+  ],
+  tideLost: [
+    "{mine} to my {theirs}. I’d like to speak to the moon’s manager.",
+    "You lasted longer. In a castle made of DIRT. I’m going home.",
+  ],
+  tideWon: [
+    "{theirs} to your {mine}! I’m king of the beach! It’s mostly underwater!",
+    "Your castle was lovely. It’s soup now. {theirs} for the House!",
+  ],
+  tideEven: ["{mine} each. We both drowned at the same time. That’s practically a friendship."],
+  pokeShell: ["Poke your {shell}. It can’t poke back.", "The {shell} is over there. This is the salesman."],
+  pokeRain: ["The hat is for rain. Not for YOU. Although.", "You break it, you buy it. I’m eleven pearls."],
+  pokePurse: ["{n} pearls in your pocket, and you’re poking the CASHIER?"],
+
+  // The guests, before the third tide of a night. It knows all of them.
+  guestSquid: [
+    "The Squid! Don’t shake hands. It’s ALL hands. And ink.",
+    "Hide the good cards. The Squid leaks when it’s happy.",
+  ],
+  guestJellyfish: [
+    "The Jellyfish. No brain, no royalty. It voted against both.",
+    "Here comes the Jellyfish. Kings mean nothing to it. NOTHING means anything to it.",
+  ],
+  guestWhale: [
+    "The Whale’s getting in. Watch the water. See? That’s displacement.",
+    "I told the Whale to stop at one drink. It was the harbor.",
+  ],
+  guestOctopus: [
+    "The Octopus holds your cards for you. That’s how it starts.",
+    "Eight arms, and it still wants something of yours to hold.",
+  ],
+  guestEel: [
+    "The Eel’s in a hurry. So you’re in a hurry. That’s how eels work.",
+    "The Eel took one of your hands. It doesn’t have any. It’s a sore point.",
+  ],
+  guestTurtle: [
+    "The Turtle keeps everything. Its house is FULL. No throwing cards away!",
+    "Nothing gets discarded with the Turtle around. It’s two hundred. It remembers the war.",
+  ],
+  guestGull: [
+    "HOLD ON TO YOUR CARDS! It’s the Gull! I lost a sandwich and an uncle!",
+    "The Gull. Two cards a visit. It calls that ‘chips’.",
+  ],
+  guestParrotfish: [
+    "The Parrotfish hates repeats. I’ve told it that before. It left.",
+    "The Parrotfish has seen everything once. Once is its limit.",
+  ],
+  guestWalrus: [
+    "The Walrus wants five cards, every time. It has never said why.",
+    "Five cards for the Walrus. Four is an insult. Six is a proposal.",
+  ],
+  guestShark: [
+    "The Loan Shark. He charges by the card. I taught him that. I regret it.",
+    "Smile at the Loan Shark. No. Fewer teeth than him. ALWAYS fewer teeth.",
+  ],
+  guestStingray: [
+    "The Stingray halves everything. You should see it at a birthday party.",
+    "Half points, half mult. The Stingray’s only here for half the evening. The wrong half.",
+  ],
+  guestLobster: [
+    "The Lobster. In MY tide pool. Beat him. Beat him and shells are HALF PR– no. But beat him!",
+    "HIM. He pinches your shells shut. That’s MY move! He got it from ME!",
+    "The Lobster’s here. I’m not shaking. The hat is shaking. Drown him. He can’t drown. TRY.",
+  ],
+
   // ── Five-card draw: it has seen one western ──────────────────
   // {mine} is the crab’s hand and {yours} is yours.
   drawHello: [

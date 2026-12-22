@@ -7,6 +7,7 @@ import { back, face } from "./art.js";
 import { games } from "./classic.js";
 import { glyph } from "./duel/art.js";
 import { t } from "./text.js";
+import { shellArt } from "./tide/art.js";
 import { $, escapeHtml } from "./ui.js";
 
 export const catalog = {
@@ -22,6 +23,11 @@ export const catalog = {
     raised: [3],
     load: () => import("./maumau.js"),
   },
+  tide: {
+    title: t`High Tide`,
+    description: t`Pile up poker hands against the sea and collect shells that bend the rules.`,
+    load: () => import("./tide/tide.js"),
+  },
   ...games,
   hearthstone: {
     title: "Hearthstone",
@@ -35,17 +41,22 @@ export const catalog = {
 };
 const listed = Object.entries(catalog).filter(([, { within }]) => !within);
 
-// The crews of the duel, dealt as a hand.
+// The crews of the duel and what the tide brings in, dealt as a hand.
 const emblem = (crew, art) => `<span class="emblem crew-${crew}">${glyph(art)}</span>`;
-const emblems = [
-  emblem("storm", "bolt"),
-  emblem("claw", "crab"),
-  emblem("ghost", "ship"),
-  emblem("deep", "turtle"),
-];
+const washed = (...look) => `<span class="ht-washed">${shellArt(look)}</span>`;
+const emblems = {
+  duel: [emblem("storm", "bolt"), emblem("claw", "crab"), emblem("ghost", "ship"), emblem("deep", "turtle")],
+  tide: [
+    face("KH"),
+    washed("nautilus", "#c8573a", "#fff0dc"),
+    face("KS"),
+    washed("fan", "#d8567c", "#ffc2cf"),
+  ],
+};
 
 function tile([id, { title, description, cards = ["", "", ""], raised = [] }]) {
-  const fan = (id === "duel" ? emblems : cards.map((card) => (card ? face(card) : back)))
+  const dealt = emblems[id] ?? cards.map((card) => (card ? face(card) : back));
+  const fan = dealt
     .map((card, i, { length }) => {
       const d = i - (length - 1) / 2;
       const lift = raised.includes(i) ? 16 : 0;
@@ -53,7 +64,7 @@ function tile([id, { title, description, cards = ["", "", ""], raised = [] }]) {
     })
     .join("");
   return `<a class="tile table-${id}" href="#${id}">
-    <span class="fan" aria-hidden="true" style="--cards:${id === "duel" ? emblems.length : cards.length}">${fan}</span>
+    <span class="fan" aria-hidden="true" style="--cards:${dealt.length}">${fan}</span>
     <b>${escapeHtml(title)}</b><span>${escapeHtml(description)}</span></a>`;
 }
 
