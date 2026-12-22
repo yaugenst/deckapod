@@ -275,6 +275,15 @@ impl crate::search::Game for Table {
     }
 }
 
+/// Rounds are short, so every playout can reach the end.
+fn settings() -> Settings {
+    Settings {
+        explore: 1.2,
+        horizon: 400,
+        ..Settings::default()
+    }
+}
+
 /// The dealt table and what happened at it.
 struct Game {
     table: Table,
@@ -306,15 +315,29 @@ impl Game {
         Ok(())
     }
     fn think(&self, iterations: usize, seed: u64) -> Vec<Line<Move>> {
-        // Rounds are short, so every playout can reach the end.
-        let settings = Settings {
-            explore: 1.2,
-            horizon: 400,
-            ..Settings::default()
-        };
-        let mut search = Search::new(self.table.clone(), self.table.turn, seed, settings);
+        let mut search = Search::new(self.table.clone(), self.table.turn, seed, settings());
         search.run(iterations);
         search.lines()
+    }
+    /// Give every legal move the same effort, best first. A move the search
+    /// would dismiss early still gets a fair estimate.
+    fn rank(&self, iterations: usize, seed: u64) -> Vec<Line<Move>> {
+        let (table, mut moves) = (&self.table, vec![]);
+        table.actions(&mut moves);
+        let mut lines: Vec<_> = moves
+            .into_iter()
+            .filter_map(|choice| {
+                let mut search =
+                    Search::committed(table.clone(), table.turn, seed, settings(), choice);
+                search.run(iterations);
+                search
+                    .lines()
+                    .into_iter()
+                    .find(|line| line.action == choice)
+            })
+            .collect();
+        lines.sort_by(|a, b| b.value.total_cmp(&a.value));
+        lines
     }
 }
 
@@ -333,17 +356,34 @@ struct Request {
     moves: Vec<String>,
     /// Search iterations for the crab's reply.
     trials: Option<usize>,
+    /// Search iterations for each of your legal moves, to compare them.
+    rank: Option<usize>,
     #[serde(default)]
     trace: bool,
 }
 
+/// One compared move, with an approximate 95% margin. The search adapts as it
+/// learns, which spread repeated runs about 15% wider than coin flips would.
+fn row(line: &Line<Move>) -> Value {
+    let spread = (line.value * (1. - line.value) / f64::from(line.visits)).sqrt();
+    json!({
+        "move": line.action.to_string(),
+        "value": line.value,
+        "margin": 1.96 * 1.15 * spread,
+        "visits": line.visits,
+    })
+}
+
 /// Replay a game and, on the crab's turn, choose its move. The report holds
-/// what you can see. Only `trace` adds the crab's own estimates.
+/// what you can see. Only `trace` adds the crab's own estimates. With `rank`,
+/// your turn comes with every legal move compared, from what you can see alone.
 pub fn run(input: Value) -> Result<Value> {
     let q: Request = serde_json::from_value(input)?;
     let seed = q.seed.unwrap_or(1967);
     let trials = q.trials.unwrap_or(TRIALS);
-    ensure!((1..=100_000).contains(&trials), "Use 1 to 100000 trials");
+    for n in [trials, q.rank.unwrap_or(1)] {
+        ensure!((1..=100_000).contains(&n), "Use 1 to 100000 trials");
+    }
     let first = match q.first.as_deref() {
         None | Some("you") => YOU,
         Some("crab") => CRAB,
@@ -377,23 +417,23 @@ pub fn run(input: Value) -> Result<Value> {
         "legal": legal.iter().map(ToString::to_string).collect::<Vec<_>>(),
         "log": game.log,
     });
-    match turn {
-        None => {
+    // Keep the search away from the stream that dealt the real cards.
+    let salt = (q.moves.len() as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    match (turn, q.rank) {
+        (None, _) => {
             report["winner"] = json!(SEATS[usize::from(table.hands[CRAB] == 0)]);
             report["left"] = json!(cards(table.hands[CRAB]));
         }
-        Some(CRAB) => {
-            // Keep the search away from the stream that dealt the real cards.
-            let salt = (q.moves.len() as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15);
-            let ranked = game.think(trials, seed ^ salt);
-            report["reply"] = json!(ranked[0].action.to_string());
+        (Some(CRAB), _) => {
+            let lines = game.think(trials, seed ^ salt);
+            report["reply"] = json!(lines[0].action.to_string());
             if q.trace {
-                report["rows"] = ranked
-                    .iter()
-                    .filter(|line| line.visits > 0)
-                    .map(|c| json!({"move": c.action.to_string(), "visits": c.visits, "score": c.value}))
-                    .collect();
+                report["rows"] = lines.iter().filter(|l| l.visits > 0).map(row).collect();
             }
+        }
+        (_, Some(iterations)) => {
+            let lines = game.rank(iterations, seed ^ salt);
+            report["rows"] = lines.iter().map(row).collect();
         }
         _ => {}
     }
@@ -541,6 +581,26 @@ mod tests {
         game.table.redeal(CRAB, &mut rng);
         assert_ne!(before.0, game.table.hands[YOU]);
         assert_eq!(before.1, think(&game));
+    }
+    #[test]
+    fn ranking_covers_every_move_and_ignores_the_crabs_hand() {
+        let mut game = Game::new(12, YOU);
+        let rank = |game: &Game| {
+            let rows = game.rank(200, 5);
+            let rows = rows.iter().map(|l| (l.action.to_string(), l.value));
+            rows.collect::<Vec<_>>()
+        };
+        let mut legal = vec![];
+        game.table.actions(&mut legal);
+        let (crab, before) = (game.table.hands[CRAB], rank(&game));
+        assert_eq!(before.len(), legal.len());
+        assert!(before.is_sorted_by(|a, b| a.1 >= b.1));
+        game.table.redeal(YOU, &mut StdRng::seed_from_u64(3));
+        assert_ne!(crab, game.table.hands[CRAB]);
+        assert_eq!(before, rank(&game));
+        // A card that ends the round is certain to win.
+        game.table = table("9H", "KH", "7C 8C");
+        assert_eq!(rank(&game)[0], ("KH".to_owned(), 1.));
     }
     #[test]
     fn reports_replay_and_reveal_only_your_cards() -> Result<()> {

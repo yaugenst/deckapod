@@ -71,7 +71,7 @@ echo '{"game":"cribbage","hand":["5C","5D","6H","7S","8D","JC"],"own":false,"exa
 
 The second hand is worth trying twice. Give the crib to the other player and the leading discard is **8♦ J♣**. Give it to yourself and the answer changes to **5♣ J♣**. Exact mode checks all 45,540 combinations of two unseen cards and a distinct starter for each discard.
 
-Mau-Mau takes the moves so far and answers with the position, plus the crab's `reply` when it is to move. Add `--trace` for its estimates.
+Mau-Mau takes the moves so far and answers with the position, plus the crab's `reply` when it is to move. Add `--trace` for its estimates. With `"rank": 2000` in the request, your own turn comes with every legal move compared over 2,000 playouts each.
 
 ```sh
 echo '{"game":"maumau","seed":1967,"first":"crab","moves":[]}' | target/release/deckapod run --trace

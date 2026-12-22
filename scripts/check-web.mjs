@@ -84,7 +84,7 @@ for (const [q, count] of [
 
 // Play a whole Mau-Mau round. The crab searches with floating-point math, so
 // one different rounding would send the two builds down different rounds.
-const round = { game: "maumau", seed: 1967, first: "crab", moves: [] };
+const round = { game: "maumau", seed: 1967, first: "crab", moves: [], rank: 500 };
 for (let over = false; !over; ) {
   const { turn, reply, legal } = check("maumau", { run: classic }, round);
   over = !turn;
