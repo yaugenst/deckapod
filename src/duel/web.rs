@@ -1,5 +1,8 @@
 //! The browser boundary. Strings in, strings out, like the other games.
-use super::table;
+use super::{
+    import::{Imported, import},
+    table,
+};
 use wasm_bindgen::prelude::*;
 
 fn error(e: impl std::fmt::Display) -> JsError {
@@ -9,6 +12,27 @@ fn error(e: impl std::fmt::Display) -> JsError {
 #[wasm_bindgen]
 pub fn duel_library() -> String {
     table::library().to_string()
+}
+
+/// The real cards of one card file. They stay in memory until the page closes,
+/// because a match can outlive this handle.
+#[wasm_bindgen]
+pub struct Cards(&'static Imported);
+
+#[wasm_bindgen]
+impl Cards {
+    #[wasm_bindgen(constructor)]
+    pub fn new(json: &str) -> Result<Cards, JsError> {
+        let file = import(json).map_err(error)?;
+        Ok(Self(Box::leak(Box::new(file))))
+    }
+    pub fn library(&self) -> String {
+        table::real(self.0).to_string()
+    }
+    pub fn play(&self, setup: &str) -> Result<Match, JsError> {
+        let setup = serde_json::from_str(setup).map_err(error)?;
+        table::Match::with(self.0, setup).map(Match).map_err(error)
+    }
 }
 
 #[wasm_bindgen]

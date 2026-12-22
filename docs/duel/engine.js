@@ -1,8 +1,9 @@
 // The duel's side of the worker. One match at a time lives here, next to the
 // rules that produced it. The page only ever sees the filtered view.
-import { duel_library, Match } from "../engine/deckapod.js";
+import { Cards, duel_library, Match } from "../engine/deckapod.js";
 
 let match;
+let real; // The player's own card file, once they have chosen one.
 
 const limit = 2500; // A slow phone gets a weaker crab, never a frozen one.
 function think(iterations) {
@@ -13,8 +14,18 @@ function think(iterations) {
 
 const handlers = {
   library: () => JSON.parse(duel_library()),
-  start({ setup }) {
-    const next = new Match(JSON.stringify(setup));
+  // Read a HearthstoneJSON card file. Answers like `library`, and each of the
+  // file's cards also says how much of its text the duel plays.
+  async cards({ file }) {
+    const next = new Cards(await file.text());
+    real?.free();
+    real = next;
+    return JSON.parse(real.library());
+  },
+  start({ setup, cards }) {
+    if (cards && !real) throw Error("Choose a card file first.");
+    const text = JSON.stringify(setup);
+    const next = cards ? real.play(text) : new Match(text);
     match?.free();
     match = next;
     return JSON.parse(match.view());

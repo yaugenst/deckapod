@@ -2,9 +2,11 @@
 //! the position estimate. Both are deterministic for a given seed.
 use super::{
     arena::{self, Bot},
-    brain::{FEATURES, WEIGHTS},
+    brain::FEATURES,
     cards::Library,
-    table::{Match, Setup},
+    import::{Cover, import},
+    table::{Choice, Match, Setup},
+    text::describe,
     *,
 };
 use crate::search::Settings;
@@ -43,9 +45,8 @@ fn bot(name: &str) -> Result<Bot> {
 
 /// Each deal is played twice with the players swapped, so neither gains from
 /// a better deck, hand or seat.
-fn arena(names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
+fn arena(lib: &'static Library, names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
     let bots = [bot(names[0])?, bot(names[1])?];
-    let lib = Library::standard();
     let n = lib.decks.len();
     let start = Instant::now();
     let pairs = games.div_ceil(2);
@@ -131,9 +132,8 @@ fn arena(names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
 }
 
 /// Logistic regression of the final result on the position at each turn start.
-fn tune(name: &str, games: u64, seed: u64) -> Result<Value> {
+fn tune(lib: &'static Library, name: &str, games: u64, seed: u64) -> Result<Value> {
     let bots = [bot(name)?; 2];
-    let lib = Library::standard();
     let n = lib.decks.len();
     let rows: Vec<([f32; FEATURES], f64, bool)> = (0..games)
         .into_par_iter()
@@ -158,33 +158,49 @@ fn tune(name: &str, games: u64, seed: u64) -> Result<Value> {
         }
         sum / n
     };
-    let prior = WEIGHTS.map(f64::from);
+    let prior = lib.weights.map(f64::from);
     let mut w = prior;
-    let scale: [f64; FEATURES] = std::array::from_fn(|i| {
-        let sum: f64 = rows.iter().map(|r| f64::from(r.0[i]).powi(2)).sum();
-        (sum / rows.len() as f64).sqrt().max(1e-3)
-    });
-    for _ in 0..1500 {
-        let grad = rows
+    // Newton's method. Many features move together, such as attack and health on
+    // the board, and plain gradient descent diverges on them.
+    let train: Vec<_> = rows.iter().filter(|r| !r.2).collect();
+    for _ in 0..12 {
+        let (mut hess, mut grad) = train
             .par_chunks(4096)
             .map(|chunk| {
-                let mut g = [0.; FEATURES];
-                for (x, y, _) in chunk.iter().filter(|r| !r.2) {
-                    let z: f64 = x.iter().zip(&w).map(|(x, w)| f64::from(*x) * w).sum();
-                    let e = 1. / (1. + (-z).exp()) - y;
-                    for (g, x) in g.iter_mut().zip(x) {
-                        *g += e * f64::from(*x);
+                let (mut h, mut g) = ([[0.; FEATURES]; FEATURES], [0.; FEATURES]);
+                for (x, y, _) in chunk {
+                    let x = x.map(f64::from);
+                    let z: f64 = x.iter().zip(&w).map(|(x, w)| x * w).sum();
+                    let p = 1. / (1. + (-z).exp());
+                    for i in 0..FEATURES {
+                        g[i] += (p - y) * x[i];
+                        for j in 0..FEATURES {
+                            h[i][j] += p * (1. - p) * x[i] * x[j];
+                        }
                     }
                 }
-                g
+                (h, g)
             })
             .reduce(
-                || [0.; FEATURES],
-                |a, b| std::array::from_fn(|i| a[i] + b[i]),
+                || ([[0.; FEATURES]; FEATURES], [0.; FEATURES]),
+                |mut a, b| {
+                    for i in 0..FEATURES {
+                        a.1[i] += b.1[i];
+                        for j in 0..FEATURES {
+                            a.0[i][j] += b.0[i][j];
+                        }
+                    }
+                    a
+                },
             );
+        // A light pull towards the old weights settles what the games never show.
         for i in 0..FEATURES {
-            let g = grad[i] / (0.8 * rows.len() as f64) + 1e-4 * w[i];
-            w[i] -= 0.5 * g / scale[i].powi(2);
+            hess[i][i] += 5.;
+            grad[i] += 5. * (w[i] - prior[i]);
+        }
+        let step = solve(hess, grad);
+        for (w, step) in w.iter_mut().zip(step) {
+            *w -= step;
         }
     }
     Ok(json!({
@@ -193,23 +209,78 @@ fn tune(name: &str, games: u64, seed: u64) -> Result<Value> {
     }))
 }
 
+/// Solve `a * x = b` for a positive definite matrix by elimination.
+fn solve(mut a: [[f64; FEATURES]; FEATURES], mut b: [f64; FEATURES]) -> [f64; FEATURES] {
+    for i in 0..FEATURES {
+        let (row, right) = (a[i], b[i]);
+        for j in (0..FEATURES).filter(|&j| j != i) {
+            let factor = a[j][i] / row[i];
+            for (x, y) in a[j].iter_mut().zip(&row) {
+                *x -= factor * y;
+            }
+            b[j] -= factor * right;
+        }
+    }
+    std::array::from_fn(|i| b[i] / a[i][i])
+}
+
+/// What the engine makes of a card file: its own words for each card next to
+/// the printed ones, for reading side by side.
+fn read(json: &str, prefix: &str) -> Result<Value> {
+    let start = Instant::now();
+    let file = import(json)?;
+    let seconds = start.elapsed().as_secs_f64();
+    let mut cards: Vec<_> = file
+        .reports
+        .iter()
+        .filter(|(id, _)| id.starts_with(prefix))
+        .collect();
+    cards.sort_by_key(|(_, r)| r.id);
+    let count = |cover| cards.iter().filter(|(_, r)| r.cover == cover).count();
+    let rows: Vec<_> = cards
+        .iter()
+        .map(|(id, r)| {
+            let card = &file.library[r.id];
+            json!({"id": id, "name": card.name, "cover": r.cover, "unread": r.unread,
+                "printed": card.text, "played": describe(&file.library, card)})
+        })
+        .collect();
+    Ok(
+        json!({"seconds": seconds, "full": count(Cover::Full), "part": count(Cover::Part),
+        "none": count(Cover::None), "cards": rows}),
+    )
+}
+
 pub fn run(args: &[String]) -> Result<Value> {
+    // "--cards FILE" plays with real cards instead of the built-in set.
+    let (args, lib) = match args {
+        [flag, path, rest @ ..] if flag == "--cards" => {
+            let file = import(&std::fs::read_to_string(path)?)?;
+            (rest, &*Box::leak(Box::new(file.library)))
+        }
+        _ => (args, Library::standard()),
+    };
     let number = |i: usize, default: u64| -> Result<u64> {
         args.get(i).map_or(Ok(default), |s| Ok(s.parse()?))
     };
     match args.first().map(String::as_str) {
         Some("arena") => {
             let name = |i: usize| args.get(i).map(String::as_str).context("name two players");
-            arena([name(1)?, name(2)?], number(3, 200)?.max(2), number(4, 1)?)
+            arena(
+                lib,
+                [name(1)?, name(2)?],
+                number(3, 200)?.max(2),
+                number(4, 1)?,
+            )
         }
         Some("tune") => {
             let player = args.get(1).map_or("300", String::as_str);
-            tune(player, number(2, 2000)?.max(10), number(3, 1_000_000)?)
+            tune(lib, player, number(2, 2000)?.max(10), number(3, 1_000_000)?)
         }
         Some("match") => {
             let decks = [number(1, 0)? as usize, number(2, 1)? as usize];
             let mut game = Match::new(Setup {
-                decks,
+                decks: decks.map(Choice::Listed),
                 seed: number(3, 1967)?,
                 moves: vec![],
             })?;
@@ -219,8 +290,13 @@ pub fn run(args: &[String]) -> Result<Value> {
             ranking.run(200);
             Ok(json!({"moves": moves, "view": game.view(), "ranking": ranking.view()}))
         }
+        Some("read") => {
+            let path = args.get(1).context("name a card file")?;
+            let set = args.get(2).map_or("", String::as_str);
+            read(&std::fs::read_to_string(path)?, set)
+        }
         _ => bail!(
-            "duel match [DECK] [DECK] [SEED] [ITERATIONS] | duel arena PLAYER PLAYER [GAMES] [SEED] | duel tune [PLAYER] [GAMES] [SEED]"
+            "duel match [DECK] [DECK] [SEED] [ITERATIONS] | duel arena PLAYER PLAYER [GAMES] [SEED] | duel tune [PLAYER] [GAMES] [SEED] | duel read FILE [ID PREFIX]"
         ),
     }
 }
