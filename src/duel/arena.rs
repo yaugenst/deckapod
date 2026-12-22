@@ -13,7 +13,8 @@ pub enum Bot {
     Random,
     /// The fast rules of thumb that guide the search, without any search.
     Instinct,
-    Search(usize, Settings),
+    /// Iterations a move, and a copy of the library to judge positions by.
+    Search(usize, Settings, &'static Library),
 }
 
 impl Bot {
@@ -32,8 +33,10 @@ impl Bot {
                     .unwrap();
                 (actions[best], None)
             }
-            Self::Search(n, settings) => {
-                let (action, value) = think(g, n, rng.random(), settings);
+            Self::Search(n, settings, judge) => {
+                let mut g = *g;
+                g.lib = judge;
+                let (action, value) = think(&g, n, rng.random(), settings);
                 (action, Some(value))
             }
         }

@@ -24,7 +24,9 @@ fn table_of(lib: &'static Library, filler: &str) -> Duel {
     let mut g = Duel::new(lib, [0, 1], 0, 1);
     g.apply(Action::Keep(0b111), &mut ());
     g.apply(Action::Keep(0b1111), &mut ());
+    assert_eq!(g.players[1].armor, lib.head_start);
     for p in &mut g.players {
+        p.armor = 0;
         p.hand.clear();
         p.deck.clear();
         for _ in 0..10 {

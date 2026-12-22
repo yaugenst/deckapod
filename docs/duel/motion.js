@@ -11,7 +11,19 @@ export const hues = {
   deep: ["#3fd6a8", "#d7ffe9", "#1b8a78"],
   ghost: ["#c3a6ff", "#eafff6", "#7d63c4"],
   neutral: ["#ffd35a", "#fff3c9", "#e59a3c"],
+  deathknight: ["#7fc4d9", "#e2fbff", "#3f6f8f"],
+  demonhunter: ["#7be08a", "#e6ffd9", "#2f8f5a"],
+  druid: ["#e39a54", "#ffe9c9", "#8f5a2b"],
+  hunter: ["#6fc65f", "#e4ffd3", "#3d8a35"],
+  mage: ["#6fb7ff", "#e3f4ff", "#3a6fd0"],
+  paladin: ["#ffd76a", "#fffbe0", "#d19a2a"],
+  priest: ["#e8ecf5", "#ffffff", "#9aa6c2"],
+  rogue: ["#8f97a8", "#e3e8f2", "#4a5164"],
+  shaman: ["#5a86e8", "#dbe6ff", "#2c4fa8"],
+  warlock: ["#b57be8", "#f0dcff", "#6f3da8"],
+  warrior: ["#e0564a", "#ffd9cf", "#96281f"],
 };
+const signed = (n) => (n < 0 ? `−${-n}` : `+${n}`);
 const middle = (el) => {
   const box = el.getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -31,7 +43,7 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
     const el = find(id);
     return el && middle(id === "h1" ? (el.querySelector(".critter") ?? el) : el);
   };
-  const hue = (id) => hues[(id !== undefined && lib(id).crew) || "neutral"];
+  const hue = (id) => hues[(id !== undefined && id !== null && lib(id).crew) || "neutral"];
 
   function shake(power) {
     if (calm.matches || power < 0.15) return;
@@ -144,9 +156,24 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
     return { fly, x, y };
   }
 
+  // A card leaves the hand or the deck for good.
+  async function lose(from, id) {
+    const fly = lift(make.card(id), from, "shown");
+    const goal = middle(mat);
+    const at = `translate(calc(-50% + ${(goal.x - from.x) * 0.6}px), calc(-50% + ${(goal.y - from.y) * 0.6}px)) scale(.8)`;
+    await move(fly, [{ transform: "translate(-50%,-50%) scale(.3)" }, { transform: at }], 300);
+    await wait(650);
+    const { x, y } = middle(fly);
+    fly.remove();
+    sea.shatter(x, y, ["#ff8a4a", "#3a2a20", "#feead1"]);
+    await wait(250);
+  }
+  const arms = (seat) => scene.querySelector(`[data-life="${seat}"] .arms`);
+
   const steps = {
     async play({ seat, card, target }, next) {
-      const c = lib(card);
+      // The crab lays its secrets face down.
+      const c = card === null ? { kind: "spell" } : lib(card);
       const unit = c.kind === "unit";
       let held;
       if (seat === YOU) {
@@ -257,7 +284,7 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
       cause = { at, colors: hue(Number(find(unit).dataset.card)) };
       return wait(200);
     },
-    async summon({ seat, unit, card: id, landing }) {
+    async summon({ seat, unit, card: id, slot, landing }) {
       if (find(unit)) return;
       const c = lib(id);
       const row = scene.querySelector(`.shelf[data-row="${seat}"]`);
@@ -271,11 +298,16 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
         health: c.health,
         max: c.health,
         keys: c.keys,
+        charms: [],
         asleep: true,
       });
       // Make room first, so that the others slide aside.
       const others = [...row.children].map((el) => [el, el.getBoundingClientRect().x]);
-      row.append(seatEl);
+      // The dead keep their place until the table is drawn again.
+      const living = others
+        .map(([el]) => el)
+        .filter((el) => el.firstElementChild?.style.visibility !== "hidden");
+      row.insertBefore(seatEl, living[slot] ?? null);
       for (const [el, x] of others) {
         const dx = x - el.getBoundingClientRect().x;
         if (dx && !calm.matches)
@@ -340,7 +372,9 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
           : undefined,
       );
       const { unit, attack, health } = e;
-      if (attack || health) float(unit, health ? `+${attack}/+${health}` : `+${attack}`, "good");
+      const kind = attack < 0 || health < 0 ? "bad" : "good";
+      if (attack || health)
+        float(unit, health ? `${signed(attack)}/${signed(health)}` : signed(attack), kind);
       flash(find(unit), "stirred");
     },
     async freeze(e) {
@@ -389,17 +423,74 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
     },
     async burn({ seat, card: id }) {
       if (id === null || id === undefined) return;
-      const pile = scene.querySelector(`.pile[data-pile="${seat}"]`);
-      const from = middle(pile);
-      const fly = lift(make.card(id), from, "shown");
+      await lose(middle(scene.querySelector(`.pile[data-pile="${seat}"]`)), id);
+    },
+    discard: ({ seat, card: id }) =>
+      lose(seat === YOU ? middle(scene.querySelector(".grip")) : spot("h1"), id),
+    async equip({ seat, card: id }) {
+      const at = middle(arms(seat));
+      play("card", 3);
+      sea.glitter(at.x, at.y, hue(id), 20);
+      flash(arms(seat), "stirred");
+      await wait(220);
+    },
+    async sharpen({ seat }) {
+      flash(arms(seat), "stirred");
+      await wait(180);
+    },
+    async break({ seat }) {
+      const weapon = arms(seat).querySelector(".weapon");
+      if (!weapon) return;
+      const at = middle(weapon);
+      weapon.style.visibility = "hidden";
+      sea.shatter(at.x, at.y, ["#cfe3e6", "#ffffff", "#6c7a74"]);
+      await wait(200);
+    },
+    async hide({ seat }) {
+      const at = middle(arms(seat));
+      sea.glitter(at.x, at.y, ["#ffd35a", "#c3a6ff"], 22);
+      await wait(260);
+    },
+    // A secret shows itself in the middle of the table, whoever laid it.
+    async reveal({ seat, card: id }) {
+      const from = middle(arms(seat));
       const goal = middle(mat);
-      const at = `translate(calc(-50% + ${(goal.x - from.x) * 0.6}px), calc(-50% + ${(goal.y - from.y) * 0.6}px)) scale(.8)`;
-      await move(fly, [{ transform: "translate(-50%,-50%) scale(.3)" }, { transform: at }], 300);
-      await wait(650);
-      const { x, y } = middle(fly);
+      const fly = lift(make.card(id), from, "shown");
+      const to = `translate(calc(-50% + ${goal.x - from.x}px), calc(-50% + ${goal.y - from.y}px))`;
+      play("card", 6);
+      await move(
+        fly,
+        [
+          { transform: "translate(-50%,-50%) scale(.2) rotateY(180deg)" },
+          { transform: `${to} scale(1.1) rotateY(0)` },
+        ],
+        380,
+      );
+      fly.style.transform = `${to} scale(1.1)`;
+      await wait(1100);
+      cause = { at: goal, colors: hue(id) };
+      sea.glitter(goal.x, goal.y, hue(id), 30);
       fly.remove();
-      sea.shatter(x, y, ["#ff8a4a", "#3a2a20", "#feead1"]);
-      await wait(250);
+    },
+    // What it turns into is summoned right after, in its place.
+    async transform({ unit }) {
+      const at = spot(unit);
+      if (!at) return;
+      sea.glitter(at.x, at.y, ["#c3a6ff", "#eafff6", "#ffd35a"], 30);
+      find(unit).closest(".seat").remove();
+      await wait(120);
+    },
+    async steal({ seat, unit }) {
+      const el = find(unit)?.closest(".seat");
+      if (!el) return;
+      const was = el.getBoundingClientRect();
+      scene.querySelector(`.shelf[data-row="${seat}"]`).append(el);
+      const now = el.getBoundingClientRect();
+      await move(
+        el,
+        [{ transform: `translate(${was.x - now.x}px, ${was.y - now.y}px)` }, { transform: "none" }],
+        420,
+      );
     },
     draw() {},
     async turn({ seat }) {

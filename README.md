@@ -23,7 +23,7 @@ The smaller tables ask for one decision a hand. Make your move and watch the fir
 | [Five-card draw](https://yaugenst.github.io/deckapod/#draw) | All 26 ways to discard up to three cards, including standing pat | You draw first. One opponent follows a fixed keep policy. One showdown, no betting. |
 | [Blackjack](https://yaugenst.github.io/deckapod/#blackjack) | Stand, hit once, or hit and keep drawing toward 17 or 19 | One deck, no peek. Choose the dealer's soft 17 rule. No splits, doubles, insurance or stakes. |
 | [Cribbage](https://yaugenst.github.io/deckapod/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
-| [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | A turn you build on a dealt board against the other opening moves, or two decks over whole games | Bring a local card file. Experimental rules and heuristic policies. Only simple card texts play. |
+| [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | Every move of a real match against the crab | Bring a local card file. Many card texts play in full, the rest in part or not at all, and each card says which. |
 
 ## Duel the crab
 
@@ -83,12 +83,15 @@ echo '{"game":"maumau","seed":1967,"first":"crab","moves":[]}' | target/release/
 
 ## Bring your own Hearthstone data
 
-1. Save [the latest card list](https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json) from [HearthstoneJSON](https://hearthstonejson.com/docs/cards.html), or pick [another build or language](https://api.hearthstonejson.com/v1/).
-2. Open **Hearthstone** and drop the file on the page. You land on a board from a simulated game between two sample decks.
-3. Click cards, minions and targets to build your turn, then choose **See how it does**. **Watch a game** replays one of the simulated games step by step.
-4. Use **Decks** to paste a deck code or search for cards, **Edit board** to set up a position of your own and **Matchup** to run two decks against each other over whole games.
+1. Save [the latest card list](https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json) from [HearthstoneJSON](https://hearthstonejson.com/docs/cards.html), or pick [another build](https://api.hearthstonejson.com/v1/). The duel needs the English one.
+2. Open **Hearthstone** and drop the file on the page.
+3. Pick one of nine classic decks, or choose **Add your own** and paste a deck code or search for cards. Then deal, and play the crab with weapons, secrets and hero powers.
 
-The page reads printed card texts and plays the simple ones, such as "Deal 3 damage" or "Draw a card". A dot marks how much of each card plays. For the rest only cost, stats and keywords count, and the results name the cards whose text was skipped. Nothing checks deck legality. Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
+The engine reads the English card texts and turns them into rules. A dot marks how much of each card plays. The card itself names any sentence that doesn't, and a card that can't be played at all stays out of your deck. Nothing checks deck legality.
+
+**Study a single board or a matchup** opens the older simulator, which has rules of its own and reads fewer card texts. Click cards, minions and targets to build a turn, then choose **See how it does**. **Watch a game** replays a simulated game step by step, **Edit board** sets up a position of your own and **Matchup** runs two decks against each other over whole games.
+
+Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
 
 ## How to read an argument with a crab
 

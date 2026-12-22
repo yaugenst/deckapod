@@ -809,6 +809,9 @@ pub struct Odd {
 #[serde(deny_unknown_fields)]
 pub struct Set {
     coin: String,
+    /// Armor for whoever goes second, on top of the coin and an extra card.
+    #[serde(default)]
+    head_start: i16,
     pub cards: Vec<Record>,
     /// Effects for real cards whose text leaves out what they do.
     #[serde(default)]
@@ -826,6 +829,7 @@ pub struct Library {
     pub cards: Vec<Def>,
     pub decks: Vec<Deck>,
     pub coin: CardId,
+    pub head_start: i16,
     /// Candidates for each effect that finds cards, computed once.
     pub pools: Vec<(Pool, Vec<CardId>)>,
     /// How this set's positions are judged. See `brain`.
@@ -893,10 +897,12 @@ impl Library {
     /// The set that ships with Deckapod.
     pub fn standard() -> &'static Self {
         static SET: OnceLock<Library> = OnceLock::new();
-        SET.get_or_init(|| {
-            Self::parse(include_str!("../../cards/low-tide.json"))
-                .unwrap_or_else(|e| panic!("The built-in card set is invalid: {e:#}"))
-        })
+        SET.get_or_init(Self::low_tide)
+    }
+
+    pub fn low_tide() -> Self {
+        Self::parse(include_str!("../../cards/low-tide.json"))
+            .unwrap_or_else(|e| panic!("The built-in card set is invalid: {e:#}"))
     }
 
     pub fn parse(json: &str) -> Result<Self> {
@@ -1005,6 +1011,7 @@ impl Library {
             .collect();
         let mut library = Self {
             coin: find(&set.coin)?,
+            head_start: set.head_start,
             cards,
             pools,
             weights: super::brain::WEIGHTS,

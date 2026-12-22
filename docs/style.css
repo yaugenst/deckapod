@@ -565,6 +565,51 @@ header {
   --tone: #c08a35;
   --light: #ffe3a8;
 }
+/* Hearthstone's classes */
+.crew-deathknight {
+  --tone: #3f7f9f;
+  --light: #c4e6f0;
+}
+.crew-demonhunter {
+  --tone: #2f8f5a;
+  --light: #c4f0bf;
+}
+.crew-druid {
+  --tone: #9a5f2c;
+  --light: #f3cfa0;
+}
+.crew-hunter {
+  --tone: #458f3b;
+  --light: #cdeeb8;
+}
+.crew-mage {
+  --tone: #3b74d8;
+  --light: #c0e2ff;
+}
+.crew-paladin {
+  --tone: #cf9320;
+  --light: #ffeeb5;
+}
+.crew-priest {
+  --tone: #7f8dac;
+  --light: #eef2fb;
+}
+.crew-rogue {
+  --tone: #545c70;
+  --light: #ccd3e0;
+}
+.crew-shaman {
+  --tone: #2f56b5;
+  --light: #b9ccf7;
+}
+.crew-warlock {
+  --tone: #7a45b3;
+  --light: #e0c8f7;
+}
+.crew-warrior {
+  --tone: #b5372c;
+  --light: #ffc9bd;
+}
 
 /* Front page */
 .hero {

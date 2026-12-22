@@ -1,5 +1,6 @@
 {
   "coin": "pearl",
+  "head_start": 6,
   "cards": [
     { "id": "pearl", "name": "Pearl", "kind": "spell", "token": true, "art": "pearl", "play": [{ "mana": 1 }] },
     { "id": "hatchling", "name": "Hatchling", "cost": 1, "body": [1, 1], "tribe": "crab", "token": true, "art": "crab" },

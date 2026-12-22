@@ -359,7 +359,7 @@ impl Duel {
             Player {
                 power: list.power,
                 health: HEALTH,
-                armor: 0,
+                armor: if seat == first { 0 } else { lib.head_start },
                 mana: 0,
                 crystals: 0,
                 fatigue: 0,

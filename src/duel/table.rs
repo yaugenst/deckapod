@@ -25,6 +25,9 @@ pub enum Choice {
         name: String,
         hero: String,
         cards: Vec<String>,
+        /// The page's own number for it. The view hands it back.
+        #[serde(default)]
+        index: Option<usize>,
     },
 }
 
@@ -121,14 +124,56 @@ pub fn library() -> Value {
     shelf(Library::standard())
 }
 
-/// The same for a card file, with how much of each card the duel can play.
+/// The same for a card file, with how much of each card the duel can play. The
+/// file has no hero powers or tokens. Those come from us, `ours` before the
+/// file's own cards, and their texts use the words printed on the others.
 pub fn real(file: &Imported) -> Value {
     let mut out = shelf(&file.library);
+    let first = file.reports.values().map(|r| r.id.0).min().unwrap_or(0);
+    for (i, card) in out["cards"].as_array_mut().unwrap().iter_mut().enumerate() {
+        card["text"] = json!(reworded(card["text"].as_str().unwrap()));
+        card["ours"] = json!(i < usize::from(first));
+    }
     for (id, report) in &file.reports {
         let card = &mut out["cards"][usize::from(report.id.0)];
         card["id"] = json!(id);
+        card["text"] = json!(file.library[report.id].text);
         card["cover"] = json!(report.cover);
         card["unread"] = json!(report.unread);
+        card["number"] = json!(report.number);
+        card["set"] = json!(report.set);
+        card["classes"] = import::heroes(file.library[report.id].class).collect();
+    }
+    out["heroes"] = json!(file.heroes);
+    out["powers"] = import::CLASSES
+        .iter()
+        .filter_map(|hero| Some(((*hero).to_owned(), json!(file.power(hero)?))))
+        .collect();
+    out
+}
+
+fn reworded(text: &str) -> String {
+    let word = |w: &str| {
+        match w {
+            "unit" => "minion",
+            "units" => "minions",
+            "Guard" => "Taunt",
+            "Shell" => "Divine Shield",
+            "Venom" => "Poisonous",
+            "Drain" => "Lifesteal",
+            "Flurry" => "Windfury",
+            "Regrow" => "Reborn",
+            "Play" => "Battlecry",
+            "Death" => "Deathrattle",
+            same => same,
+        }
+        .to_owned()
+    };
+    let mut out = String::new();
+    for piece in text.split_inclusive(|c: char| !c.is_alphabetic()) {
+        let end = piece.trim_end_matches(|c: char| !c.is_alphabetic()).len();
+        out += &word(&piece[..end]);
+        out += &piece[end..];
     }
     out
 }
@@ -288,9 +333,14 @@ impl Match {
                     let deck = lib.decks.get(*i).context("Choose a deck from the list")?;
                     (Some(*i), deck.clone())
                 }
-                Choice::Own { name, hero, cards } => {
+                Choice::Own {
+                    name,
+                    hero,
+                    cards,
+                    index,
+                } => {
                     let file = file.context("Load a card file first")?;
-                    (None, file.deck(name, hero, cards)?)
+                    (*index, file.deck(name, hero, cards)?)
                 }
             });
         }
@@ -774,6 +824,7 @@ mod tests {
             name: "Mine".into(),
             hero: "HUNTER".into(),
             cards: ids.repeat(5).into_iter().map(String::from).collect(),
+            index: None,
         };
         let setup = Setup {
             decks: [

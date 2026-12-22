@@ -106,10 +106,8 @@ export const covers = {
   rough: t`Plays roughly: part of the text is simplified`,
   none: t`Only its cost, stats and keywords count`,
 };
-export const coverDot = ({ cover }) =>
-  cover
-    ? `<i class="cover ${cover}" role="img" aria-label="${covers[cover]}" title="${covers[cover]}"></i>`
-    : "";
+export const coverDot = ({ cover, note = covers[cover] }) =>
+  cover ? `<i class="cover ${cover}" role="img" aria-label="${note}" title="${note}"></i>` : "";
 export const keywords = {
   TAUNT: t`Taunt`,
   DIVINE_SHIELD: t`Divine Shield`,
