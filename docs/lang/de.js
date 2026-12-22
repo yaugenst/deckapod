@@ -302,7 +302,7 @@ export const words = {
   "1 pearl": "1 Perle",
   "{0} pearls": "{0} Perlen",
   "Pick five cards": "Nimm fünf Karten",
-  "Pick up to five cards": "Nimm bis zu fünf Karten",
+  "Pick up to five cards": "Bis zu fünf Karten",
   "Play hand": "Ausspielen",
   Discard: "Abwerfen",
   "Sort by": "Sortieren nach",

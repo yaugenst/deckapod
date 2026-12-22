@@ -37,6 +37,22 @@
 .tide .heading > :first-child {
   flex: 1 1 0;
 }
+/* The words end where the crab begins. A second line has its room already, so
+   the table stays put when the news gets longer. */
+@media (min-width: 721px) {
+  .tide .heading {
+    margin-bottom: 2px;
+  }
+  .tide .heading .note {
+    max-width: calc(50% - 222px);
+    min-height: 2lh;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  .tide .heading .note {
+    max-width: calc(50% - 14px);
+  }
+}
 .tide .quiet {
   opacity: 0.75;
 }
@@ -263,7 +279,9 @@
 .ht-shelf,
 .ht-kit {
   display: flex;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 .ht-thing,
 .ht-free {
@@ -378,11 +396,11 @@
 .ht-kind {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 0 8px;
   min-height: 28px;
   font: 400 20px / 1.2 var(--display);
-  white-space: nowrap;
 }
 .ht-kind small {
   font-size: 14px;
@@ -819,6 +837,9 @@
     gap: 12px;
     padding: 0 12px;
   }
+  .ht-kind {
+    font-size: 18px;
+  }
   .ht-wares {
     --row: 3;
   }
@@ -926,9 +947,7 @@
     gap: 10px;
   }
   .ht-kind {
-    flex-wrap: wrap;
     font-size: 17px;
-    white-space: normal;
   }
   .ht-sum {
     margin: 0;
