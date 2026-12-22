@@ -1,6 +1,7 @@
 // Play back what a move did, over the table as it looked before. The caller
 // draws the final position afterwards, so nothing here has to be exact.
 import { play } from "../sound.js";
+import { t } from "../text.js";
 import { calm, sea } from "../water.js";
 
 const YOU = 0;
@@ -329,7 +330,7 @@ export function stagehand(scene, { make, rig, lib }) {
       if (at) sea.glitter(at.x, at.y, ["#9df0b9", "#e6ffe9"]);
     },
     armor({ seat, n }) {
-      float(`h${seat}`, `+${n} armor`, "good");
+      float(`h${seat}`, t`+${n} armor`, "good");
       play("armor");
       return wait(200);
     },
@@ -397,7 +398,7 @@ export function stagehand(scene, { make, rig, lib }) {
       el.style.visibility = "hidden";
     },
     fatigue({ seat }) {
-      float(`h${seat}`, "Deck empty", "bad");
+      float(`h${seat}`, t`Deck empty`, "bad");
       return wait(500);
     },
     async burn({ seat, card: id }) {
@@ -424,7 +425,7 @@ export function stagehand(scene, { make, rig, lib }) {
       const base = scene.getBoundingClientRect();
       const flag = document.createElement("div");
       flag.className = "banner";
-      flag.innerHTML = "<span>Your turn</span>";
+      flag.innerHTML = `<span>${t`Your turn`}</span>`;
       flag.style.top = `${middle(mat).y - base.y}px`;
       scene.append(flag);
       setTimeout(() => flag.remove(), 1300);

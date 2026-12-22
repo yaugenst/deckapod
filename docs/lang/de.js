@@ -32,9 +32,10 @@ export const words = {
   "{0} of {1}": "{1} {0}",
 
   // Front page
-  "Pick a game": "Such dir ein Spiel aus",
-  "Take on the crab, or study one decision: it deals the same hidden cards to every move you could make, plays them all out and shows how much your choice mattered.":
-    "Tritt gegen die Krabbe an oder nimm eine einzelne Entscheidung unter die Lupe. Dabei bekommt jeder mögliche Zug dieselben verdeckten Karten und wird zu Ende gespielt. So siehst du, wie viel deine Wahl ausgemacht hat.",
+  "Beat the crab": "Schlag die Krabbe",
+  "It runs a casino, it hides three cards, and it takes losing badly. Play it at any table. A sheet beside you shows how your moves compare.":
+    "Sie hat eine Spielbank, drei versteckte Karten und kann nicht verlieren. Fordere sie heraus, an welchem Tisch du willst. Ein Zettel neben dir verrät, was deine Züge wert sind.",
+  "Poke the crab": "Die Krabbe anstupsen",
 
   // A table and its settings
   "Five-card draw": "Five Card Draw",
@@ -72,7 +73,7 @@ export const words = {
 
   // The analysis beside every table
   Analysis: "Analyse",
-  "Show before I move": "Schon vor meinem Zug zeigen",
+  "Show before I move": "Vorab zeigen",
   "Show it now": "Jetzt zeigen",
   Close: "Schließen",
   "Make your move, then see how it compares.": "Mach deinen Zug, dann siehst du, was er wert war.",
@@ -270,6 +271,107 @@ export const words = {
   "An 8 skips them. A Jack goes on anything but a Jack, and you pick the suit.":
     "Bei einer 8 wird ausgesetzt. Ein Bube passt auf alles außer auf einen Buben, und du wünschst dir die Farbe.",
   "All the details": "Alle Regeln im Detail",
+
+  // The duel: choosing decks
+  "Duel the crab": "Duell mit der Krabbe",
+  "Build a board, protect your hero and take the crab from 30 health to zero.":
+    "Bau deine Truppe auf, schütz deinen Helden und bring die Krabbe von 30 Leben auf null.",
+  "You {0}, the crab {1}": "Du {0}, die Krabbe {1}",
+  "The crab disputes this.": "Die Krabbe hat Einspruch eingelegt.",
+  "Resume your match": "Partie fortsetzen",
+  "The crab’s deck": "Deck der Krabbe",
+  "Surprise me": "Überrasch mich",
+  "The crab picks in secret.": "Die Krabbe wählt heimlich.",
+  "The crab’s mood": "Laune der Krabbe",
+  Relaxed: "Entspannt",
+  "Plays on instinct. A good way to learn the cards.":
+    "Spielt aus dem Bauch heraus. Gut, um die Karten kennenzulernen.",
+  Sharp: "Hellwach",
+  "Looks a few turns ahead.": "Denkt ein paar Züge voraus.",
+  Ruthless: "Gnadenlos",
+  "Thinks as long as it can. Expect to lose some.":
+    "Denkt nach, so lange es geht. Du wirst auch mal verlieren.",
+  "Hero power, {0} mana, once a turn.": "Heldenfähigkeit, {0} Mana, einmal pro Zug.",
+  "All 30 cards": "Alle 30 Karten",
+  "One copy": "Einmal",
+  "{0} copies": "{0}-mal",
+  "Deal the cards": "Karten austeilen",
+  "Shuffling…": "Wird gemischt …",
+
+  // The duel: the table
+  "New match": "Neue Partie",
+  "End turn": "Zug beenden",
+  Sound: "Ton",
+  Music: "Musik",
+  "Deck empty": "Deck leer",
+  "+{0} armor": "+{0} Rüstung",
+  "Your opening hand": "Deine Starthand",
+  "Tap the cards you want to replace.": "Tipp die Karten an, die du tauschen willst.",
+  "You go first.": "Du fängst an.",
+  "You go second, with an extra card and a Pearl.":
+    "Die Krabbe fängt an. Dafür bekommst du eine Karte mehr und eine Perle.",
+  "Replace {0}": "{0} tauschen",
+  "Keep them all": "Alle behalten",
+  "Choose one": "Such dir etwas aus",
+  "The crab is thinking": "Die Krabbe überlegt",
+  "The crab’s turn": "Die Krabbe ist dran",
+  "Pick a glowing target.": "Wähl ein leuchtendes Ziel.",
+  "Pick a glowing target. Escape cancels.": "Wähl ein leuchtendes Ziel. Escape bricht ab.",
+  "Tap again to play it.": "Noch einmal tippen zum Ausspielen.",
+  "Nothing left to do this turn.": "In diesem Zug geht nichts mehr.",
+  "Goes by {0}": "Hört auf den Namen {0}",
+  "{0}, costs {1}, {2} attack, {3} health.": "{0}, kostet {1}, {2} Angriff, {3} Leben.",
+  "{0}, costs {1}.": "{0}, kostet {1}.",
+  "You, {0} health, {1} armor": "Du, {0} Leben, {1} Rüstung",
+  "The crab, {0} health, {1} armor, {2} cards in its hand":
+    "Die Krabbe, {0} Leben, {1} Rüstung, Handkarten: {2}",
+  "Hero power:": "Heldenfähigkeit:",
+  "The analysis starts after the opening hand.": "Die Analyse beginnt nach der Starthand.",
+  "the crab": "die Krabbe",
+  "Opening hand": "Starthand",
+  "A choice": "Eine Auswahl",
+  "Choose {0}": "{0} wählen",
+  "The crab made a secret choice": "Die Krabbe hat heimlich gewählt",
+  "Fallen: {0}": "Gefallen: {0}",
+  "Hand full. {0} is lost": "Hand voll, {0} ist futsch",
+  "You win!": "Du gewinnst!",
+  "The House wins": "Das Haus gewinnt",
+  "A draw": "Unentschieden",
+  "In loving memory of": "In stillem Gedenken an",
+  "and {0} more": "und {0} weitere",
+  Rematch: "Revanche",
+  "Change decks": "Andere Decks",
+  "The match stopped.": "Die Partie wurde abgebrochen.",
+  "Start again": "Neu anfangen",
+
+  // The duel: what its words mean
+  "Enemies must attack this first.": "Feinde müssen zuerst diese Einheit angreifen.",
+  "Absorbs the first damage it takes.": "Fängt den ersten Schaden ab.",
+  "Destroys any unit it damages.": "Vernichtet jede Einheit, die dadurch Schaden nimmt.",
+  "Damage it deals also heals your hero.": "Der zugefügte Schaden heilt auch deinen Helden.",
+  "Can attack units right away.": "Kann sofort Einheiten angreifen.",
+  "Can attack anything right away.": "Kann sofort alles angreifen.",
+  "Cannot be attacked or aimed at until it attacks.":
+    "Kann weder angegriffen noch anvisiert werden, bis sie selbst angreift.",
+  "Can attack twice each turn.": "Kann in jedem Zug zweimal angreifen.",
+  "Returns once with 1 health when it dies.": "Kehrt nach dem Tod einmal mit 1 Leben zurück.",
+  "Cannot attack.": "Kann nicht angreifen.",
+  Freeze: "Einfrieren",
+  "A frozen unit misses its next attack.": "Eine eingefrorene Einheit setzt ihren nächsten Angriff aus.",
+  "Misses its next attack.": "Setzt den nächsten Angriff aus.",
+  Silence: "Zum Schweigen bringen",
+  "Removes all text, keywords and bonuses.": "Entfernt Text, Schlüsselwörter und Boni.",
+  "Its text no longer applies.": "Der Kartentext gilt nicht mehr.",
+  Discover: "Entdecken",
+  "Look at three cards and keep one.": "Sieh dir drei Karten an und behalte eine.",
+  "Absorbs damage before health does.": "Fängt Schaden ab, bevor es ans Leben geht.",
+  Spell: "Zauber",
+  Crab: "Krabbe",
+  Ghost: "Geist",
+  Fish: "Fisch",
+  Bird: "Vogel",
+  Jelly: "Qualle",
+  Leviathan: "Leviathan",
 
   // Hearthstone: file and decks
   "Play a turn": "Zug spielen",
@@ -708,6 +810,20 @@ export const cards = {
   Siren: "Sirene",
   "Cursed Captain": "Verfluchter Kapitän",
   "The Ghost Ship": "Das Geisterschiff",
+
+  // Keywords
+  Play: "Ausspielen",
+  Death: "Tod",
+  Guard: "Wache",
+  Shell: "Panzer",
+  Venom: "Gift",
+  Drain: "Lebensraub",
+  Rush: "Eile",
+  Charge: "Sturm",
+  Stealth: "Tarnung",
+  Flurry: "Doppelschlag",
+  Regrow: "Rückkehr",
+  Rooted: "Verwurzelt",
 
   // Texts
   "Gain 1 mana this turn.": "Erhalte in diesem Zug 1 Mana.",

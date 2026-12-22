@@ -1,5 +1,7 @@
 // Every sound is made on the spot from oscillators and noise, so there is
 // nothing to download. Browsers allow sound only after a click or a key.
+import { t } from "./text.js";
+
 const store = "deckapod.sound";
 const wants = { effects: true, music: false };
 try {
@@ -338,7 +340,7 @@ export function soundButtons(icon) {
   return ["effects", "music"]
     .map(
       (k) =>
-        `<button type="button" class="chip" data-sound="${k}" aria-pressed="${wants[k]}">${icon(k === "effects" ? "sound" : "note")}<span>${k === "effects" ? "Sound" : "Music"}</span></button>`,
+        `<button type="button" class="chip" data-sound="${k}" aria-pressed="${wants[k]}">${icon(k === "effects" ? "sound" : "note")}<span>${k === "effects" ? t`Sound` : t`Music`}</span></button>`,
     )
     .join("");
 }

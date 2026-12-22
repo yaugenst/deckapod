@@ -31,19 +31,25 @@ const levels = [
 ];
 const EFFORT = { iterations: 1000, within: 800 };
 const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
-// The word on the card, what it is called here, and what it means.
-const reminders = {
-  guard: [t`Guard`, t`Enemies must attack this first.`],
-  shell: [t`Shell`, t`Absorbs the first damage it takes.`],
-  venom: [t`Venom`, t`Destroys any unit it damages.`],
-  drain: [t`Drain`, t`Damage it deals also heals your hero.`],
-  rush: [t`Rush`, t`Can attack units right away.`],
-  charge: [t`Charge`, t`Can attack anything right away.`],
-  stealth: [t`Stealth`, t`Cannot be attacked or aimed at until it attacks.`],
-  flurry: [t`Flurry`, t`Can attack twice each turn.`],
-  regrow: [t`Regrow`, t`Returns once with 1 health when it dies.`],
-  rooted: [t`Rooted`, t`Cannot attack.`],
-};
+const title = (s) => s[0].toUpperCase() + s.slice(1);
+// The keywords are looked up like card texts. Hearthstone has words of its own
+// for some of them.
+const reminders = Object.fromEntries(
+  Object.entries({
+    guard: t`Enemies must attack this first.`,
+    shell: t`Absorbs the first damage it takes.`,
+    venom: t`Destroys any unit it damages.`,
+    drain: t`Damage it deals also heals your hero.`,
+    rush: t`Can attack units right away.`,
+    charge: t`Can attack anything right away.`,
+    stealth: t`Cannot be attacked or aimed at until it attacks.`,
+    flurry: t`Can attack twice each turn.`,
+    regrow: t`Returns once with 1 health when it dies.`,
+    rooted: t`Cannot attack.`,
+  }).map(([key, what]) => [key, [translate(title(key)), what]]),
+);
+const keywords = [...Object.values(reminders).map(([word]) => word), ...["Play", "Death"].map(translate)];
+const keyword = new RegExp(`(?<!\\p{L})(?:${keywords.join("|")})(?!\\p{L})`, "gu");
 const extras = [
   [/\bfreeze\b/i, t`Freeze`, t`A frozen unit misses its next attack.`],
   [/\bsilence\b/i, t`Silence`, t`Removes all text, keywords and bonuses.`],
@@ -60,7 +66,6 @@ const tribes = {
   leviathan: t`Leviathan`,
 };
 const deckArt = { claw: "crab", storm: "bolt", deep: "turtle", ghost: "ship" };
-const title = (s) => s[0].toUpperCase() + s.slice(1);
 
 export function mount(root, { ask }) {
   let lib, view, match, selected, best, replacing;
@@ -109,12 +114,7 @@ export function mount(root, { ask }) {
   }
 
   // ── Cards ───────────────────────────────────────────────────
-  // Keywords stand out in English texts. Others mark them up themselves.
-  const text = (c) =>
-    escapeHtml(translate(c.text)).replace(
-      /\b(Play|Death|Guard|Shell|Venom|Drain|Rush|Charge|Stealth|Flurry|Regrow|Rooted)\b(?=[:.]| and|$)/g,
-      "<b>$1</b>",
-    );
+  const text = (c) => escapeHtml(translate(c.text)).replace(keyword, "<b>$&</b>");
   const stats = (c, unit) =>
     c.kind === "unit"
       ? `<span class="stat attack">${unit?.attack ?? c.attack}</span><span class="stat health${unit && unit.health < unit.max ? " hurt" : ""}">${unit?.health ?? c.health}</span>`

@@ -1,7 +1,7 @@
 // Compare each language in docs/lang with every text the site can show: the t``
 // texts in the scripts, index.html, and what the engine writes. Name languages
 // to check only those. A draft lists what it lacks without failing the check.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { chromium } from "playwright-core";
@@ -37,6 +37,9 @@ const { cards, decks } = JSON.parse(duel_library());
 const printed = new Set([
   ...cards.flatMap((c) => [c.name, c.text]),
   ...decks.flatMap((d) => [d.name, d.blurb]),
+  ...cards.flatMap((c) => c.keys.map((key) => key[0].toUpperCase() + key.slice(1))),
+  "Play",
+  "Death",
 ]);
 JSON.parse(readFileSync(new URL("../cards/low-tide.json", import.meta.url)), (key, value) => {
   if (key === "choose") for (const { name } of value) printed.add(name);
@@ -58,6 +61,27 @@ for (const hand of hands) {
 const belief = readFileSync(new URL("../src/belief.rs", import.meta.url), "utf8");
 for (const [, text] of belief.matchAll(/warnings\.push\((?:format!\()?"(.+?)"/g))
   sent.add(holes(text.split(/\{\w+\}/)));
+
+// The crab's lines. A language brings jokes of its own, as many as it likes, but
+// it needs some for every occasion and can only use the words given there.
+const blanks = (lines) => new Set(lines.join().match(/\{\w+\}/g));
+const script = (await import("../docs/voice/en.js")).lines;
+async function speechless(code) {
+  if (!existsSync(new URL(`voice/${code}.js`, docs))) return [`docs/voice/${code}.js is missing`];
+  const { lines } = await import(`../docs/voice/${code}.js`);
+  const unknown = Object.keys(lines).filter((occasion) => !script[occasion]);
+  return Object.entries(script)
+    .flatMap(([occasion, english]) => {
+      const own = lines[occasion] || [];
+      const extra = blanks(own).difference(blanks(english));
+      const plain = (all) => all.some((line) => !line.includes("{"));
+      if (!own.length) return [`${occasion}: no lines`];
+      if (extra.size) return [`${occasion}: ${[...extra].join(", ")} is not known here`];
+      if (plain(english) && !plain(own)) return [`${occasion}: needs a line without a {word}`];
+      return [];
+    })
+    .concat(unknown.map((occasion) => `${occasion}: never comes up`));
+}
 
 const base = "https://example.test/";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -137,7 +161,8 @@ try {
     const stale = words.filter((text) => !written.has(text) && !shown.has(text));
     const slots = (text) => [...new Set(text.match(/\{\d+\}/g))].sort().join();
     const uneven = entries.filter(([key, value]) => slots(key) !== slots(value));
-    const problems = lacks.size + stale.length + uneven.length;
+    const silent = await speechless(code);
+    const problems = lacks.size + stale.length + uneven.length + silent.length;
     console.log(`${name}${draft ? " (draft)" : ""}: ${problems ? `${problems} to fix` : "complete"}`);
     const list = (title, texts) => {
       if (texts.length) console.log(`\n${title}\n${texts.map((text) => `  ${text}`).join("\n")}`);
@@ -154,6 +179,7 @@ try {
       "Other values than the English",
       uneven.map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`),
     );
+    list("The crab’s lines", silent);
     failed ||= problems && !draft;
   }
 } finally {

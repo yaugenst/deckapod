@@ -343,17 +343,17 @@ header {
 #languages a {
   padding: 4px 7px;
   border-radius: 6px;
-  color: #48615e;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.04em;
 }
-#languages a:hover {
-  color: var(--ink);
+#languages a:hover,
+#languages a[aria-current] {
+  color: var(--cream);
 }
 #languages a[aria-current] {
   background: var(--line);
-  color: var(--ink);
 }
 
 /* The crab, wherever it sits, and what it says */
