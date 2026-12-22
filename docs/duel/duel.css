@@ -118,6 +118,7 @@ body[data-scene="duel"] main {
 }
 .deck b {
   font: 400 19px / 1.15 var(--display);
+  hyphens: auto;
 }
 .deck small {
   font-size: 13px;
@@ -1526,6 +1527,12 @@ body[data-scene="duel"] main {
     height: 160px;
   }
 }
+/* The table nearly fills the page here, so the button keeps off its edge. */
+@media (min-width: 721px) and (max-width: 1080px) {
+  .end {
+    right: -8px;
+  }
+}
 @media (max-width: 1080px) {
   .den {
     grid-template-columns: minmax(0, 1fr);
@@ -1554,6 +1561,9 @@ body[data-scene="duel"] main {
   }
   .levels {
     grid-template-columns: 1fr;
+  }
+  .deck b {
+    font-size: clamp(14px, 4vw, 19px);
   }
   .deck-art {
     height: 76px;
@@ -1695,6 +1705,7 @@ body[data-scene="duel"] main {
     font-size: 24px;
   }
   .talk p {
+    padding: 0 12px;
     font-size: 13px;
   }
   .offer {
