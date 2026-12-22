@@ -7,7 +7,7 @@ license = "MIT"
 description = "Seeded paired comparisons for offline card strategy studies"
 homepage = "https://yaugenst.github.io/deckapod/"
 repository = "https://github.com/yaugenst/deckapod"
-include = ["src/**/*.rs", "tests/**/*.rs", "LICENSE", "README.md", "STUDIES.md", "Cargo.toml", "Cargo.lock"]
+include = ["src/**/*.rs", "cards/*.json", "tests/**/*.rs", "LICENSE", "README.md", "STUDIES.md", "Cargo.toml", "Cargo.lock"]
 
 [lib]
 crate-type = ["rlib", "cdylib"]

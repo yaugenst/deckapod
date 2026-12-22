@@ -1,0 +1,392 @@
+use super::{arena::Bot, brain, rules::Event, *};
+use crate::search::{Game, Search, Settings};
+use rand::{SeedableRng, rngs::StdRng};
+use std::mem::size_of;
+
+fn id(key: &str) -> CardId {
+    let lib = Library::standard();
+    let i = lib.cards.iter().position(|c| c.key == key);
+    CardId(i.unwrap_or_else(|| panic!("no card {key}")) as u16)
+}
+
+/// Seat 0 to move on an empty table with ten mana and a stacked deck.
+fn table() -> Duel {
+    let mut g = Duel::new(Library::standard(), [0, 1], 0, 1);
+    g.apply(Action::Keep(0b111), &mut ());
+    g.apply(Action::Keep(0b1111), &mut ());
+    for p in &mut g.players {
+        p.hand.clear();
+        p.deck.clear();
+        for _ in 0..10 {
+            p.deck.push(id("old_snapper"));
+        }
+        (p.mana, p.crystals) = (10, 10);
+    }
+    g
+}
+
+fn put(g: &mut Duel, seat: u8, key: &str) -> u16 {
+    let def = id(key);
+    let card = &g.lib[def];
+    g.next += 1;
+    let unit = Unit {
+        uid: g.next,
+        def,
+        attack: card.attack,
+        health: card.health,
+        max: card.health,
+        keys: card.keys,
+        ..Unit::default()
+    };
+    assert!(g.player_mut(seat).board.push(unit));
+    unit.uid
+}
+
+fn cast(g: &mut Duel, key: &str, target: Option<Who>) -> Vec<Event> {
+    let seat = g.side;
+    let card = Card {
+        def: id(key),
+        origin: Origin::Deck,
+    };
+    g.player_mut(seat).hand.push(card);
+    let i = g.player(seat).hand.len() as u8 - 1;
+    let mut log = vec![];
+    g.play(Action::Play(i, target), &mut log)
+        .unwrap_or_else(|e| panic!("{key}: {e}"));
+    log
+}
+
+fn act(g: &mut Duel, action: Action) {
+    g.play(action, &mut ()).unwrap();
+}
+fn body(g: &Duel, uid: u16) -> Option<(i16, i16)> {
+    let (seat, slot) = g.find(uid)?;
+    Some((g.power(seat, slot), g.player(seat).board[slot].health))
+}
+fn board(g: &Duel, seat: u8) -> Vec<&str> {
+    let keys = g.player(seat).board.iter();
+    keys.map(|u| g.lib[u.def].key.as_str()).collect()
+}
+fn legal(g: &Duel) -> Vec<Action> {
+    let mut out = vec![];
+    g.actions(&mut out);
+    out
+}
+
+#[test]
+fn combat_is_simultaneous_and_spends_the_attack() {
+    let mut g = table();
+    let (a, b) = (put(&mut g, 0, "surgeon"), put(&mut g, 1, "harpooner"));
+    act(&mut g, Action::Attack(a, Who::Unit(b)));
+    assert_eq!((body(&g, a), body(&g, b)), (None, None));
+    let c = put(&mut g, 0, "surgeon");
+    act(&mut g, Action::Attack(c, Who::Hero(1)));
+    assert_eq!(g.players[1].health, 27);
+    assert!(g.play(Action::Attack(c, Who::Hero(1)), &mut ()).is_err());
+}
+
+#[test]
+fn guards_block_and_stealth_hides() {
+    let mut g = table();
+    let a = put(&mut g, 0, "surgeon");
+    let hidden = put(&mut g, 1, "ambusher");
+    let attack = |t| Action::Attack(a, t);
+    assert!(!legal(&g).contains(&attack(Who::Unit(hidden))));
+    assert!(legal(&g).contains(&attack(Who::Hero(1))));
+    let guard = put(&mut g, 1, "reef_sentry");
+    assert!(!legal(&g).contains(&attack(Who::Hero(1))));
+    assert!(legal(&g).contains(&attack(Who::Unit(guard))));
+    g.players[0].hand.push(Card {
+        def: id("spark"),
+        origin: Origin::Deck,
+    });
+    assert!(!legal(&g).contains(&Action::Play(0, Some(Who::Unit(hidden)))));
+    // Attacking gives the hidden unit away. Area effects never needed to aim.
+    act(&mut g, Action::End);
+    act(&mut g, Action::Attack(hidden, Who::Hero(0)));
+    assert!(!g.unit(hidden).unwrap().keys.contains(Keys::STEALTH));
+}
+
+#[test]
+fn rush_reaches_units_and_charge_reaches_anyone() {
+    let mut g = table();
+    let target = put(&mut g, 1, "surgeon");
+    cast(&mut g, "manta", None);
+    cast(&mut g, "sand_flea", None);
+    cast(&mut g, "surgeon", Some(Who::Hero(0)));
+    let [rush, charge, slow] = [0, 1, 2].map(|i| g.players[0].board[i].uid);
+    let can = |uid, who| legal(&g).contains(&Action::Attack(uid, who));
+    assert!(can(rush, Who::Unit(target)) && !can(rush, Who::Hero(1)));
+    assert!(can(charge, Who::Unit(target)) && can(charge, Who::Hero(1)));
+    assert!(!can(slow, Who::Unit(target)) && !can(slow, Who::Hero(1)));
+}
+
+#[test]
+fn shells_venom_and_drain_change_damage() {
+    let mut g = table();
+    let shell = put(&mut g, 0, "pebble_crab");
+    let venom = put(&mut g, 1, "anemone");
+    act(&mut g, Action::Attack(shell, Who::Unit(venom)));
+    // The shell absorbs the blow, venom included.
+    assert_eq!(
+        (body(&g, shell), body(&g, venom)),
+        (Some((1, 1)), Some((1, 4)))
+    );
+    g.players[0].health = 10;
+    let orca = put(&mut g, 0, "orca");
+    act(&mut g, Action::Attack(orca, Who::Unit(venom)));
+    assert_eq!((body(&g, orca), body(&g, venom)), (None, None));
+    assert_eq!(g.players[0].health, 16);
+}
+
+#[test]
+fn deaths_settle_together_and_then_trigger_in_order() {
+    let mut g = table();
+    put(&mut g, 0, "deckhand");
+    let ferryman = put(&mut g, 0, "ferryman");
+    put(&mut g, 0, "hermit");
+    put(&mut g, 1, "treasure_diver");
+    cast(&mut g, "whirlpool", None);
+    // Regrowth takes its place first. Death effects then resolve in order.
+    assert_eq!(board(&g, 0), ["hermit", "ghost"]);
+    assert_eq!(body(&g, ferryman), None);
+    assert_eq!(g.players[0].board[0].health, 1);
+    assert_eq!(g.players[1].hand.len(), 1);
+    // The second death of a regrown unit is final.
+    g.players[0].mana = 10;
+    cast(&mut g, "whirlpool", None);
+    assert!(board(&g, 0).is_empty());
+}
+
+#[test]
+fn a_witness_to_a_death_grows_and_auras_follow_the_board() {
+    let mut g = table();
+    let ferryman = put(&mut g, 0, "ferryman");
+    let flea = put(&mut g, 0, "sand_flea");
+    let sergeant = put(&mut g, 0, "sergeant");
+    let crab = put(&mut g, 0, "pebble_crab");
+    assert_eq!(
+        (body(&g, crab), body(&g, flea)),
+        (Some((2, 1)), Some((1, 1)))
+    );
+    cast(&mut g, "plank", Some(Who::Unit(sergeant)));
+    assert_eq!(body(&g, crab), Some((1, 1)));
+    assert_eq!(body(&g, ferryman), Some((3, 5)));
+    assert_eq!(g.players[0].hand.len(), 2);
+    let drummer = put(&mut g, 0, "drummer");
+    assert_eq!(
+        (body(&g, crab), body(&g, flea)),
+        (Some((2, 1)), Some((1, 1)))
+    );
+    cast(&mut g, "sea_witch", Some(Who::Unit(drummer)));
+    assert_eq!(body(&g, crab), Some((1, 1)));
+}
+
+#[test]
+fn triggers_follow_spells_and_costs_follow_auras() {
+    let mut g = table();
+    put(&mut g, 0, "storm_jelly");
+    put(&mut g, 0, "weather_witch");
+    assert_eq!(g.cost(0, id("lightning")), 3);
+    assert_eq!(g.cost(0, id("kraken")), 9);
+    cast(&mut g, "lightning", Some(Who::Hero(1)));
+    assert_eq!((g.players[1].health, g.players[0].mana), (23, 7));
+    assert_eq!(g.cost(0, id("spark")), 0);
+}
+
+#[test]
+fn choices_suspend_and_resume_a_card() {
+    let mut g = table();
+    cast(&mut g, "deep_current", None);
+    assert_eq!(g.phase, Phase::Choice);
+    assert_eq!(legal(&g), [Action::Pick(0), Action::Pick(1)]);
+    g.players[0].crystals = 5;
+    let mut other = g;
+    act(&mut g, Action::Pick(0));
+    assert_eq!((g.phase, g.players[0].crystals), (Phase::Main, 6));
+    act(&mut other, Action::Pick(1));
+    assert_eq!(
+        (other.players[0].crystals, other.players[0].hand.len()),
+        (5, 2)
+    );
+    cast(&mut g, "cartographer", None);
+    let Offer::Cards(offer, _) = g.offer else {
+        panic!("no offer")
+    };
+    assert_eq!(offer.len(), 3);
+    act(&mut g, Action::Pick(2));
+    assert_eq!(g.players[0].hand[0].def, offer[2]);
+}
+
+#[test]
+fn turns_refresh_mana_thaw_units_and_end_fleeting_attack() {
+    let mut g = table();
+    g.players[1].crystals = 3;
+    let mine = put(&mut g, 0, "surgeon");
+    let theirs = put(&mut g, 1, "surgeon");
+    cast(&mut g, "stampede", None);
+    assert_eq!(body(&g, mine), Some((5, 3)));
+    cast(&mut g, "cold_snap", None);
+    act(&mut g, Action::End);
+    assert_eq!(body(&g, mine), Some((3, 3)));
+    assert_eq!((g.side, g.players[1].mana), (1, 4));
+    assert!(!legal(&g).iter().any(|a| matches!(a, Action::Attack(..))));
+    act(&mut g, Action::End);
+    assert!(!g.unit(theirs).unwrap().frozen);
+}
+
+#[test]
+fn fatigue_grows_and_a_full_hand_burns() {
+    let mut g = table();
+    g.players[0].deck.clear();
+    cast(&mut g, "read_tides", None);
+    assert_eq!((g.players[0].health, g.players[0].fatigue), (27, 2));
+    let mut g = table();
+    for _ in 0..9 {
+        g.players[0].hand.push(Card::default());
+    }
+    let log = cast(&mut g, "read_tides", None);
+    assert_eq!(g.players[0].hand.len(), HAND);
+    assert!(log.iter().any(|e| matches!(e, Event::Burn { seat: 0, .. })));
+}
+
+#[test]
+fn both_heroes_can_fall_at_once() {
+    let mut g = table();
+    (g.players[0].health, g.players[1].health) = (2, 1);
+    g.players[0].power = id("power_toll");
+    act(&mut g, Action::Power(None));
+    assert_eq!(g.outcome, Outcome::Won(1));
+    assert!(legal(&g).is_empty());
+    assert_eq!(g.actor(), None);
+}
+
+/// Random play reaches odd corners. Check what must hold in all of them.
+#[test]
+fn random_matches_always_finish_in_a_consistent_state() {
+    let lib = Library::standard();
+    let mut rng = StdRng::seed_from_u64(9);
+    for seed in 0..300 {
+        let decks = [seed as usize % 4, (seed as usize / 4) % 4];
+        let mut g = Duel::new(lib, decks, (seed % 2) as u8, seed);
+        let mut steps = 0;
+        while g.actor().is_some() {
+            let actions = legal(&g);
+            assert!(!actions.is_empty());
+            let mut keys: Vec<_> = actions.iter().map(|&a| g.key(a)).collect();
+            keys.sort_unstable();
+            let action = Bot::Random.choose(&g, &mut rng);
+            let mut log = vec![];
+            g.play(action, &mut log).unwrap();
+            if g.phase == Phase::Main {
+                assert!(g.tasks.is_empty());
+            }
+            for p in &g.players {
+                assert!(p.mana <= CRYSTALS && p.armor >= 0 && p.health <= HEALTH);
+                for u in p.board.iter() {
+                    assert!(g.phase == Phase::Choice || (u.health > 0 && u.health <= u.max));
+                }
+            }
+            steps += 1;
+            assert!(steps < 5000);
+        }
+        assert_ne!(g.outcome, Outcome::Open);
+    }
+}
+
+#[test]
+fn redealing_changes_only_what_a_seat_cannot_see() {
+    let lib = Library::standard();
+    for seed in 0..40 {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let mut g = Duel::new(lib, [2, 3], 0, seed);
+        for _ in 0..40 {
+            if g.actor().is_none() {
+                break;
+            }
+            let action = Bot::Instinct.choose(&g, &mut rng);
+            g.apply(action, &mut ());
+        }
+        let mut guess = g;
+        guess.redeal(0, &mut rng);
+        assert_eq!(guess.players[0].hand, g.players[0].hand);
+        for (a, b) in g.players.iter().zip(&guess.players) {
+            assert_eq!(a.board, b.board);
+            assert_eq!((a.hand.len(), a.deck.len()), (b.hand.len(), b.deck.len()));
+            let known = |p: &Player| -> Vec<_> {
+                let known = p.hand.iter().filter(|c| c.origin == Origin::Known);
+                known.map(|c| c.def).collect()
+            };
+            assert_eq!(known(a), known(b));
+            let pool = |p: &Player| {
+                let hand = p.hand.iter().filter(|c| c.origin == Origin::Deck);
+                let mut all: Vec<_> = hand.map(|c| c.def).chain(p.deck.iter().copied()).collect();
+                all.sort_unstable();
+                all
+            };
+            assert_eq!(pool(a), pool(b));
+        }
+    }
+}
+
+/// The strongest statement about fairness: swap the hidden cards for others
+/// and the computer thinks exactly the same thoughts.
+#[test]
+fn the_computer_cannot_react_to_cards_it_should_not_see() {
+    let lib = Library::standard();
+    let mut g = Duel::new(lib, [0, 1], 0, 12);
+    let mut rng = StdRng::seed_from_u64(3);
+    while g.turn < 9 {
+        let action = Bot::Instinct.choose(&g, &mut rng);
+        g.apply(action, &mut ());
+    }
+    let seat = usize::from(g.side);
+    let mut other = g;
+    other.redeal(seat, &mut rng);
+    assert_ne!(other.players[1 - seat].hand, g.players[1 - seat].hand);
+    let lines = |g: Duel| {
+        let mut search = Search::new(g, seat, 5, Settings::default());
+        search.run(400);
+        let lines = search.lines();
+        let lines = lines.iter().map(|l| (g.key(l.action), l.visits, l.value));
+        lines.collect::<Vec<_>>()
+    };
+    assert_eq!(lines(g), lines(other));
+}
+
+#[test]
+fn the_computer_takes_a_win_and_blocks_a_loss() {
+    let mut g = table();
+    let a = put(&mut g, 0, "sand_flea");
+    g.players[1].health = 3;
+    g.players[0].hand.push(Card {
+        def: id("spark"),
+        origin: Origin::Deck,
+    });
+    let mut wins = g;
+    while wins.outcome == Outcome::Open {
+        let action = brain::choose(&wins, 400, 1, Settings::default()).unwrap();
+        assert_ne!(action, Action::End, "Missed a win on the board");
+        wins.apply(action, &mut ());
+    }
+    assert_eq!(wins.outcome, Outcome::Won(0));
+    // Facing lethal, the guard has to come down.
+    let mut g = table();
+    g.players[0].health = 5;
+    g.players[0].mana = 2;
+    put(&mut g, 1, "orca");
+    for key in ["mudskipper", "reef_sentry"] {
+        g.players[0].hand.push(Card {
+            def: id(key),
+            origin: Origin::Deck,
+        });
+    }
+    let action = brain::choose(&g, 2000, 1, Settings::default()).unwrap();
+    assert_eq!(action, Action::Play(1, None));
+    assert_ne!(a, 0);
+}
+
+#[test]
+fn a_position_stays_small_enough_to_copy_freely() {
+    assert!(size_of::<Duel>() <= 3072, "{}", size_of::<Duel>());
+}
