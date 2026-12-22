@@ -47,7 +47,7 @@ app = [
   .replace(/<\/script/gi, "<\\/script");
 
 const hash = createHash("sha256").update(app).digest("base64");
-const csp = `default-src 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
+const csp = `default-src 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
 let html = read("index.html").replace(/content="default-src [^"]*"/, `content="${csp}"`);
 html = embed(html, 'href="./deckapod.png"', `href="data:image/png;base64,${read("deckapod.png", "base64")}"`);
 html = html.replaceAll('src="./deckapod.png"', "");
@@ -59,6 +59,11 @@ html = embed(
 html = html.replace(
   /<link rel="stylesheet" href="\.\/([^"]+)">/g,
   (_, file) => `<style>${read(file)}</style>`,
+);
+html = embed(
+  html,
+  "./fonts/caprasimo.woff2",
+  `data:font/woff2;base64,${read("fonts/caprasimo.woff2", "base64")}`,
 );
 html = embed(
   html,

@@ -3,15 +3,13 @@
   flex: 1 1 0;
 }
 .mm-score b {
-  color: var(--ink);
+  color: var(--cream);
 }
-.mm-rules {
-  max-width: 860px;
-  margin: 14px 2px 0;
-}
+/* Cards fly over the edge of the table. */
 .mm-table {
+  overflow: visible;
   gap: 18px;
-  min-height: 600px;
+  min-height: 520px;
   padding-bottom: 34px;
 }
 .mm-table small {
@@ -19,39 +17,6 @@
   color: #cbe1d8;
 }
 
-.mm-crab {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 46%);
-  align-items: center;
-  gap: 16px;
-  min-height: 92px;
-}
-.mm-crab .crab {
-  object-fit: contain;
-}
-.mm-says {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-.mm-says p {
-  position: relative;
-  padding: 7px 13px;
-  font: 700 17px / 1.25 var(--serif);
-  color: var(--ink);
-  background: #fff8e6;
-  border-radius: 12px;
-}
-.mm-says p::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  top: 14px;
-  width: 12px;
-  height: 12px;
-  background: inherit;
-  transform: rotate(45deg);
-}
 /* Cards overlap as soon as a row runs out of room. */
 .mm-held,
 .mm-hand {
@@ -73,18 +38,8 @@
   width: var(--width);
 }
 .mm-held {
-  justify-content: flex-end;
-  --width: 54px;
-  --step: 30px;
-}
-.mm-held .back {
-  border-width: 3px;
-}
-.mm-held .back i {
-  font-size: 18px;
-}
-.mm-held.shown {
   --width: 66px;
+  --step: 40px;
 }
 
 .mm-piles {
@@ -94,6 +49,7 @@
   gap: 34px;
 }
 .mm-stock {
+  position: relative;
   display: grid;
   justify-items: center;
   justify-self: end;
@@ -109,24 +65,6 @@
 }
 .mm-pile .card {
   grid-area: 1 / 1;
-}
-.from-you {
-  animation: from-you 0.3s ease-out;
-}
-.from-crab {
-  animation: from-crab 0.3s ease-out;
-}
-@keyframes from-you {
-  from {
-    opacity: 0.3;
-    transform: translateY(130px);
-  }
-}
-@keyframes from-crab {
-  from {
-    opacity: 0.3;
-    transform: translate(70px, -130px) scale(0.6);
-  }
 }
 .mm-wish {
   display: grid;
@@ -154,7 +92,7 @@
   font-size: 16px;
 }
 .mm-prompt.over p {
-  font: 700 23px / 1.2 var(--serif);
+  font: 400 23px / 1.2 var(--display);
 }
 .mm-prompt .primary {
   height: 42px;
@@ -194,12 +132,16 @@
 .mm-hand .idle {
   filter: brightness(0.74) saturate(0.8);
 }
-.mm-hand .fresh {
-  animation: deal 0.3s backwards;
+/* The move that the analysis likes best, while it shows. */
+.mm-table .best {
+  outline: 4px solid #ffc247;
+  box-shadow:
+    0 0 0 7px #00282a,
+    0 0 26px 6px #ffc24799;
 }
-
-.still .card {
-  animation: none;
+.mm-gift {
+  position: absolute;
+  inset: 0 auto auto 0;
 }
 
 @media (max-width: 720px) {
@@ -208,28 +150,9 @@
     min-height: 510px;
     padding-bottom: 24px;
   }
-  .mm-crab {
-    grid-template-columns: 62px minmax(0, 1fr) minmax(0, 34%);
-    gap: 10px;
-    min-height: 84px;
-  }
-  .mm-crab .crab {
-    width: 62px;
-    height: 42px;
-  }
-  .mm-says .table-title {
-    gap: 7px;
-    white-space: nowrap;
-  }
-  .mm-says p {
-    font-size: 15px;
-  }
   .mm-held {
-    --width: 38px;
-    --step: 14px;
-  }
-  .mm-held.shown {
-    --width: 44px;
+    --width: 48px;
+    --step: 28px;
   }
   .mm-piles {
     gap: 20px;

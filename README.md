@@ -6,7 +6,7 @@
 <p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
 <p align="center"><strong><a href="https://yaugenst.github.io/deckapod/">Play in your browser</a></strong> · <a href="https://yaugenst.github.io/deckapod/Deckapod.zip">Download offline</a> · <a href="LICENSE">MIT license</a></p>
 
-**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
+**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
 
 You can misplay a hand once. The crab can misplay it 8,192 times and put error bars on it.
 
@@ -14,7 +14,9 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
 
-The rest are studies of a single decision. Tick **Hide until I play**, make your move and watch the first deal play out on the table. The ranking beside it shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+Every table has the same analysis beside it. Make your move, and it shows what the others were worth. Tick **Show before I move** if you'd rather know first. Your moves stay listed with what each one cost you.
+
+The smaller tables ask for one decision a hand. Make your move and watch the first deal play out. The ranking shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
 
 | Game | What you can compare | What's assumed |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ The rest are studies of a single decision. Tick **Hide until I play**, make your
 * **Deep Wardens** hide behind walls until the whales arrive.
 * **Ghost Fleet** profits from its own losses.
 
-Drag cards or click them. **Ask the crab** shows what it would do in your seat. After the match, **Review my moves** lists the decisions that cost you the most. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
+Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. It mostly keeps quiet until something happens. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
 
 An unfinished match stays in your browser's storage so you can resume it. It never leaves your machine.
 
@@ -137,8 +139,9 @@ Every other language is one file in [docs/lang](docs/lang/) that maps the Englis
 
 1. List it in `languages` at the top of [text.js](docs/text.js), with `draft: true`.
 2. Create its file with the exports of [de.js](docs/lang/de.js). `letters` holds the corners of the court cards, so a German Jack shows a B.
-3. Run `npm run words fr` after a build. It prints every text without a translation, ready to paste, and every translation the site no longer uses.
-4. Open the site with `?lang=fr`. When it reads well, remove `draft` to offer it in the header and to browsers set to that language.
+3. Run `npm run words fr` after a build. It prints every text without a translation, ready to paste, every translation the site no longer uses, and every card whose text no longer fits.
+4. Give the crab a voice. Its lines are in [docs/voice](docs/voice/), one file per language, listed in [talk.js](docs/talk.js). Write new jokes instead of translating the old ones. There can be more or fewer of them, as long as it has something to say on every occasion.
+5. Open the site with `?lang=fr`. When it reads well, remove `draft` to offer it in the header and to browsers set to that language.
 
 A translation is a text with `{0}` for the first value. Where grammar needs more, use one text per plural form, such as `{ one, few, other }`, or a function of the values. Anything missing falls back to English. The text on the duel's cards comes from their effects, so a changed effect asks for a new translation instead of keeping a wrong one. `npm test` fails on a missing or outdated text, unless the language is still a draft.
 

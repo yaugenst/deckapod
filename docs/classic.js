@@ -1,6 +1,7 @@
 import { back, face, icon, mini, spoken, waves } from "./art.js";
 import { standing } from "./results.js";
-import { $, count, escapeHtml, signed } from "./ui.js";
+import { t, translate } from "./text.js";
+import { $, escapeHtml, signed } from "./ui.js";
 
 const playingCard = (card, fresh) =>
   `<span class="card${fresh ? " fresh" : ""}" role="img" aria-label="${spoken(card)}">${face(card)}</span>`;
@@ -10,28 +11,28 @@ const handSize = { draw: 5, blackjack: 3, cribbage: 6 };
 
 export const games = {
   draw: {
-    title: "Five-card draw",
-    description: "Throw up to three cards, draw again and show down against the crab.",
+    title: t`Five-card draw`,
+    description: t`Throw up to three cards, draw again and show down against the crab.`,
     cards: ["9S", "TD", "JH", "QS", "QC"],
     raised: [2],
     hand: ["9S", "TD", "JH", "QS", "QC"],
-    rule: "One draw, one showdown, no betting. You draw first. The crab keeps pairs and chases straights and flushes.",
+    rule: t`One draw, one showdown, no betting. You draw first. The crab keeps pairs and chases straights and flushes.`,
   },
   blackjack: {
-    title: "Blackjack",
-    description: "Stand, take one card or keep hitting against a single-deck dealer.",
+    title: t`Blackjack`,
+    description: t`Stand, take one card or keep hitting against a single-deck dealer.`,
     cards: ["AH", "KS"],
     hand: ["9C", "7H"],
     dealer: "TS",
-    rule: "Single deck, one hidden dealer card, no peek. A natural beats an ordinary 21.",
+    rule: t`Single deck, one hidden dealer card, no peek. A natural beats an ordinary 21.`,
   },
   cribbage: {
-    title: "Cribbage",
-    description: "Send two of your six cards to the crib, yours or theirs.",
+    title: t`Cribbage`,
+    description: t`Send two of your six cards to the crib, yours or theirs.`,
     cards: ["5C", "5D", "6H", "7S", "8D", "JC"],
     raised: [4, 5],
     hand: ["5C", "5D", "6H", "7S", "8D", "JC"],
-    rule: "Your hand plus or minus the crib and heels. The other player discards two random cards. No pegging.",
+    rule: t`Your hand plus or minus the crib and heels. The other player discards two random cards. No pegging.`,
   },
 };
 
@@ -40,13 +41,13 @@ export function renderHand(report, play) {
   const { mode, hand } = report;
   const table = $("table");
   if (mode === "blackjack") {
-    const choices = { stand: "Stand", hit: "Hit once", hit17: "Hit to 17", hit19: "Hit to 19" };
+    const choices = { stand: t`Stand`, hit: t`Hit once`, hit17: t`Hit to ${17}`, hit19: t`Hit to ${19}` };
     table.innerHTML =
       waves() +
       `<div class="blackjack">
-      <div>${title("Your hand", report.total === 21 ? "Natural" : String(report.total))}
+      <div>${title(t`Your hand`, report.total === 21 ? t`Natural` : String(report.total))}
         <div class="dealt">${hand.map((card) => playingCard(card)).join("")}</div></div>
-      <div>${title("Dealer", report.hitSoft17 ? "Hits soft 17" : "Stands on 17")}
+      <div>${title(t`Dealer`, report.hitSoft17 ? t`Hits soft 17` : t`Stands on 17`)}
         <div class="dealt">${playingCard(report.dealer)}<span class="card">${back}</span></div></div>
       </div>
       <div class="decisions">${Object.entries(choices)
@@ -58,22 +59,22 @@ export function renderHand(report, play) {
   }
   const crib = mode === "cribbage";
   const max = crib ? 2 : 3;
-  const description = crib ? (report.own ? "Your crib" : "Their crib") : report.category;
+  const description = crib ? (report.own ? t`Your crib` : t`Their crib`) : translate(report.category);
   table.innerHTML =
     waves() +
     `<div class="spread">
-    ${title("Your hand", description)}
+    ${title(t`Your hand`, description)}
     <div class="hidden-cards" aria-hidden="true">${back.repeat(crib ? 6 : 5)}</div>
     </div>
     <div class="dealt" style="--cards:${hand.length}">${hand
       .map((card, i) => {
         const d = i - (hand.length - 1) / 2;
-        return `<button type="button" aria-label="Discard ${spoken(card)}" aria-pressed="false" class="card" style="--angle:${d * 2.7}deg;--drop:${d * d * 2.5}px">
+        return `<button type="button" aria-label="${t`Discard ${spoken(card)}`}" aria-pressed="false" class="card" style="--angle:${d * 2.7}deg;--drop:${d * d * 2.5}px">
         ${face(card)}<span class="tick">${icon("check")}</span></button>`;
       })
       .join("")}</div>
     <div class="spread decision">
-      <span>${crib ? "Choose two cards for the crib." : "Pick up to three cards to throw away."}</span>
+      <span>${crib ? t`Choose two cards for the crib.` : t`Pick up to three cards to throw away.`}</span>
       <button type="button" id="take" class="on-felt"></button>
     </div>`;
   const cards = [...table.querySelectorAll(".card")];
@@ -82,7 +83,7 @@ export function renderHand(report, play) {
     const n = drops().length;
     for (const c of cards) c.disabled = n === max && c.ariaPressed !== "true";
     $("take").disabled = crib && n < 2;
-    const action = crib ? `Send to crib (${n}/2)` : n ? `Draw ${n}` : "Stand pat";
+    const action = crib ? t`Send to crib (${n}/2)` : n ? t`Draw ${n}` : t`Stand pat`;
     $("take").innerHTML = action + icon("arrow");
   }
   for (const button of cards)
@@ -99,13 +100,13 @@ export function renderDeal(report, row, { undo, next }) {
   const { mode, hand, exact, trials } = report;
   const { piles, result } = row.deal;
   const owner = {
-    you: mode === "cribbage" ? "You keep" : "You",
-    them: mode === "blackjack" ? "Dealer" : "The crab",
-    starter: "Starter",
-    crib: report.own ? "Your crib" : "Their crib",
+    you: mode === "cribbage" ? t`You keep` : t`You`,
+    them: mode === "blackjack" ? t`Dealer` : t`The crab`,
+    starter: t`Starter`,
+    crib: report.own ? t`Your crib` : t`Their crib`,
   };
   const pile = ({ name, cards, note }) => `<div class="hand" style="--cards:${Math.max(cards.length, 2)}">
-    ${title(owner[name], signed(note))}
+    ${title(owner[name], signed(translate(note)))}
     <div class="dealt">${cards.map((c) => playingCard(c, name === "you" && !hand.includes(c))).join("")}${
       // The dealer never turns the hole card over once you bust.
       name === "them" && cards.length === 1 ? `<span class="card">${back}</span>` : ""
@@ -114,12 +115,12 @@ export function renderDeal(report, row, { undo, next }) {
     waves() +
     `<div class="showdown ${mode}">${piles.map(pile).join("")}</div>
     <div class="verdict" tabindex="-1">
-      <div><small>${exact ? "One" : "The first"} of ${count(trials)} deals</small>
-        <strong>${signed(escapeHtml(result))}</strong>
+      <div><small>${exact ? t`One of ${trials} deals` : t`The first of ${trials} deals`}</small>
+        <strong>${signed(escapeHtml(translate(result)))}</strong>
         <p>${standing(report, row)}</p></div>
       <div class="actions">
-        <button type="button" class="link" id="undo">Try another move</button>
-        <button type="button" class="primary" id="next">Next hand</button>
+        <button type="button" class="link" id="undo">${t`Try another move`}</button>
+        <button type="button" class="primary" id="next">${t`Next hand`}</button>
       </div>
     </div>`;
   $("undo").onclick = undo;
@@ -137,9 +138,9 @@ export function picker(game, chosen, submit) {
     $("selection").innerHTML = Array.from(
       { length: need },
       (_, i) =>
-        (game === "blackjack" && i === 2 ? "<small>Dealer</small>" : "") +
+        (game === "blackjack" && i === 2 ? `<small>${t`Dealer`}</small>` : "") +
         (chosen[i]
-          ? `<button type="button" aria-label="Remove ${spoken(chosen[i])}" data-id="${chosen[i]}">${mini(chosen[i])}</button>`
+          ? `<button type="button" aria-label="${t`Remove ${spoken(chosen[i])}`}" data-id="${chosen[i]}">${mini(chosen[i])}</button>`
           : "<span></span>"),
     ).join("");
     for (const b of $("selection").querySelectorAll("button")) b.onclick = () => toggle(b.dataset.id);
@@ -150,10 +151,10 @@ export function picker(game, chosen, submit) {
     });
     const left = need - chosen.length;
     $("pick-help").textContent = !left
-      ? "Take a card out to change it."
+      ? t`Take a card out to change it.`
       : game === "blackjack" && left === 1
-        ? "Choose the dealer’s card."
-        : `Choose ${left} more.`;
+        ? t`Choose the dealer’s card.`
+        : t`Choose ${left} more.`;
     $("apply-hand").disabled = left > 0;
   }
   function toggle(card) {

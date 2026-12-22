@@ -34,6 +34,7 @@ const sections = [
   `Deckapod\nhttps://github.com/yaugenst/deckapod\n\n${license}`,
   "Rust standard library\nhttps://thanks.rust-lang.org/\n\n" +
     license.replace(/^Copyright .+$/m, "Copyright (c) The Rust Project Developers"),
+  `Caprasimo font\nhttps://github.com/docrepair-fonts/caprasimo-fonts\n\n${read(join(root, "docs/fonts/OFL.txt"))}`,
   ...Array.from(notices, ([text, names]) => `${names.sort().join("\n")}\n\n${text}`).sort(),
 ];
 writeFileSync(

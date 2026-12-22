@@ -1,4 +1,6 @@
-// The comparison screen: a table, its settings and a live ranking beside it.
+// The screen for single decisions: a table, its settings and the analysis.
+import { analysis } from "./analysis.js";
+import { icon } from "./art.js";
 import {
   base,
   cancel,
@@ -13,13 +15,16 @@ import {
 import { games, picker, renderDeal, renderHand } from "./classic.js";
 import { editor } from "./editor.js";
 import { library, restore } from "./library.js";
-import { results, standing } from "./results.js";
+import { parlor } from "./parlor.js";
+import { heroName } from "./pool.js";
+import { moveName, ranking, situation, standing } from "./results.js";
+import { number, t } from "./text.js";
 import { $, ask, message } from "./ui.js";
 
 const settings = $("settings");
 const classic = (id) => Object.hasOwn(games, id);
 const randomSeed = () => Math.floor(Math.random() * 1e8);
-let mode, study, position, current, picked, all, drawn;
+let mode, study, position, current, picked, drawn;
 let latest = 0;
 let labMode = "position";
 let mine = [];
@@ -28,6 +33,11 @@ const hands = Object.fromEntries(
   Object.entries(games).map(([id, { hand, dealer }]) => [id, { hand, dealer }]),
 );
 const horizons = { position: 5, selfplay: 20 };
+
+const crab = parlor($("booth"));
+const panel = analysis($("analysis"), {
+  foot: `<button type="button" class="link" id="download" disabled>${icon("download")}${t`Export JSON`}</button>`,
+});
 
 // Editors take the table's place on the page and hand it back when done.
 let place;
@@ -47,7 +57,7 @@ function swap(id) {
 function configure(id) {
   mode = id;
   current = picked = undefined;
-  all = false;
+  panel.clear();
   if (!$("seed").validity.valid) $("seed").value = 1967;
   const lab = !classic(id);
   const self = id === "selfplay";
@@ -61,19 +71,19 @@ function configure(id) {
   $("style-label").hidden = id !== "position";
   $("seat-label").hidden = !self;
   $("matchup-label").hidden = !self || study.info.opponents === 1;
-  $("horizon-label").textContent = self ? "Rounds at most" : "Rounds to play on";
+  $("horizon-label").textContent = self ? t`Rounds at most` : t`Rounds to play on`;
   $("horizon").min = self ? 1 : 0;
   $("horizon").max = self ? 100 : 30;
   $("horizon").value = horizons[id] ?? 5;
-  $("practice-label").hidden = self;
   $("exact-label").hidden = $("crib-rule").hidden = id !== "cribbage";
   $("dealer-rule").hidden = id !== "blackjack";
-  $("rule").textContent = lab
-    ? self
-      ? "Play your deck three ways against the same opening hands, and see which one wins more."
-      : "Play one turn. The simulator tries it, and every other opening move, against the same hidden cards."
-    : games[id].rule;
-  $("edit").textContent = lab ? "Edit board" : "Set hand";
+  $("rule").textContent = !lab
+    ? ""
+    : self
+      ? t`Play your deck three ways against the same opening hands, and see which one wins more.`
+      : t`Play one turn. The simulator tries it, and every other opening move, against the same hidden cards.`;
+  $("house-rules").textContent = lab ? "" : games[id].rule;
+  $("edit").textContent = lab ? t`Edit board` : t`Set hand`;
   $("edit").hidden = self;
   $("reset").hidden = self;
   exactMode();
@@ -121,15 +131,29 @@ function request(input = {}) {
 const words = () => ({
   name: (id) => study.pool.get(id).name,
   line: (line) => sayLine(study.pool, base(), line),
-  show: (row) => {
-    picked = undefined;
-    swap("table");
-    onTable = undefined;
-    showLine(row.line);
-    $("table").scrollIntoView({ block: "nearest" });
-  },
-  watch: (row) => watchGame(row),
 });
+
+// Links in an open row of the ranking.
+const find = (line) => current.report.rows.find((row) => row.line === line);
+const acts = {
+  play: { label: t`Play this`, before: true, run: (line) => choose(line) },
+  show: {
+    label: t`Show on the table`,
+    run(line) {
+      if (picked) panel.undo();
+      picked = undefined;
+      swap("table");
+      onTable = undefined;
+      showLine(line);
+      $("table").scrollIntoView({ block: "nearest" });
+    },
+  },
+  watch: { label: t`Watch a game`, run: (line) => watchGame(find(line)) },
+};
+const actsFor = {
+  position: { show: acts.show, watch: acts.watch },
+  selfplay: { watch: acts.watch },
+};
 
 // Watch one of the simulated games. The first is the one behind the first trial.
 async function watchGame(row, offset = 0) {
@@ -146,7 +170,7 @@ async function watchGame(row, offset = 0) {
     if (from !== current) return;
     onTable = "game";
     const hero = report.opponent || q.vs || study.lists.opponents[0].hero;
-    const title = mode === "selfplay" ? row.label.split(" · ")[0] : words().line(row.line).text;
+    const title = mode === "selfplay" ? moveName(current.report, row) : words().line(row.line).text;
     const played = { heroes: [study.info.hero, hero], row: report.rows[0], title, turn: q.turn };
     watch(study, played, {
       next: () => watchGame(row, offset + 1),
@@ -164,23 +188,16 @@ async function watchGame(row, offset = 0) {
 // What the table asks for: compare this turn, take it back, or deal a new board.
 async function onTurn(act, line) {
   if (act === "next") return deal();
-  if (act === "again") {
-    picked = undefined;
-    return show();
-  }
+  if (act === "again") return choose();
   if (!mine.includes(line) && !base().suggested.includes(line)) mine.push(line);
-  if (!current?.report.rows.some((row) => row.line === line)) await run();
-  if (current?.report.rows.some((row) => row.line === line)) choose(line);
+  if (current && !find(line)) await run();
+  if (current && find(line)) choose(line);
 }
 
 function show() {
   if (!current) return;
   const { report } = current;
-  const covered = mode !== "selfplay" && $("practice").checked && !picked;
-  $("covered").hidden = !covered;
-  $("ranking").hidden = covered;
-  results(current, classic(mode) ? undefined : words(), all, picked);
-  const row = report.rows.find((row) => row.line === picked);
+  const row = find(picked);
   if (!classic(mode)) {
     drawn = undefined;
     if (onTable === "game") return;
@@ -189,10 +206,10 @@ function show() {
       ? {
           title:
             report.rows[0] === row
-              ? `The best of ${report.rows.length}`
+              ? t`The best of ${report.rows.length}`
               : !row.vs_best.gap
-                ? "Level with the best"
-                : `#${report.rows.indexOf(row) + 1} of ${report.rows.length}`,
+                ? t`Level with the best`
+                : t`#${report.rows.indexOf(row) + 1} of ${report.rows.length}`,
           text: standing(report, row, words()),
         }
       : null;
@@ -205,14 +222,27 @@ function show() {
   // New settings leave a half-chosen discard alone.
   const { hand, dealer, own, hitSoft17 } = report;
   const same = JSON.stringify([mode, hand, dealer, own, hitSoft17]);
-  if (same !== drawn) renderHand(report, choose);
+  if (same !== drawn) {
+    renderHand(report, choose);
+    crab.dealt();
+  }
   drawn = same;
+}
+// The points a move clearly gave away, or nothing if it was close to the best.
+function waste({ vs_best: vs }) {
+  const crib = mode === "cribbage";
+  const gap = Math.abs(vs?.gap || 0);
+  if (gap <= (current.report.exact ? 0 : vs?.margin || 0) || gap < (crib ? 2.5 : 0.08)) return 0;
+  return Math.round(crib ? gap : 100 * gap);
 }
 // Play a line on the table, or take the last one back.
 function choose(line) {
   if (!current) return;
+  if (line) panel.played(line, moveName(current.report, find(line), classic(mode) ? undefined : words()));
+  else panel.undo();
   picked = line;
   show();
+  if (line && classic(mode)) crab.over(find(line), waste(find(line)));
   $("table")
     .querySelector(line ? ".verdict" : "button")
     ?.focus({ preventScroll: !classic(mode) });
@@ -237,7 +267,7 @@ async function run(input = {}) {
   $("workbench").ariaBusy = "true";
   // Quick runs finish before the status could be read.
   const slow = setTimeout(() => {
-    $("meta").textContent = "Simulating…";
+    panel.status(t`Simulating…`);
   }, 200);
   try {
     if (input.deal) {
@@ -262,18 +292,30 @@ async function run(input = {}) {
       hands[mode] = { hand: report.hand, dealer: report.dealer };
       Object.assign(q, hands[mode]);
     } else horizons[mode] = q.horizon;
+    // The same hand with new settings keeps its place in the analysis.
+    const fresh = !current || input.hand || mode === "selfplay";
     if (input.hand) picked = undefined;
     current = { ...out, q };
+    const ranked = ranking(out, classic(mode) ? undefined : words());
+    if (fresh)
+      panel.decide({
+        ranking: ranked,
+        title: situation({ ...report, turn: q.turn }, q.vs),
+        acts: actsFor[mode] || { play: acts.play },
+        always: mode === "selfplay",
+      });
+    else panel.update(ranked);
+    $("memory").textContent =
+      t`Seed ${String(report.seed)} · ${number(out.memory / 1048576, { maximumFractionDigits: 1 })} MiB WASM memory`;
     $("download").disabled = false;
     show();
   } catch (e) {
     if (turn !== latest) return;
     if (input.position && place === "editor") throw e;
     message("error", e.message);
-    $("table").textContent = "Adjust the settings to run this again.";
+    $("table").textContent = t`Adjust the settings to run this again.`;
     onTable = undefined;
-    $("meta").textContent = "No results";
-    $("rows").replaceChildren();
+    panel.clear();
     $("download").disabled = true;
     drawn = current = undefined;
   } finally {
@@ -299,20 +341,20 @@ function begin(next) {
   mode = undefined;
   const lists = study.lists.opponents;
   const heroes = [...new Set(lists.map((d) => d.hero))].sort();
-  $("vs").replaceChildren(...heroes.map((hero) => new Option(hero, hero)));
-  $("matchup").replaceChildren(new Option(`All ${lists.length} lists`));
+  $("vs").replaceChildren(...heroes.map((hero) => new Option(heroName(hero), hero)));
+  $("matchup").replaceChildren(new Option(t`All ${lists.length} lists`));
   for (const hero of heroes) {
     const byClass = lists.filter((d) => d.hero === hero);
     const group = document.createElement("optgroup");
-    group.label = hero;
+    group.label = heroName(hero);
     const families = [...new Set(byClass.map((d) => d.name))].sort();
     if (families.length > 1) {
-      const opt = new Option(`All ${hero} decks`);
+      const opt = new Option(t`All ${heroName(hero)} decks`);
       opt.dataset.hero = hero;
       group.append(opt);
     }
     for (const family of families) {
-      const opt = new Option(family);
+      const opt = new Option(heroName(family));
       opt.dataset.hero = hero;
       opt.dataset.family = family;
       group.append(opt);
@@ -326,14 +368,20 @@ function load() {
   for (const b of document.querySelectorAll("#library [data-cancel]")) b.hidden = !study;
   library(begin);
 }
+export function leaveStudy() {
+  stopWatching();
+  crab.leave();
+}
 export async function openStudy(id) {
+  crab.sit(id);
   if (classic(id)) return change(id);
   if (study) return change(labMode);
   // Nothing to compare until there are cards.
   const turn = ++latest;
   mode = undefined;
   $("title").textContent = "Hearthstone";
-  $("rule").textContent = "Play a turn from a real board, or run two decks against each other.";
+  $("rule").textContent = t`Play a turn from a real board, or run two decks against each other.`;
+  $("house-rules").textContent = "";
   $("hand-actions").hidden = true;
   message("error");
   swap("table");
@@ -369,11 +417,6 @@ $("study").onkeydown = (event) => {
   else if (mode === "position") cancel();
 };
 $("reset").onclick = deal;
-$("toggle-rows").onclick = () => {
-  all = !all;
-  show();
-};
-$("practice").onchange = show;
 $("shuffle").onclick = () => {
   $("seed").value = randomSeed();
   run();

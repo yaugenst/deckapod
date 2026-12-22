@@ -1,132 +1,498 @@
 // Play back what a move did, over the table as it looked before. The caller
 // draws the final position afterwards, so nothing here has to be exact.
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { play } from "../sound.js";
+import { t } from "../text.js";
+import { calm, sea } from "../water.js";
 
-export async function playback(root, { seat, action, events }, { card, face, glyph }) {
-  const mat = root.querySelector(".mat");
-  if (!mat) return;
-  const find = (id) => mat.querySelector(`[data-id="${id}"]`);
-  const float = (id, text, kind) => {
+const YOU = 0;
+export const hues = {
+  claw: ["#ff4b33", "#ffb199", "#feead1"],
+  storm: ["#8fd8ff", "#ffffff", "#5b8df0"],
+  deep: ["#3fd6a8", "#d7ffe9", "#1b8a78"],
+  ghost: ["#c3a6ff", "#eafff6", "#7d63c4"],
+  neutral: ["#ffd35a", "#fff3c9", "#e59a3c"],
+};
+const middle = (el) => {
+  const box = el.getBoundingClientRect();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+/**
+ * `scene` holds the table. `make.card(id)` and `make.unit(unit)` return markup,
+ * `rig` is the crab, `lib(id)` looks a card up and `cocky()` tells whether the
+ * crab is winning and slams its cards down.
+ */
+export function stagehand(scene, { make, rig, lib, cocky }) {
+  let hurry = 1; // A click during the crab's turn speeds things up.
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms / hurry));
+  const mat = scene.querySelector(".mat");
+  const find = (id) => scene.querySelector(`[data-id="${id}"]`);
+  const spot = (id) => {
+    const el = find(id);
+    return el && middle(id === "h1" ? (el.querySelector(".critter") ?? el) : el);
+  };
+  const hue = (id) => hues[(id !== undefined && lib(id).crew) || "neutral"];
+
+  function shake(power) {
+    if (calm.matches || power < 0.15) return;
+    const d = Math.min(16, 3 + power * 10);
+    const frames = Array.from({ length: 7 }, (_, i) => ({
+      transform:
+        i === 6
+          ? "none"
+          : `translate(${(i % 2 ? -d : d) * (1 - i / 7)}px, ${(i % 3 ? d : -d) * 0.6 * (1 - i / 7)}px) rotate(${(i % 2 ? -1 : 1) * power * 0.35 * (1 - i / 7)}deg)`,
+    }));
+    scene.animate(frames, { duration: 240 + power * 120, easing: "ease-out" });
+  }
+  function float(id, text, kind) {
     const el = find(id);
     if (!el) return;
-    const box = el.getBoundingClientRect();
-    const base = mat.getBoundingClientRect();
+    const at = spot(id);
+    const base = scene.getBoundingClientRect();
     const pop = document.createElement("span");
     pop.className = `pop ${kind}`;
     pop.textContent = text;
-    pop.style.left = `${box.x - base.x + box.width / 2}px`;
-    pop.style.top = `${box.y - base.y + box.height / 2}px`;
-    mat.append(pop);
-    setTimeout(() => pop.remove(), 900);
-  };
-  const adjust = (id, n) => {
-    const stat = id[0] === "u" && find(id)?.querySelector(".health");
-    if (stat) stat.textContent = Number(stat.textContent) + n;
-  };
-
-  // Show what the crab played before anything happens because of it.
-  if (seat === 1 && (action?.type === "play" || action?.type === "power")) {
-    const stage = document.createElement("div");
-    stage.className = "reveal";
-    stage.innerHTML = face(action.card);
-    mat.append(stage);
-    if (action.to) find(action.to.id)?.classList.add("aim");
-    await wait(calm.matches ? 700 : 950);
-    stage.remove();
+    pop.style.left = `${at.x - base.x}px`;
+    pop.style.top = `${at.y - base.y}px`;
+    scene.append(pop);
+    setTimeout(() => pop.remove(), 1100);
+  }
+  function flash(el, name, ms = 400) {
+    el?.classList.remove(name);
+    void el?.offsetWidth;
+    el?.classList.add(name);
+    setTimeout(() => el?.classList.remove(name), ms);
+  }
+  // Keep the printed numbers right until the final drawing.
+  function adjust(id, n) {
+    if (id[0] === "u") {
+      const stat = find(id)?.querySelector(".health");
+      if (stat) stat.textContent = Number(stat.textContent) + n;
+      return;
+    }
+    const life = scene.querySelector(`[data-life="${id[1]}"]`);
+    if (!life) return;
+    const armor = life.querySelector(".armor b");
+    let left = n;
+    if (n < 0 && armor) {
+      const soaked = Math.min(Number(armor.textContent), -n);
+      armor.textContent = Number(armor.textContent) - soaked;
+      left += soaked;
+    }
+    const health = life.querySelector(".heart b");
+    health.textContent = Math.max(0, Number(health.textContent) + left);
+    flash(life, n < 0 ? "hurting" : "healing", 600);
   }
 
-  const lunge = async ({ from, to }) => {
-    const [a, b] = [find(from), find(to)];
-    if (!a || !b) return;
-    const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
-    if (calm.matches) {
-      b.classList.add("aim");
-      return wait(250);
-    }
-    const x = (q.x + q.width / 2 - p.x - p.width / 2) * 0.8;
-    const y = (q.y + q.height / 2 - p.y - p.height / 2) * 0.8;
-    a.style.zIndex = 5;
-    a.animate(
-      [
-        { translate: "0 0" },
-        { translate: `${-x * 0.06}px ${-y * 0.06}px` },
-        { translate: `${x}px ${y}px`, offset: 0.55 },
-        { translate: "0 0" },
-      ],
-      {
-        duration: 460,
-        easing: "ease-in-out",
-      },
-    );
-    await wait(250);
+  // A card in the air above the table, at the same size as it was in the hand.
+  function lift(markup, from, className = "") {
+    const base = scene.getBoundingClientRect();
+    const fly = document.createElement("div");
+    fly.className = `fly ${className}`;
+    fly.innerHTML = markup;
+    fly.style.left = `${from.x - base.x}px`;
+    fly.style.top = `${from.y - base.y}px`;
+    scene.append(fly);
+    return fly;
+  }
+  const move = (el, frames, ms, easing = "cubic-bezier(.3,.7,.3,1)") => {
+    if (calm.matches) return Promise.resolve();
+    const run = el.animate(frames, { duration: ms / hurry, easing, fill: "forwards" });
+    return run.finished.catch(() => {});
   };
+
+  let cause; // Where the effects that follow come from.
+
+  async function impact(e, from) {
+    const to = e.unit ?? e.to;
+    const at = spot(to);
+    if (at && from) await sea.throw(from.at, at, from.colors, 300 / hurry);
+  }
+  function hurt({ to, n }) {
+    const at = spot(to);
+    if (!at) return;
+    const force = Math.min(1.6, n / 6);
+    float(to, `−${n}`, "bad");
+    adjust(to, -n);
+    play("hit", n);
+    sea.sparks(at.x, at.y, force);
+    sea.hit(at.x, at.y, force);
+    shake(force * (to[0] === "h" ? 1 : 0.6));
+    if (to === "h0") flash(scene, "struck-you", 500);
+    else if (to === "h1") rig.gesture("hurt");
+    else flash(find(to), "struck");
+  }
+
+  async function reveal(card, seat) {
+    const from = seat === YOU ? undefined : spot("h1");
+    if (!from) return;
+    rig.gesture(cocky() ? "slam" : "play");
+    const base = scene.getBoundingClientRect();
+    const goal = middle(mat);
+    const fly = lift(make.card(card), from, "shown");
+    const [x, y] = [goal.x - from.x, goal.y - from.y - base.height * 0.03];
+    await move(
+      fly,
+      [
+        { transform: "translate(-50%,-50%) scale(.3) rotateY(180deg) rotate(20deg)" },
+        { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1) rotateY(0) rotate(0)` },
+      ],
+      420,
+    );
+    fly.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    await wait(calm.matches ? 900 : 1000);
+    return { fly, x, y };
+  }
+
   const steps = {
-    attack: lunge,
+    async play({ seat, card, target }, next) {
+      const c = lib(card);
+      const unit = c.kind === "unit";
+      let held;
+      if (seat === YOU) {
+        const el = scene.querySelector(".grip .leaving-hand .dcard");
+        if (el) {
+          const from = middle(el);
+          el.style.visibility = "hidden";
+          const row = scene.querySelector('.shelf[data-row="0"]');
+          const goal = middle(unit ? (row.lastElementChild ?? row) : mat);
+          if (unit && row.lastElementChild) goal.x += row.lastElementChild.offsetWidth;
+          const fly = lift(make.card(card), from, "yours");
+          const [x, y] = [goal.x - from.x, goal.y - from.y];
+          await move(
+            fly,
+            [
+              { transform: "translate(-50%,-50%) scale(1)" },
+              {
+                transform: `translate(calc(-50% + ${x * 0.6}px), calc(-50% + ${y - 40}px)) scale(1.15) rotate(-3deg)`,
+                offset: 0.55,
+              },
+              {
+                transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${unit ? 0.75 : 1.1})`,
+              },
+            ],
+            unit ? 300 : 340,
+          );
+          held = { fly, x, y };
+        }
+      } else {
+        if (target) find(target)?.classList.add("aim");
+        held = await reveal(card, seat);
+      }
+      if (unit) {
+        held?.fly.remove();
+        cause = undefined;
+        // The summon that follows brings it down onto the table.
+        if (next?.event === "summon") next.landing = c.cost || 1;
+        return;
+      }
+      const at = held ? middle(held.fly) : middle(mat);
+      cause = { at, colors: hue(card) };
+      sea.glitter(at.x, at.y, hue(card), 26);
+      if (held) {
+        await move(
+          held.fly,
+          [
+            { opacity: 1, filter: "brightness(1)" },
+            { opacity: 0, filter: "brightness(3)" },
+          ],
+          220,
+        );
+        held.fly.remove();
+      }
+    },
+    async power({ seat, card, target }) {
+      if (seat === YOU) flash(scene.querySelector("[data-power]"), "stirred");
+      else {
+        if (target) find(target)?.classList.add("aim");
+        const held = await reveal(card, seat);
+        held?.fly.remove();
+      }
+      const at = seat === YOU ? middle(scene.querySelector("[data-power]")) : spot("h1");
+      cause = { at, colors: hue(card) };
+    },
+    async attack({ from, to }) {
+      cause = undefined;
+      const [a, b] = [find(from), find(to)];
+      if (!a || !b) return;
+      const [p, q] = [spot(from), spot(to)];
+      if (calm.matches) {
+        b.classList.add("aim");
+        return wait(300);
+      }
+      rig.watch(q);
+      const [x, y] = [(q.x - p.x) * 0.82, (q.y - p.y) * 0.82];
+      const lean = Math.max(-14, Math.min(14, x / 24));
+      a.style.zIndex = 6;
+      await move(
+        a,
+        [
+          { transform: "none" },
+          { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
+        ],
+        170,
+        "ease-out",
+      );
+      await move(
+        a,
+        [
+          { transform: `translate(${-x * 0.1}px, ${-y * 0.12}px) scale(1.14) rotate(${-lean * 0.5}deg)` },
+          { transform: `translate(${x}px, ${y}px) scale(1.06) rotate(${lean}deg)` },
+        ],
+        110,
+        "cubic-bezier(.6,0,1,.6)",
+      );
+      // The blow lands here. The way back runs while the numbers fly.
+      setTimeout(() => {
+        a.animate(
+          [{ transform: `translate(${x}px, ${y}px) scale(1.06) rotate(${lean}deg)` }, { transform: "none" }],
+          { duration: 300 / hurry, easing: "cubic-bezier(.2,.8,.3,1.2)", fill: "forwards" },
+        );
+      }, 70 / hurry);
+    },
     trigger({ unit }) {
-      find(unit)?.classList.add("stirred");
-      return wait(140);
+      const at = spot(unit);
+      if (!at) return;
+      flash(find(unit), "stirred");
+      cause = { at, colors: hue(Number(find(unit).dataset.card)) };
+      return wait(200);
     },
-    summon({ seat: side, unit, card: id }) {
+    async summon({ seat, unit, card: id, landing }) {
       if (find(unit)) return;
-      const c = card(id);
-      const el = document.createElement("span");
-      el.className = `piece entering crew-${c.crew || "neutral"} ${c.keys.join(" ")}`;
-      el.dataset.id = unit;
-      el.innerHTML = `<span class="body"><span class="art">${glyph(c.art)}</span><small class="name"></small></span><span class="stat attack">${c.attack}</span><span class="stat health">${c.health}</span>`;
-      el.querySelector(".name").textContent = c.name;
-      mat.querySelector(`[data-row="${side}"]`).append(el);
-      return wait(150);
+      const c = lib(id);
+      const row = scene.querySelector(`.shelf[data-row="${seat}"]`);
+      const seatEl = document.createElement("span");
+      seatEl.className = "seat";
+      seatEl.dataset.key = unit;
+      seatEl.innerHTML = make.unit({
+        id: unit,
+        card: id,
+        attack: c.attack,
+        health: c.health,
+        max: c.health,
+        keys: c.keys,
+        asleep: true,
+      });
+      // Make room first, so that the others slide aside.
+      const others = [...row.children].map((el) => [el, el.getBoundingClientRect().x]);
+      row.append(seatEl);
+      for (const [el, x] of others) {
+        const dx = x - el.getBoundingClientRect().x;
+        if (dx && !calm.matches)
+          el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], {
+            duration: 220,
+            easing: "ease-out",
+          });
+      }
+      const at = middle(seatEl);
+      if (landing) {
+        await move(
+          seatEl.firstElementChild,
+          [
+            { transform: "translateY(-46px) scale(1.5)", opacity: 0.6 },
+            { transform: "none", opacity: 1 },
+          ],
+          170,
+          "cubic-bezier(.7,0,1,.5)",
+        );
+        play("card", landing);
+        sea.dust(at.x, at.y + seatEl.offsetHeight / 2, seatEl.offsetWidth);
+        sea.hit(at.x, at.y, 0.3 + landing / 9);
+        shake(landing / 9);
+        flash(seatEl.firstElementChild, "landed", 300);
+        if (landing >= 7) sea.glitter(at.x, at.y, hue(id), 40);
+        cause = { at, colors: hue(id) };
+        return wait(140);
+      }
+      sea.bubbles(at.x, at.y, 7);
+      await move(
+        seatEl.firstElementChild,
+        [{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: 0.7 }, { transform: "none" }],
+        260,
+      );
     },
-    damage({ to, n }) {
-      float(to, `−${n}`, "bad");
-      adjust(to, -n);
-      find(to)?.classList.add("struck");
-      return wait(90);
+    async damage(e) {
+      await impact(e, cause);
+      hurt(e);
     },
-    heal({ to, n }) {
-      float(to, `+${n}`, "good");
-      adjust(to, n);
-      return wait(90);
+    async heal(e) {
+      await impact(e, cause);
+      const at = spot(e.to);
+      float(e.to, `+${e.n}`, "good");
+      adjust(e.to, e.n);
+      if (at) sea.glitter(at.x, at.y, ["#9df0b9", "#e6ffe9"]);
     },
-    armor({ seat: side, n }) {
-      float(`h${side}`, `+${n} armor`, "good");
-      return wait(120);
+    armor({ seat, n }) {
+      float(`h${seat}`, t`+${n} armor`, "good");
+      return wait(200);
     },
     shell({ unit }) {
-      float(unit, "Shell", "good");
+      const at = spot(unit);
       find(unit)?.classList.remove("shell");
-      return wait(120);
+      if (at) sea.shatter(at.x, at.y, ["#ffe078", "#fff6d0", "#e8b83c"]);
+      return wait(160);
     },
-    buff({ unit, attack, health }) {
+    async buff(e) {
+      await impact(
+        e,
+        cause?.at && spot(e.unit) && Math.hypot(cause.at.x - spot(e.unit).x, cause.at.y - spot(e.unit).y) > 40
+          ? cause
+          : undefined,
+      );
+      const { unit, attack, health } = e;
       if (attack || health) float(unit, health ? `+${attack}/+${health}` : `+${attack}`, "good");
-      return wait(70);
+      flash(find(unit), "stirred");
     },
-    freeze({ unit }) {
-      find(unit)?.classList.add("frozen");
-      return wait(70);
+    async freeze(e) {
+      await impact(e, cause);
+      const at = spot(e.unit);
+      find(e.unit)?.classList.add("frozen");
+      if (at) sea.ice(at.x, at.y);
     },
     silence({ unit }) {
       find(unit)?.classList.add("silent");
-      return wait(150);
+      return wait(200);
     },
-    return({ unit }) {
-      find(unit)?.classList.add("leaving");
-      return wait(260);
+    async return({ unit }) {
+      const el = find(unit);
+      if (!el) return;
+      const up = el.closest(".shelf").dataset.row === "1" ? -1 : 1;
+      await move(
+        el,
+        [
+          { transform: "none", opacity: 1 },
+          { transform: `translateY(${up * 160}px) scale(.5) rotate(20deg)`, opacity: 0 },
+        ],
+        300,
+        "ease-in",
+      );
     },
-    death({ unit }) {
-      find(unit)?.classList.add("dying");
-      return wait(130);
+    async death({ unit, card: id }) {
+      const el = find(unit);
+      const at = spot(unit);
+      if (!el || !at) return;
+      await move(
+        el,
+        [
+          { transform: "none", filter: "none" },
+          { transform: "scale(1.12) rotate(3deg)", filter: "brightness(1.8) saturate(.4)" },
+        ],
+        130,
+      );
+      sea.shatter(at.x, at.y, [...hue(id).slice(0, 2), "#feead1"]);
+      sea.hit(at.x, at.y, 0.5);
+      el.style.visibility = "hidden";
     },
-    fatigue({ seat: side }) {
-      float(`h${side}`, "Deck empty", "bad");
+    fatigue({ seat }) {
+      float(`h${seat}`, t`Deck empty`, "bad");
       return wait(500);
     },
-    burn({ card: id }) {
-      float("h0", `${card(id).name} lost`, "bad");
-      return wait(500);
+    async burn({ seat, card: id }) {
+      if (id === null || id === undefined) return;
+      const pile = scene.querySelector(`.pile[data-pile="${seat}"]`);
+      const from = middle(pile);
+      const fly = lift(make.card(id), from, "shown");
+      const goal = middle(mat);
+      const at = `translate(calc(-50% + ${(goal.x - from.x) * 0.6}px), calc(-50% + ${(goal.y - from.y) * 0.6}px)) scale(.8)`;
+      await move(fly, [{ transform: "translate(-50%,-50%) scale(.3)" }, { transform: at }], 300);
+      await wait(650);
+      const { x, y } = middle(fly);
+      fly.remove();
+      sea.shatter(x, y, ["#ff8a4a", "#3a2a20", "#feead1"]);
+      await wait(250);
+    },
+    draw() {},
+    async turn({ seat }) {
+      cause = undefined;
+      if (seat !== YOU) return;
+      const base = scene.getBoundingClientRect();
+      const flag = document.createElement("div");
+      flag.className = "banner";
+      flag.innerHTML = `<span>${t`Your turn`}</span>`;
+      flag.style.top = `${middle(mat).y - base.y}px`;
+      scene.append(flag);
+      setTimeout(() => flag.remove(), 1300);
+      play("turn");
+      await wait(520);
     },
   };
-  for (const e of events) await steps[e.event]?.(e);
-  if (events.some((e) => ["damage", "death", "heal", "attack"].includes(e.event))) await wait(320);
+
+  // Effects of one kind that follow each other happen together.
+  const together = new Set(["damage", "heal", "buff", "freeze", "death", "summon"]);
+
+  return {
+    hasten() {
+      hurry = 2.6;
+    },
+    shake,
+    async perform({ events }) {
+      hurry = 1;
+      cause = undefined;
+      const script = events.map((e) => ({ ...e }));
+      let loud = false;
+      for (let i = 0; i < script.length; ) {
+        const e = script[i];
+        const group = [e];
+        while (together.has(e.event) && !e.landing && script[i + group.length]?.event === e.event)
+          group.push(script[i + group.length]);
+        i += group.length;
+        const hit = ["damage", "death", "heal", "attack"].includes(e.event);
+        loud ||= hit;
+        await Promise.all(
+          group.map(async (one, k) => {
+            if (k) await wait(k * 70);
+            await steps[one.event]?.(one, script[i]);
+          }),
+        );
+        if (hit && e.event !== "attack") await wait(calm.matches ? 260 : 190);
+      }
+      if (loud) await wait(240);
+      rig.watch();
+      for (const el of scene.querySelectorAll(".fly")) el.remove();
+    },
+  };
+}
+
+/** Redraw with `draw`, then let everything glide from where it was. */
+export function glide(scene, draw) {
+  if (calm.matches) return draw();
+  const seats = () =>
+    [...scene.querySelectorAll(".seat")].map((el) => [
+      el.closest("[data-row]").dataset.row + el.dataset.key,
+      el,
+    ]);
+  const before = new Map(seats().map(([key, el]) => [key, el.getBoundingClientRect()]));
+  draw();
+  let fresh = 0;
+  for (const [key, el] of seats()) {
+    const old = before.get(key);
+    const now = el.getBoundingClientRect();
+    if (old) {
+      const [dx, dy] = [old.x - now.x, old.y - now.y];
+      if (Math.abs(dx) + Math.abs(dy) > 2)
+        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], {
+          duration: 260,
+          easing: "cubic-bezier(.2,.8,.3,1)",
+        });
+    } else if (key.startsWith("hand")) {
+      // New cards come off the pile and turn over on the way.
+      const pile = middle(scene.querySelector('.pile[data-pile="0"]'));
+      const [dx, dy] = [pile.x - now.x - now.width / 2, pile.y - now.y - now.height / 2];
+      el.animate(
+        [
+          { translate: `${dx}px ${dy}px`, scale: 0.35, rotate: "y 180deg", opacity: 0.4 },
+          {
+            translate: `${dx * 0.4}px ${dy * 0.4 - 90}px`,
+            scale: 1.05,
+            rotate: "y 60deg",
+            opacity: 1,
+            offset: 0.6,
+          },
+          { translate: "0 0", scale: 1, rotate: "y 0deg" },
+        ],
+        { duration: 480, delay: fresh * 90, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" },
+      );
+      fresh++;
+    }
+  }
 }

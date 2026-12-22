@@ -7,19 +7,23 @@ import { chromium } from "playwright-core";
 // Play the duel far enough to use every way of moving a card, on a phone-sized
 // page. The engine's own tests cover the rules.
 async function duel(page, fits) {
-  const ready = () => page.locator(".duel[aria-busy=false]").waitFor();
+  const over = page.locator(".finale");
+  const choice = page.locator(".duel[aria-busy=false] .offer [data-act]");
+  const end = page.locator(".duel[aria-busy=false] .end:enabled");
+  // The crab takes its time over a long turn.
+  const ready = () => end.or(choice).or(over).first().waitFor({ timeout: 30000 });
   await page.locator("#tabs [href='#duel']").click();
   await page.locator(".duel-setup").waitFor();
   await fits();
   // Generated rules text has to fit on its card.
-  await page.locator(".deck-list details").click();
   const decks = page.locator("[name=mine]");
   for (let i = 0; i < (await decks.count()); i++) {
     await decks.nth(i).check({ force: true });
-    await page.locator(".deck-list details").evaluate((d) => {
+    const list = page.locator("#duel-list details");
+    await list.evaluate((d) => {
       d.open = true;
     });
-    const tight = await page.locator(".deck-list .dcard").evaluateAll((cards) =>
+    const tight = await list.locator(".dcard").evaluateAll((cards) =>
       cards
         .filter((c) => {
           const [text, foot] = [".text", ".tribe"].map((q) => c.querySelector(q).getBoundingClientRect());
@@ -30,78 +34,76 @@ async function duel(page, fits) {
     assert.deepEqual(tight, [], "Card text overflows");
   }
   await page.locator("[name=level]").first().check({ force: true });
-  await page.locator(".duel-setup .primary").click();
+  await page.locator(".duel-setup [type=submit]").click();
   await page.locator("[data-swap='0']").click();
   await page.locator("[data-do=keep]", { hasText: "Replace 1" }).click();
   await ready();
 
   // Leave while the crab is thinking. The setup must stay, and the match resumes.
-  await page.locator("[data-do=end]").click();
+  await end.click();
   await page.locator("[data-do=setup]").click();
   await page.waitForTimeout(1500);
   await page.locator(".duel-setup").waitFor();
   await page.locator("[data-do=resume]").click();
-  await page.locator(".duel-table").waitFor();
   await ready();
 
   // Play whatever is possible, first by clicking and then by dragging.
+  const moves = page.locator("#stage .timeline .you");
   const used = new Set();
-  for (let step = 0; step < 60 && used.size < 2; step++) {
-    await ready();
-    if (await page.locator("[data-do=again]").count()) break;
-    const pick = page.locator(".offer [data-act]");
-    if (await pick.count()) {
-      await pick.first().click();
-      await page.waitForTimeout(50);
+  for (let step = 0; step < 60 && used.size < 2 && !(await over.count()); step++) {
+    if (await choice.count()) {
+      await choice.first().click();
+      await ready();
       continue;
     }
-    const cards = page.locator(".grip-card.can, .shelf .piece.can");
-    const lines = await page.locator(".log li").count();
+    const cards = page.locator(".grip-card.can, .shelf[data-row='0'] .can");
     if (!(await cards.count())) {
-      await page.locator("[data-do=end]").click();
-      await page.waitForTimeout(50);
+      await end.click();
+      await ready();
       continue;
     }
-    const at = { x: 12, y: 30 };
+    const before = await moves.count();
     const way = used.has("click") ? "drag" : "click";
+    const aim = page.locator(".aim").first();
+    const card = cards.first();
     if (way === "click") {
-      await cards.first().click({ position: at });
-      await page.waitForTimeout(50);
-      if (await page.locator(".aim").count()) await page.locator(".aim").first().click();
+      await card.focus();
+      await page.keyboard.press("Enter");
+      if (await aim.count()) await aim.click();
     } else {
-      const box = await cards.first().boundingBox();
-      await page.mouse.move(box.x + at.x, box.y + at.y);
+      await card.scrollIntoViewIfNeeded();
+      // Cards in a fan overlap, so take it where it lies on top.
+      const at = await card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        for (let x = box.left + 4; x < box.right; x += 4)
+          if (el.contains(document.elementFromPoint(x, box.top + 30))) return { x: x + 2, y: box.top + 30 };
+      });
+      await page.mouse.move(at.x, at.y);
       await page.mouse.down();
-      await page.mouse.move(box.x + at.x, box.y - 20, { steps: 3 });
-      const aim = page.locator(".aim").first();
-      const to = (await aim.count()) ? await aim.boundingBox() : { ...box, y: box.y - 150 };
-      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 3 });
+      await page.mouse.move(at.x, at.y - 20, { steps: 3 });
+      const to = (await aim.count())
+        ? await aim.boundingBox()
+        : { x: at.x, y: at.y - 160, width: 0, height: 0 };
+      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 4 });
       await page.mouse.up();
     }
-    await page.waitForTimeout(50);
     await ready();
-    const moved = (await page.locator(".log li").count()) > lines;
-    const choosing = await page.locator(".offer, [data-do=again]").count();
-    assert(moved || choosing, `The ${way} did nothing`);
+    const moved = (await moves.count()) > before;
+    assert(moved || (await choice.or(over).count()), `The ${way} did nothing`);
     used.add(way);
   }
   assert.equal(used.size, 2, "Never found a move to try");
   await fits();
 
-  // A reload brings back the same table.
-  await ready();
-  const table = () => page.locator(".mat").innerText();
+  // A reload brings back the same table and the moves so far.
+  const table = async () => [await page.locator(".mat").innerText(), await moves.count()];
   const before = await table();
   await page.reload();
   await page.locator("[data-do=resume]").click();
-  await page.locator(".duel-table").waitFor();
   await ready();
-  assert.equal(await table(), before);
-  const hint = page.locator("[data-do=hint]:enabled");
-  if (await hint.count()) {
-    await hint.click();
-    await page.locator(".advice li").first().waitFor();
-  }
+  assert.deepEqual(await table(), before);
+  // The analysis shows by itself, because the box was ticked at another table.
+  if (await end.count()) await page.locator("#stage .winner").waitFor();
 }
 
 const docs = new URL("../docs/", import.meta.url);
@@ -127,23 +129,38 @@ try {
   page.on("console", (entry) => entry.type() === "error" && failures.push(entry.text()));
   const settled = () => page.locator("#workbench[aria-busy=false]").waitFor();
   const results = async (count) => {
-    await page.locator("#meta", { hasText: new RegExp(`\\b${count} lines\\b`) }).waitFor();
     await settled();
-    assert.equal(await page.locator("#rows .winner").count(), 1);
+    await page.locator("#analysis .meta", { hasText: new RegExp(`^${count} `) }).waitFor();
+    assert.equal(await page.locator("#analysis .winner").count(), 1);
     assert.equal(await page.locator("#error").isVisible(), false);
   };
-  const fits = async () =>
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Page is too wide");
+  const fits = async () => {
+    const wide = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth) return [];
+      const past = (el) => el.getBoundingClientRect().right > innerWidth + 1;
+      const found = [...document.querySelectorAll("body *")].filter(past);
+      return ["Page", ...found.map((el) => el.outerHTML.slice(0, 90))];
+    });
+    assert.deepEqual(wide, [], "Page is too wide");
+    // Every crab on the page needs its own ids, or its eyelids lose their shape.
+    const ids = await page.locator("[id]").evaluateAll((all) => all.map(({ id }) => id));
+    assert.deepEqual(
+      ids.filter((id, i) => ids.indexOf(id) !== i),
+      [],
+      "An id is used twice",
+    );
+  };
 
   // The front page leads to every game, and Back returns to it.
   await page.goto(base);
   assert.equal(await page.locator("dialog").count(), 0);
   await page.locator(".tile[href='#draw']").click();
-  await results(26);
+  const panel = page.locator("#analysis");
+  await panel.locator(".covered").waitFor();
   await page.goBack();
   await page.locator("#home").waitFor();
   await page.goForward();
-  await results(26);
+  await panel.locator(".covered").waitFor();
 
   // Play a whole round of Mau-Mau, leaving the table once on the way.
   const table = await context.newPage();
@@ -178,19 +195,40 @@ try {
   assert.match(await table.locator(".mm-score").innerText(), /you 1, crab 0|you 0, crab 1/);
   await over.click();
   await table.locator(".mm-hand .card").nth(4).waitFor();
+
+  // Leaving takes the crab along, and every small table seats its own.
+  for (const game of ["draw", "blackjack", "cribbage", "maumau"]) {
+    await table.locator(`#tabs [href='#${game}']`).click();
+    await table.locator(".rig svg:visible").waitFor();
+  }
+  await table.locator("#sound [data-sound=effects]").click();
+  await table.locator("#sound [data-sound=effects][aria-pressed=false]").waitFor();
   await table.close();
 
-  // Play on the table, take the move back, then read a line in the ranking.
-  await page.locator("#practice").check();
-  assert.equal(await page.locator("#rows").isVisible(), false);
+  // Play first and compare after, or take the move back and compare before.
+  await settled();
+  assert.equal(await panel.locator(".ranking").isVisible(), false);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();
   assert.equal(await page.locator(".showdown .card").count(), 10);
-  assert.equal(await page.locator(".mine").count(), 1);
+  await results(26);
+  assert.equal(await panel.locator(".mine").count(), 1);
+  assert.equal(await panel.locator(".timeline .you b").count(), 1);
   await page.locator("#undo").click();
-  await page.locator("#practice").uncheck();
-  await page.locator("#rows button").nth(1).click();
-  await page.locator(".detail .trace").waitFor();
+  assert.equal(await panel.locator(".timeline").isVisible(), false);
+  await panel.locator(".rows button").nth(1).click();
+  await panel.locator(".detail .trace").waitFor();
+  await panel.locator("[data-act=play]").click();
+  await page.locator(".verdict").waitFor();
+
+  // The next hand is covered again until you ask. Earlier moves stay listed.
+  await page.locator("#next").click();
+  await panel.locator(".covered").waitFor();
+  await panel.locator("[data-entry]").click();
+  await panel.locator(".which").waitFor();
+  await panel.locator("[data-back]").click();
+  await panel.locator("[data-early]").check();
+  await results(26);
 
   // Changing the hand happens in the table's place.
   await page.locator("#edit").click();
@@ -249,14 +287,14 @@ try {
   // A file alone deals a board. Build a turn on it and compare it.
   const board = page.locator("#table");
   await board.locator(".arena").waitFor();
-  await page.locator("#rows .winner").waitFor();
+  await panel.locator(".winner").waitFor();
   await settled();
   await fits();
   await board.locator(".hand-cards .can").first().click();
   await board.locator(".turn-bar li").waitFor();
   await board.locator("[data-act=submit]").click();
   await board.locator(".verdict").waitFor();
-  assert.equal(await page.locator(".mine").count(), 1);
+  assert.equal(await panel.locator(".mine").count(), 1);
   await board.locator("[data-act=again]").click();
   await board.locator(".turn-bar").waitFor();
 
@@ -306,15 +344,14 @@ try {
 
   await page.goto(`${offline}#maumau`);
   await page.locator(".mm-hand .card").nth(4).waitFor();
-  assert(await page.locator(".mm-crab img").evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
+  await page.locator("#stage .rig svg").waitFor();
   await page.goto(`${offline}#draw`);
-  await results(26);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();
   await page.locator("#tabs [href='#duel']").click();
-  await page.locator(".duel-setup .primary").click();
+  await page.locator(".duel-setup [type=submit]").click();
   await page.locator("[data-do=keep]").click();
-  await page.locator(".duel[aria-busy=false] [data-do=end]").waitFor();
+  await page.locator(".duel[aria-busy=false] .end:enabled").waitFor();
 
   // The browser keeps the cards between visits until told to forget them.
   await page.locator('#tabs [href="#hearthstone"]').click();
