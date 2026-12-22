@@ -628,7 +628,7 @@ export const words = {
   "The crab never looks at your hand or at the order of a deck. It deals what it can’t see in thousands of different ways and plays each of them out. The buttons at the top turn the sound and the music on and off.":
     "Die Krabbe schaut nie in deine Hand und kennt auch nicht die Reihenfolge im Deck. Was sie nicht sehen kann, teilt sie auf Tausende Arten aus und spielt jede davon durch. Mit den Knöpfen oben schaltest du Töne und Musik an und aus.",
   "In a duel that it is losing, the crab may slip itself one extra card. Click the card while you can see it, and it has to put it back. You can forbid that before the match.":
-    "Liegt die Krabbe in einem Duell hinten, steckt sie sich vielleicht eine Karte extra zu. Klick auf die Karte, solange du sie siehst, dann muss sie die zurücklegen. Vor der Partie kannst du ihr das auch verbieten.",
+    "Liegt die Krabbe in einem Duell hinten, steckt sie sich vielleicht eine Karte extra zu. Klick auf die Karte, solange du sie siehst, und sie muss zurück ins Deck. Vor der Partie kannst du ihr das auch verbieten.",
   "The analysis beside the table": "Die Analyse neben dem Tisch",
   "Every table has the same sheet. Make your move first and it shows what the others were worth, or tick <b>Show before I move</b> to see it at any time. Your moves stay listed with what each one cost you. Open one to go back to that decision.":
     "An jedem Tisch liegt derselbe Zettel. Zieh zuerst, dann zeigt er, was die anderen Züge wert waren. Mit <b>Vorab zeigen</b> siehst du ihn jederzeit. Deine Züge bleiben in der Liste, zusammen mit dem, was jeder dich gekostet hat. Klick einen an, um zu dieser Entscheidung zurückzugehen.",

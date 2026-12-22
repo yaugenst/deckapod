@@ -389,7 +389,7 @@ body[data-scene="duel"] main {
   margin: 0 26px;
   pointer-events: none;
 }
-.far > * {
+.far > :not(.bubble) {
   pointer-events: auto;
 }
 .foe {
