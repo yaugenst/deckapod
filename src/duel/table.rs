@@ -97,7 +97,9 @@ fn describe(g: &Duel, action: Action) -> Value {
                 json!({"type": "pick", "index": i, "card": cards[usize::from(i)]})
             }
             Offer::Modes(modes, _) => {
-                json!({"type": "pick", "index": i, "mode": modes[usize::from(i)].name})
+                let mode = &modes[usize::from(i)];
+                let text = super::text::option(g.lib, mode);
+                json!({"type": "pick", "index": i, "mode": mode.name, "text": text})
             }
             Offer::None => json!({"type": "pick", "index": i}),
         },

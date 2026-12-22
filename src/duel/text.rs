@@ -293,6 +293,25 @@ fn sentence(lib: &Library, e: &Effect, aim: Option<Filter>) -> String {
                 }
                 Amount::Fixed(_) => "always".into(),
             };
+            // Two sizes of the same hit read better as one sentence.
+            if let (
+                [
+                    Effect::Damage {
+                        n: Amount::Fixed(more),
+                        to,
+                    },
+                ],
+                [
+                    Effect::Damage {
+                        n: Amount::Fixed(base),
+                        to: same,
+                    },
+                ],
+            ) = (then.as_slice(), otherwise.as_slice())
+                && to == same
+            {
+                return format!("Deal {base} damage to {}, or {more} if {what}.", at(*to));
+            }
             let inner = sentences(lib, then, aim);
             let mut s = format!(
                 "If {what}, {}{}",
@@ -310,6 +329,11 @@ fn sentence(lib: &Library, e: &Effect, aim: Option<Filter>) -> String {
             s
         }
     }
+}
+
+/// What one side of a choice does.
+pub fn option(lib: &Library, mode: &Mode) -> String {
+    sentences(lib, &mode.effects, None)
 }
 
 pub fn describe(lib: &Library, c: &Def) -> String {

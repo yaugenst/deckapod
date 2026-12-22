@@ -463,8 +463,9 @@
   border: 2px solid #ffe078;
   border-radius: 50%;
 }
-.piece.stealth .body {
-  opacity: 0.55;
+.piece.stealth .art,
+.piece.stealth .name {
+  opacity: 0.5;
 }
 .piece.frozen .body {
   background: #cfeaff;
@@ -589,6 +590,14 @@
 }
 .offer button {
   overflow: visible;
+}
+.offer .mode {
+  display: grid;
+  gap: 2px;
+  max-width: 220px;
+}
+.mode small {
+  font-weight: 400;
 }
 .offer .dcard {
   transition: transform 0.15s;

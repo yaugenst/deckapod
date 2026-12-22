@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { classic, initSync, project, Simulator } from "../docs/engine/deckapod.js";
+import { classic, initSync, Match, project, Simulator } from "../docs/engine/deckapod.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { DECKAPOD_DATA: data, ...env } = process.env;
@@ -80,6 +80,22 @@ for (const [q, count] of [
     assert.equal(result.trials, 45540);
     assert.equal(result.rows[0].line, "discard 8D JC");
   }
+}
+
+// The computer plays both seats of one duel. Every search has to agree.
+{
+  const setup = { decks: [1, 2], seed: 1967, moves: [] };
+  const start = performance.now();
+  const native = cli(["duel", "match", ...setup.decks, setup.seed, 100].map(String));
+  const split = performance.now();
+  const match = new Match(JSON.stringify(setup));
+  const moves = [...match.finish(100)];
+  const web = { moves, view: JSON.parse(match.view()) };
+  times.duel = { native: +(split - start).toFixed(2), wasm: +(performance.now() - split).toFixed(2) };
+  capacity.duel = memory.buffer.byteLength / 2 ** 20;
+  assert.equal(web.view.phase, "over");
+  assert.deepEqual(web, JSON.parse(native), "duel native/WASM mismatch");
+  match.free();
 }
 
 // Only temporary mechanical projections and list IDs are needed by the CLI.

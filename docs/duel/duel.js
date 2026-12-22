@@ -37,15 +37,20 @@ const title = (s) => s[0].toUpperCase() + s.slice(1);
 const percent = (x) => `${Math.round(x * 100)}%`;
 
 export function mount(root, { ask }) {
-  let lib, view, match, selected, hint, inspected, replacing, resolving;
+  let lib, view, match, selected, hint, inspected, replacing;
   let busy = false;
-  let alive = true;
+  // Leaving a match outdates every answer still on its way from the worker.
+  let round = 0;
   let dragged = false;
   let touch = false;
   let log = [];
   root.className = "duel";
   const $ = (selector) => root.querySelector(selector);
   const card = (id) => lib.cards[id];
+  function wait(on) {
+    busy = on;
+    root.setAttribute("aria-busy", on);
+  }
 
   // ── Saved match ─────────────────────────────────────────────
   // Only choices are stored. The engine replays them, so a changed card set
@@ -55,9 +60,9 @@ export function mount(root, { ask }) {
     for (const c of JSON.stringify(lib)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
     return h;
   };
-  function save() {
+  function save(now = view) {
     try {
-      if (!match || view.phase === "over") localStorage.removeItem(store);
+      if (!match || now.phase === "over") localStorage.removeItem(store);
       else localStorage.setItem(store, JSON.stringify({ ...match, set: fingerprint() }));
     } catch {
       // Private windows can refuse storage. The match still works.
@@ -153,25 +158,27 @@ export function mount(root, { ask }) {
   }
 
   async function begin(next) {
+    const now = ++round;
     try {
       const { decks, seed, moves } = next;
-      view = await ask("duel.start", { setup: { decks, seed, moves } });
-      if (!alive) return;
+      const start = await ask("duel.start", { setup: { decks, seed, moves } });
+      if (now !== round) return;
+      view = start;
       match = next;
       log = [];
-      selected = hint = inspected = resolving = undefined;
+      selected = hint = inspected = undefined;
       replacing = new Set();
       save();
       render();
       $("h1").focus({ preventScroll: true });
       await turn();
     } catch (e) {
-      fail(e);
+      fail(e, now);
     }
   }
-  function fail(e) {
-    if (!alive) return;
-    busy = false;
+  function fail(e, now = round) {
+    if (now !== round) return;
+    wait(false);
     match = undefined;
     save();
     root.innerHTML = `<h1 tabindex="-1">Duel the crab</h1><p class="error" role="alert">The match stopped. ${escapeHtml(e.message)}</p>
@@ -305,12 +312,10 @@ export function mount(root, { ask }) {
       return `<div class="talk"><h2>Choose one</h2><div class="offer">${view.actions
         .map((a) =>
           a.mode
-            ? `<button type="button" class="on-felt" data-act="${a.index}">${escapeHtml(a.mode)}</button>`
+            ? `<button type="button" class="on-felt mode" data-act="${a.index}">${escapeHtml(a.mode)}<small>${escapeHtml(a.text)}</small></button>`
             : `<button type="button" data-act="${a.index}" aria-label="${escapeHtml(spoken(card(a.card)))}">${face(a.card)}</button>`,
         )
-        .join(
-          "",
-        )}</div>${view.actions[0].mode && resolving !== undefined ? `<p>${escapeHtml(card(resolving).text)}</p>` : ""}</div>`;
+        .join("")}</div></div>`;
     const idle = yours && view.actions.length === 1;
     const say = !yours
       ? '<span class="thinking">The crab is thinking<i></i><i></i><i></i></span>'
@@ -357,7 +362,6 @@ export function mount(root, { ask }) {
   }
 
   function render() {
-    if (!alive) return;
     view.actions.forEach((a, i) => {
       a.index = i;
     });
@@ -426,36 +430,39 @@ export function mount(root, { ask }) {
 
   // ── Playing ─────────────────────────────────────────────────
   async function show(step) {
+    const now = round;
     match.moves.push(step.index);
-    if (step.action?.type === "play") resolving = step.action.card;
     record(step);
     selected = hint = undefined;
     if (step.seat === YOU) render();
+    save(step.view);
     await playback(root, step, { card, face, glyph });
-    view = step.view;
-    save();
+    if (now === round) view = step.view;
   }
   async function turn() {
-    while (alive && view.actor === 1) {
-      busy = true;
+    const now = round;
+    while (view.actor === 1) {
+      wait(true);
       render();
       const step = await ask("duel.respond", { iterations: levels[match.level].iterations });
-      if (!alive) return;
+      if (now !== round) return;
       await show(step);
+      if (now !== round) return;
     }
-    busy = false;
+    wait(false);
     render();
   }
   async function act(index) {
     if (busy || view.actor !== YOU) return;
-    busy = true;
+    wait(true);
+    const now = round;
     try {
       const step = await ask("duel.act", { index });
-      if (!alive) return;
+      if (now !== round) return;
       await show(step);
-      await turn();
+      if (now === round) await turn();
     } catch (e) {
-      fail(e);
+      fail(e, now);
     }
   }
   function choose(source) {
@@ -481,25 +488,27 @@ export function mount(root, { ask }) {
   }
 
   async function advise() {
-    busy = true;
+    wait(true);
+    const now = round;
     $("[data-do=hint]").textContent = "Thinking…";
     try {
       const lines = await ask("duel.hint", { iterations: 8000 });
-      if (!alive) return;
+      if (now !== round) return;
       const best = lines[0].action;
       const marks = new Set([best.to?.id]);
       if (best.type === "play") marks.add(`c${best.hand}`);
       if (best.type === "attack") marks.add(best.from.id);
       if (best.type === "power") marks.add("power");
       hint = { lines, marks };
-      busy = false;
+      wait(false);
       render();
     } catch (e) {
-      fail(e);
+      fail(e, now);
     }
   }
 
   async function review() {
+    const now = round;
     const panel = $(".review");
     panel.hidden = false;
     panel.innerHTML = `<h2>Your moves</h2><p class="note">The crab is replaying them from your seat…</p><progress max="1" value="0"></progress>`;
@@ -508,7 +517,7 @@ export function mount(root, { ask }) {
     const found = [];
     for (const [i, step] of steps.entries()) {
       const r = await ask("duel.review", { step, iterations: 3000 });
-      if (!alive || !panel.isConnected) return;
+      if (now !== round) return;
       found.push({ ...r, loss: r.best.value - r.played.value });
       panel.querySelector("progress").value = (i + 1) / steps.length;
     }
@@ -534,7 +543,8 @@ export function mount(root, { ask }) {
   // ── Input ───────────────────────────────────────────────────
   const commands = {
     setup() {
-      busy = false;
+      round++;
+      wait(false);
       setup();
       $("h1").focus({ preventScroll: true });
     },
@@ -547,7 +557,10 @@ export function mount(root, { ask }) {
       act(view.actions.find((a) => a.mask === mask).index);
     },
     hint: advise,
-    review: () => review().catch(fail),
+    review() {
+      const now = round;
+      review().catch((e) => fail(e, now));
+    },
   };
   root.onclick = (e) => {
     if (dragged) {
@@ -646,7 +659,7 @@ export function mount(root, { ask }) {
   root.innerHTML = '<h1 tabindex="-1">Duel the crab</h1><p class="note">Shuffling…</p>';
   ask("duel.library")
     .then((loaded) => {
-      if (!alive) return;
+      if (round) return;
       lib = loaded;
       setup();
     })
@@ -654,7 +667,8 @@ export function mount(root, { ask }) {
 
   return {
     unmount() {
-      alive = false;
+      round++;
+      root.removeAttribute("aria-busy");
       document.removeEventListener("pointerup", drop);
       document.removeEventListener("keydown", key);
     },
