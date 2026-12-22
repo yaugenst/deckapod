@@ -10,6 +10,7 @@ export const languages = {
 // A link with ?lang=de decides, then the last choice, then the browser. A draft
 // opens by its link only.
 function choose() {
+  if (!globalThis.document) return "en"; // A script outside the page, such as a check.
   const known = (code) => code && Object.hasOwn(languages, code);
   const asked = new URLSearchParams(location.search).get("lang");
   try {

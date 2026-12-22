@@ -9,10 +9,12 @@ import {
   createPool,
   describe,
   forget,
+  heroName,
   keep,
   recall,
 } from "./pool.js";
-import { $, ask, count, escapeHtml, message } from "./ui.js";
+import { t } from "./text.js";
+import { $, ask, escapeHtml, message } from "./ui.js";
 
 let pool;
 let lists;
@@ -56,7 +58,7 @@ async function load(file) {
   if (!file) return;
   message("file-error");
   $("drop").classList.add("busy");
-  $("filename").textContent = `Reading ${file.name}…`;
+  $("filename").textContent = t`Reading ${file.name}…`;
   try {
     await read(file);
     lists = undefined;
@@ -68,7 +70,7 @@ async function load(file) {
     message("file-error", e.message);
   } finally {
     $("drop").classList.remove("busy");
-    $("filename").textContent = "Drop your card file here, or choose it";
+    $("filename").textContent = t`Drop your card file here, or choose it`;
     $("file").value = "";
   }
 }
@@ -88,7 +90,7 @@ function step(id) {
   message("file-error");
   $("file-step").hidden = id !== "file-step";
   $("decks-step").hidden = id !== "decks-step";
-  $("setup-title").textContent = id === "file-step" ? "Bring your own cards" : "Choose the decks";
+  $("setup-title").textContent = id === "file-step" ? t`Bring your own cards` : t`Choose the decks`;
 }
 
 // One deck: a class, a search field that also takes a deck code, and the list.
@@ -96,10 +98,10 @@ function builder(side, title, deck) {
   const el = document.createElement("section");
   el.className = "deck-builder";
   el.innerHTML = `<div class="spread"><h3>${title}</h3>
-    <select aria-label="${title}: class">${classes.map((c) => `<option>${c}</option>`).join("")}</select></div>
+    <select aria-label="${t`${title}: class`}">${classes.map((c) => `<option value="${c}">${heroName(c)}</option>`).join("")}</select></div>
     <p class="note" role="status"></p><ul class="deck-list"></ul>
-    <div class="actions"><button type="button" class="link" data-act="sample">Use a sample deck</button>
-    <button type="button" class="link" data-act="clear">Clear</button></div>`;
+    <div class="actions"><button type="button" class="link" data-act="sample">${t`Use a sample deck`}</button>
+    <button type="button" class="link" data-act="clear">${t`Clear`}</button></div>`;
   const [note, list] = [el.querySelector(".note"), el.querySelector("ul")];
   const hero = el.querySelector("select");
   hero.value = deck.hero;
@@ -112,8 +114,8 @@ function builder(side, title, deck) {
     cards.sort(([a], [b]) => a.cost - b.cost || a.name.localeCompare(b.name));
     const none = cards.filter(([card]) => card.cover === "none").reduce((sum, [, n]) => sum + n, 0);
     note.textContent = [
-      `${draft.cards.length} cards`,
-      none ? `${none} with text the simulator ignores` : draft.cards.length ? "all of them play" : "",
+      t`${draft.cards.length} cards`,
+      none ? t`${none} with text the simulator ignores` : draft.cards.length ? t`all of them play` : "",
       said,
     ]
       .filter(Boolean)
@@ -122,9 +124,9 @@ function builder(side, title, deck) {
       .map(
         ([card, n]) => `<li title="${escapeHtml(describe(card))}"><span class="cost">${card.cost}</span>
         <span class="name">${escapeHtml(card.name)}</span>${coverDot(card)}
-        <button type="button" class="icon" data-less="${card.id}" aria-label="One ${escapeHtml(card.name)} fewer">−</button>
+        <button type="button" class="icon" data-less="${card.id}" aria-label="${escapeHtml(t`One ${card.name} fewer`)}">−</button>
         <b>${n}</b>
-        <button type="button" class="icon" data-more="${card.id}" aria-label="One more ${escapeHtml(card.name)}">+</button></li>`,
+        <button type="button" class="icon" data-more="${card.id}" aria-label="${escapeHtml(t`One more ${card.name}`)}">+</button></li>`,
       )
       .join("");
   };
@@ -132,14 +134,15 @@ function builder(side, title, deck) {
     if (!hasCode(text) && !/\n\s*\S/.test(text)) return false;
     try {
       const found = readDeck(text, pool);
-      if (!found.cards.length) throw Error("None of the cards in that list are in your card file.");
+      if (!found.cards.length) throw Error(t`None of the cards in that list are in your card file.`);
       draft.cards = found.cards;
       draft.name = found.title;
       const named = className(found.hero) || likelyClass(found.cards);
       if (named) draft.hero = hero.value = named;
       const lost = found.missing.length;
-      const missed = `${lost} not in your card file${/^#/.test(found.missing[0]) ? "" : `: ${found.missing.join(", ")}`}`;
-      draw(`${found.title || "Deck"} pasted${lost ? `, ${missed}` : ""}`);
+      const names = /^#/.test(found.missing[0]) ? "" : `: ${found.missing.join(", ")}`;
+      const missed = lost ? `, ${t`${lost} not in your card file`}${names}` : "";
+      draw(t`${found.title || t`Deck`} pasted` + missed);
       message("file-error");
     } catch (e) {
       message("file-error", e.message);
@@ -148,12 +151,12 @@ function builder(side, title, deck) {
   };
   note.after(
     cardSearch(pool, {
-      label: `${title}: add a card`,
-      placeholder: "Add a card by name, or paste a deck code",
+      label: t`${title}: add a card`,
+      placeholder: t`Add a card by name, or paste a deck code`,
       options: () => ({ hero: draft.hero }),
       pick: (card) => {
         draft.cards.push(card.id);
-        draw(`${card.name} added`);
+        draw(t`${card.name} added`);
       },
       paste,
     }),
@@ -188,16 +191,17 @@ const likelyClass = (cards) => {
 
 function decks(from = lists) {
   step("decks-step");
-  const text = from.us.cards.length ? "" : " Your file has too few simple cards for a sample.";
-  $("status").textContent = `${count(pool.count)} cards from ${pool.file || "your file"}.${text}`;
+  const few = from.us.cards.length ? "" : t`Your file has too few simple cards for a sample.`;
+  $("status").textContent = `${t`${pool.count} cards from ${pool.file || t`your file`}.`} ${few}`;
   $("lists").replaceChildren(
-    builder("us", "Your deck", from.us),
-    builder("them", "Opponent’s deck", from.opponents[0]),
+    builder("us", t`Your deck`, from.us),
+    builder("them", t`Opponent’s deck`, from.opponents[0]),
   );
   const others = from.opponents.length - 1;
-  $("more-lists").textContent = others
-    ? `Your deck file also has ${others} more opponent${others > 1 ? "s" : ""}. They stay in the pool.`
-    : "";
+  $("more-lists").textContent =
+    others > 1
+      ? t`Your deck file also has ${others} more opponents. They stay in the pool.`
+      : t`Your deck file also has one more opponent, who stays in the pool.`;
   $("more-lists").hidden = !others;
 }
 
@@ -215,11 +219,11 @@ async function use(next, button) {
 $("decks-step").onsubmit = (event) => {
   event.preventDefault();
   const { us, them } = drafts;
-  for (const [deck, whose] of [
-    [us, "Your deck"],
-    [them, "The opponent’s deck"],
+  for (const [deck, short] of [
+    [us, t`Your deck needs at least eight cards.`],
+    [them, t`The opponent’s deck needs at least eight cards.`],
   ]) {
-    if (deck.cards.length < 8) return message("file-error", `${whose} needs at least eight cards.`);
+    if (deck.cards.length < 8) return message("file-error", short);
   }
   const kept = lists || { opponents: [] };
   const opponent = { name: them.name || them.hero, hero: them.hero, cards: them.cards };
@@ -238,7 +242,7 @@ $("list-file").onchange = async () => {
   if (!file) return;
   try {
     const next = JSON.parse(await file.text());
-    if (!next?.us?.cards || !next.opponents?.length) throw Error("This file has no decks in it.");
+    if (!next?.us?.cards || !next.opponents?.length) throw Error(t`This file has no decks in it.`);
     await use(next);
   } catch (e) {
     message("file-error", e.message);
