@@ -341,7 +341,7 @@ body[data-scene="duel"] main {
 
 /* ── The den ────────────────────────────────────────────────── */
 .den {
-  --unit: clamp(66px, min(10.4cqw, calc((100dvh - 560px) / 2.6)), 124px);
+  --unit: clamp(66px, min(10.4cqw, calc((100dvh - 575px) / 2.6)), 124px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   grid-template-rows: auto auto;
