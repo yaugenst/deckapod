@@ -5,10 +5,6 @@
 .mm-score b {
   color: var(--cream);
 }
-.mm-rules {
-  max-width: 860px;
-  margin: 14px 2px 0;
-}
 /* Cards fly over the edge of the table. */
 .mm-table {
   overflow: visible;

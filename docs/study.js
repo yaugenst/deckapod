@@ -77,11 +77,12 @@ function configure(id) {
   $("horizon").value = horizons[id] ?? 5;
   $("exact-label").hidden = $("crib-rule").hidden = id !== "cribbage";
   $("dealer-rule").hidden = id !== "blackjack";
-  $("rule").textContent = lab
-    ? self
+  $("rule").textContent = !lab
+    ? ""
+    : self
       ? t`Play your deck three ways against the same opening hands, and see which one wins more.`
-      : t`Play one turn. The simulator tries it, and every other opening move, against the same hidden cards.`
-    : games[id].rule;
+      : t`Play one turn. The simulator tries it, and every other opening move, against the same hidden cards.`;
+  $("house-rules").textContent = lab ? "" : games[id].rule;
   $("edit").textContent = lab ? t`Edit board` : t`Set hand`;
   $("edit").hidden = self;
   $("reset").hidden = self;
@@ -380,6 +381,7 @@ export async function openStudy(id) {
   mode = undefined;
   $("title").textContent = "Hearthstone";
   $("rule").textContent = t`Play a turn from a real board, or run two decks against each other.`;
+  $("house-rules").textContent = "";
   $("hand-actions").hidden = true;
   message("error");
   swap("table");

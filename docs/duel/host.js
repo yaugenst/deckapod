@@ -26,15 +26,17 @@ function remember(changes) {
   }
 }
 
-/** `el` holds the crab, `find` gets the element of a unit by its id. */
-export function host(el, rig, bubble, { lib, find, hat }) {
+/**
+ * `el` holds the crab, `find` gets the element of a unit by its id. The `diary`
+ * is saved with the match, so nobody loses their name over a break.
+ */
+export function host(el, rig, bubble, { lib, find, hat, diary }) {
   const crab = croupier(el, rig, bubble);
   const { feel, wake } = crab;
   const watch = watcher(lib);
   const name = (card) => (card === undefined || card === null ? undefined : translate(lib.cards[card].name));
   const past = memory();
-  let staff = new Map(); // Its creatures by id, with the names it gave them.
-  let mourned = [];
+  const { staff, mourned } = diary; // The names of its creatures by id, and of the dead.
   let grudge; // The unit of yours that killed a favorite: { id, unit, killer }.
   let threat; // Your last card that did real harm, by name.
   let hero; // Its creature that hit you last.
@@ -62,10 +64,10 @@ export function host(el, rig, bubble, { lib, find, hat }) {
   // Everyone it plays gets a name, and nobody shares one with the recently dead.
   function hire({ board }) {
     for (const { id } of board) {
-      if (staff.has(id)) continue;
-      const taken = new Set([...past.lost, ...mourned, ...staff.values()]);
+      if (staff[id]) continue;
+      const taken = new Set([...past.lost, ...mourned, ...Object.values(staff)]);
       const free = names.filter((n) => !taken.has(n));
-      staff.set(id, pick(free.length ? free : names));
+      staff[id] = pick(free.length ? free : names);
     }
   }
   // How it looks when nothing special happens.
@@ -88,7 +90,7 @@ export function host(el, rig, bubble, { lib, find, hat }) {
       const words = { turns: m.turns > 1 ? m.turns : undefined, kills: m.kills > 1 ? m.kills : undefined };
       if (m.who === "crab")
         return ["yourFall", { ...words, card: name(m.unit.card), unit: hero }, "happy", "clack"];
-      const unit = staff.get(m.unit.id);
+      const unit = staff[m.unit.id];
       const killer = name(m.by.card);
       if (m.by.id) grudge = { id: m.by.id, unit, killer };
       // It takes its hat off.
@@ -109,8 +111,8 @@ export function host(el, rig, bubble, { lib, find, hat }) {
     traitor: (m) => ["traitor", { card: name(m.card) }, "shocked", "slam"],
     trade: (m) =>
       m.who === "you"
-        ? ["tradeYou", { unit: staff.get(m.defender.id), card: name(m.attacker.card) }, "angry", "slam"]
-        : ["tradeCrab", { unit: staff.get(m.attacker.id), card: name(m.defender.card) }, "gloating", "clack"],
+        ? ["tradeYou", { unit: staff[m.defender.id], card: name(m.attacker.card) }, "angry", "slam"]
+        : ["tradeCrab", { unit: staff[m.attacker.id], card: name(m.defender.card) }, "gloating", "clack"],
     swing: (m) =>
       m.who === "you"
         ? ["swingYou", { card: name(m.card) }, "shocked", undefined]
@@ -175,12 +177,10 @@ export function host(el, rig, bubble, { lib, find, hat }) {
 
   return {
     /** The name it gave one of its creatures. */
-    nameOf: (id) => staff.get(id),
+    nameOf: (id) => staff[id],
     mourned: () => mourned,
     /** A match begins, or goes on after a visit elsewhere. */
     open(view, resumed) {
-      staff = new Map();
-      mourned = [];
       told = new Set();
       ({ turn } = view);
       quiet = turn - 2;
@@ -212,11 +212,11 @@ export function host(el, rig, bubble, { lib, find, hat }) {
       const moments = [...personal(step), ...watch.notice(step, before)].sort((a, b) => b.weight - a.weight);
       const yours = new Set(before.you.board.map((u) => u.id));
       for (const e of events)
-        if (e.event === "death" && staff.has(e.unit) && !yours.has(e.unit)) mourned.push(staff.get(e.unit));
+        if (e.event === "death" && staff[e.unit] && !yours.has(e.unit)) mourned.push(staff[e.unit]);
       const hurt = (who) => events.reduce((n, e) => n + (e.event === "damage" && e.to === who ? e.n : 0), 0);
       const source = action?.card ?? action?.from?.card;
       if (seat === YOU && (hurt("h1") > 2 || moments.some((m) => m.kind === "fall"))) threat = name(source);
-      if (seat !== YOU && hurt("h0")) hero = staff.get(action?.from?.id) ?? hero;
+      if (seat !== YOU && hurt("h0")) hero = staff[action?.from?.id] ?? hero;
       if (seat === YOU && action?.type === "end") {
         // What it makes of your turn waits until the analysis is through.
         clearTimeout(later);
@@ -270,7 +270,7 @@ export function host(el, rig, bubble, { lib, find, hat }) {
         return remark("aimed", {}, 0.7);
       }
       if (was === "h1" && told.has("aimed")) remark("spared", {}, 1);
-      const target = staff.has(id) && find(id);
+      const target = staff[id] && find(id);
       rig.watch(target || undefined);
       if (target) feel("worried", undefined, 60000);
       else if (id) feel("watching", undefined, 60000);

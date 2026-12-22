@@ -259,6 +259,7 @@ export function mount(root, { ask }) {
       leaveTable();
       view = start;
       match = next;
+      match.diary ??= { staff: {}, mourned: [], log: [] };
       selected = best = undefined;
       replacing = new Set();
       save();
@@ -266,6 +267,9 @@ export function mount(root, { ask }) {
       render();
       scrollTo(0, 0);
       $("h1").focus({ preventScroll: true });
+      for (const { step, title, id, text, kind } of match.diary.log)
+        if (id) panel.recall(text, { title, rank: () => rank(step) }, id);
+        else panel.note(text, kind);
       crab.open(view, moves.length > 0);
       music(true, 0.3);
       await turn();
@@ -316,6 +320,7 @@ export function mount(root, { ask }) {
     crab = host($(".foe"), rig, $(".bubble"), {
       lib,
       hat: its,
+      diary: match.diary,
       find: (id) => scene.querySelector(`[data-id="${id}"]`),
     });
     stage = stagehand(scene, { rig, lib: card, make: { card: face, unit }, cocky: () => crab.cocky });
@@ -358,19 +363,28 @@ export function mount(root, { ask }) {
         return t`End turn`;
     }
   }
-  // List what happened beside the table.
+  // List what happened beside the table, and in the match for later.
   function record({ seat, action, events }) {
+    const { log } = match.diary;
+    const note = (text, kind) => {
+      panel.note(text, kind);
+      log.push({ text, kind });
+    };
     const fell = events.filter((e) => e.event === "death");
     if (seat === YOU) {
-      if (panel.deciding) panel.played(action.id, phrase(action));
+      if (panel.deciding) {
+        const text = phrase(action);
+        log.push({ step: match.moves.length - 1, title: t`Turn ${view.turn}`, id: action.id, text });
+        panel.played(action.id, text);
+      }
     } else if (view.phase !== "opening" && action?.type !== "end")
-      panel.note(action ? phrase(action) : t`The crab made a secret choice`);
+      note(action ? phrase(action) : t`The crab made a secret choice`);
     if (fell.length)
-      panel.note(t`Fallen: ${fell.map((e) => named({ id: e.unit, card: e.card })).join(", ")}`, "fell");
+      note(t`Fallen: ${fell.map((e) => named({ id: e.unit, card: e.card })).join(", ")}`, "fell");
     for (const e of events) {
       if (e.event === "burn" && e.card !== null)
-        panel.note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
-      if (e.event === "turn") panel.note(e.seat === YOU ? t`Your turn` : t`The crab’s turn`, "turn");
+        note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
+      if (e.event === "turn") note(e.seat === YOU ? t`Your turn` : t`The crab’s turn`, "turn");
     }
   }
 
@@ -623,6 +637,10 @@ export function mount(root, { ask }) {
   }
 
   // ── Playing ─────────────────────────────────────────────────
+  async function rank(step) {
+    const { moves } = await ask("duel.rank", { step, ...EFFORT });
+    return estimates(moves, { label: ({ action }) => phrase(action), noise: NOISE });
+  }
   // Put your decision up beside the table.
   function decide() {
     if (view.phase === "opening") return panel.pause(t`The analysis starts after the opening hand.`);
@@ -636,10 +654,7 @@ export function mount(root, { ask }) {
           run: (id) => act(view.actions.find((a) => a.id === id)?.index),
         },
       },
-      async rank() {
-        const { moves } = await ask("duel.rank", { step, ...EFFORT });
-        return estimates(moves, { label: ({ action }) => phrase(action), noise: NOISE });
-      },
+      rank: () => rank(step),
     });
   }
   async function show(step) {
@@ -659,6 +674,7 @@ export function mount(root, { ask }) {
     if (now !== round) return;
     view = step.view;
     if (view.phase !== "over") crab.react(step, before);
+    save();
     forget();
     const { odds = 0.5 } = view;
     music(view.phase !== "over", 0.25 + Math.abs(odds - 0.5) + (view.turn > 10 ? 0.2 : 0));
@@ -753,7 +769,7 @@ export function mount(root, { ask }) {
       $("h1").focus({ preventScroll: true });
     },
     resume: () => begin(saved()),
-    again: () => begin({ ...match, seed: Math.floor(Math.random() * 2 ** 32), moves: [] }),
+    again: () => begin({ ...match, seed: Math.floor(Math.random() * 2 ** 32), moves: [], diary: undefined }),
     end() {
       act(view.actions.find((a) => a.type === "end")?.index);
     },

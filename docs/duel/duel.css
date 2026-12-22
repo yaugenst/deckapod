@@ -1480,6 +1480,9 @@ body[data-scene="duel"] main {
   }
 }
 @media (max-width: 720px) {
+  body[data-scene="duel"] #stage {
+    --gutter: 2vw;
+  }
   .lounge {
     grid-template-columns: 1fr;
     justify-items: center;

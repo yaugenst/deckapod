@@ -146,6 +146,7 @@ a:hover,
 .btn,
 .primary,
 .on-felt {
+  min-width: max-content;
   height: 44px;
   padding: 0 19px;
   font: 400 16px / 1 var(--display);
@@ -469,8 +470,15 @@ header {
   margin-top: -34px;
   pointer-events: none;
 }
-.booth[hidden] {
+.booth[hidden],
+.note:empty {
   display: none;
+}
+/* Under the table, where the crab doesn't sit on it. */
+.house-rules {
+  max-width: 860px;
+  margin: 14px 2px 0;
+  color: #cbe1d8;
 }
 .booth .poke {
   z-index: 2;
@@ -1054,7 +1062,7 @@ button.card[aria-pressed="true"]:hover {
   font-size: 14px;
 }
 .on-felt {
-  min-width: 110px;
+  min-width: max-content;
   gap: 6px;
 }
 .on-felt .i {
@@ -1083,9 +1091,6 @@ button.card[aria-pressed="true"]:hover {
 .decisions {
   justify-content: center;
   gap: 10px;
-}
-.decisions .on-felt {
-  min-width: 0;
 }
 
 /* A played hand */
@@ -1741,6 +1746,20 @@ footer {
     width: 32px;
     height: 40px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M5 0c2 14 3 26 10 37C22 27 26 14 27 0' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .booth {
+    margin-top: 14px;
+  }
+  /* A shaking table or a flying card must not make the page wider. */
+  #stage {
+    --gutter: 16px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: clip;
+  }
+  .felt > .spread,
+  .verdict .actions {
+    flex-wrap: wrap;
   }
   /* Only the icon has room, but the words still name the link. */
   .help {

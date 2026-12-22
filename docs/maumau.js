@@ -346,7 +346,7 @@ export function mount(root, { ask }) {
       <button type="button" class="btn" data-next>${t`Deal again`}</button></div>
     <p class="error" role="alert" hidden></p>
     <div class="workbench"><div class="play"><div class="booth"></div><div class="felt mm-table"></div>
-    <p class="note mm-rules">${rules.join(" ")} <a href="#about/playing">${t`All the details`}</a></p></div><section aria-label="${t`Analysis`}"></section></div>`;
+    <p class="note house-rules">${rules.join(" ")} <a href="#about/playing">${t`All the details`}</a></p></div><section aria-label="${t`Analysis`}"></section></div>`;
   const table = root.querySelector(".mm-table");
   const problem = root.querySelector(".error");
   const crab = opponent(root.querySelector(".booth"));

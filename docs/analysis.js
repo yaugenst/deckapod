@@ -168,9 +168,9 @@ export function analysis(
       const v = verdict(e);
       const chip = v
         ? `<b class="chip-cost ${v.good ? (v.cost ? "" : "good") : "bad"}">${v.gap}</b>`
-        : e.decision.ranking || e.decision.failed
-          ? ""
-          : '<b class="chip-cost">…</b>';
+        : e.decision.loading && !e.decision.ranking && !e.decision.failed
+          ? '<b class="chip-cost">…</b>'
+          : "";
       const better = v && !v.good ? `<small>${t`Better: ${v.best.label}`}</small>` : "";
       return `<li class="you"><button type="button" data-entry="${i}" aria-pressed="${e === past}">
           <span>${e.text}${better}</span>${chip}</button></li>`;
@@ -287,6 +287,11 @@ export function analysis(
       if (live.ranking) tell(live);
       load(live);
       render();
+    },
+    /** A move from before a break. It is only judged once you open it. */
+    recall(text, decision, id) {
+      entries.push({ text, decision: { ...decision, played: String(id), told: true } });
+      renderTimeline();
     },
     /** Take the latest move back. What you saw stays visible. */
     undo() {
