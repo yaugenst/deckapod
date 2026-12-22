@@ -1,52 +1,66 @@
 // A playable match against the crab. The engine in the worker owns the rules.
-// This page draws the view it sends, offers only the moves it lists, and plays
-// back the events each move caused.
+// This page draws the view it sends, offers only the moves it lists, and has
+// the stagehand play back the events each move caused.
+import { analysis, estimates } from "../analysis.js";
 import { icon } from "../art.js";
+import { critter } from "../crab.js";
+import { music, play, soundButtons } from "../sound.js";
+import { t, translate } from "../text.js";
 import { escapeHtml } from "../ui.js";
+import { sea } from "../water.js";
 import { glyph } from "./art.js";
-import { playback } from "./motion.js";
+import { host, memory } from "./host.js";
+import { glide, stagehand } from "./motion.js";
 
 const YOU = 0;
 const store = "deckapod.duel";
 const levels = [
-  { name: "Relaxed", note: "Plays on instinct. A good way to learn the cards.", iterations: 40 },
-  { name: "Sharp", note: "Looks a few turns ahead.", iterations: 1500 },
-  { name: "Ruthless", note: "Thinks as long as it can. Expect to lose some.", iterations: 20000 },
+  { name: t`Relaxed`, note: t`Plays on instinct. A good way to learn the cards.`, iterations: 40, mood: "sleepy" },
+  { name: t`Sharp`, note: t`Looks a few turns ahead.`, iterations: 1500, mood: "smug" },
+  { name: t`Ruthless`, note: t`Thinks as long as it can. Expect to lose some.`, iterations: 20000, mood: "angry" },
 ];
+const EFFORT = { iterations: 1000, within: 800 };
+const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
+// The word on the card, what it is called here, and what it means.
 const reminders = {
-  guard: "Enemies must attack this first.",
-  shell: "Absorbs the first damage it takes.",
-  venom: "Destroys any unit it damages.",
-  drain: "Damage it deals also heals your hero.",
-  rush: "Can attack units right away.",
-  charge: "Can attack anything right away.",
-  stealth: "Cannot be attacked or aimed at until it attacks.",
-  flurry: "Can attack twice each turn.",
-  regrow: "Returns once with 1 health when it dies.",
-  rooted: "Cannot attack.",
+  guard: [t`Guard`, t`Enemies must attack this first.`],
+  shell: [t`Shell`, t`Absorbs the first damage it takes.`],
+  venom: [t`Venom`, t`Destroys any unit it damages.`],
+  drain: [t`Drain`, t`Damage it deals also heals your hero.`],
+  rush: [t`Rush`, t`Can attack units right away.`],
+  charge: [t`Charge`, t`Can attack anything right away.`],
+  stealth: [t`Stealth`, t`Cannot be attacked or aimed at until it attacks.`],
+  flurry: [t`Flurry`, t`Can attack twice each turn.`],
+  regrow: [t`Regrow`, t`Returns once with 1 health when it dies.`],
+  rooted: [t`Rooted`, t`Cannot attack.`],
 };
 const extras = [
-  [/\bfreeze\b/i, "Freeze", "A frozen unit misses its next attack."],
-  [/\bsilence\b/i, "Silence", "Removes all text, keywords and bonuses."],
-  [/\bdiscover\b/i, "Discover", "Look at three cards and keep one."],
-  [/\barmor\b/i, "Armor", "Absorbs damage before health does."],
+  [/\bfreeze\b/i, t`Freeze`, t`A frozen unit misses its next attack.`],
+  [/\bsilence\b/i, t`Silence`, t`Removes all text, keywords and bonuses.`],
+  [/\bdiscover\b/i, t`Discover`, t`Look at three cards and keep one.`],
+  [/\barmor\b/i, t`Armor`, t`Absorbs damage before health does.`],
 ];
-// The page icon is the crab in both the site and the single-file build.
-const crabArt = document.querySelector("link[rel=icon]").href;
+const kinds = { spell: t`Spell`, power: t`Hero power` };
+const tribes = { crab: t`Crab`, ghost: t`Ghost`, fish: t`Fish`, bird: t`Bird`, jelly: t`Jelly`, leviathan: t`Leviathan` };
+const deckArt = { claw: "crab", storm: "bolt", deep: "turtle", ghost: "ship" };
 const title = (s) => s[0].toUpperCase() + s.slice(1);
-const percent = (x) => `${Math.round(x * 100)}%`;
 
 export function mount(root, { ask }) {
-  let lib, view, match, selected, hint, inspected, replacing;
+  let lib, view, match, selected, best, replacing;
+  let scene, rig, crab, stage, panel;
+  let small = []; // The little crabs on the setup screen.
   let busy = false;
   // Leaving a match outdates every answer still on its way from the worker.
   let round = 0;
   let dragged = false;
   let touch = false;
-  let log = [];
+  let alarm; // The heartbeat while your health is low.
   root.className = "duel";
+  document.body.dataset.scene = "duel";
   const $ = (selector) => root.querySelector(selector);
   const card = (id) => lib.cards[id];
+  const crew = (id) => card(id).crew || "neutral";
+  const name = (c) => translate(c.name);
   function wait(on) {
     busy = on;
     root.setAttribute("aria-busy", on);
@@ -78,8 +92,9 @@ export function mount(root, { ask }) {
   }
 
   // ── Cards ───────────────────────────────────────────────────
+  // Keywords stand out in English texts. Others mark them up themselves.
   const text = (c) =>
-    escapeHtml(c.text).replace(
+    escapeHtml(translate(c.text)).replace(
       /\b(Play|Death|Guard|Shell|Venom|Drain|Rush|Charge|Stealth|Flurry|Regrow|Rooted)\b(?=[:.]| and|$)/g,
       "<b>$1</b>",
     );
@@ -90,59 +105,101 @@ export function mount(root, { ask }) {
   function face(id, cost = card(id).cost, unit) {
     const c = card(id);
     const change = cost < c.cost ? " less" : cost > c.cost ? " more" : "";
-    return `<span class="dcard crew-${c.crew || "neutral"}">
-      <span class="cost${change}">${cost}</span><span class="art">${glyph(c.art)}</span>
-      <b class="name">${escapeHtml(c.name)}</b><span class="text">${text(c)}</span>
-      <small class="tribe">${c.tribe ? title(c.tribe) : c.kind === "unit" ? "" : title(c.kind)}</small>${stats(c, unit)}</span>`;
+    const kind = c.kind === "unit" ? (c.tribe ? (tribes[c.tribe] ?? title(c.tribe)) : "") : (kinds[c.kind] ?? "");
+    return `<span class="dcard crew-${crew(id)} ${c.kind}${c.cost >= 7 ? " grand" : ""}">
+      <span class="art">${glyph(c.art)}</span><span class="cost${change}">${cost}</span>
+      <b class="name">${escapeHtml(name(c))}</b><span class="text">${text(c)}</span>
+      <small class="tribe">${kind}</small>${stats(c, unit)}<i class="shine"></i></span>`;
   }
   const spoken = (c, cost = c.cost) =>
-    `${c.name}, costs ${cost}${c.kind === "unit" ? `, ${c.attack} attack, ${c.health} health` : ""}. ${c.text}`;
+    `${c.kind === "unit" ? t`${name(c)}, costs ${cost}, ${c.attack} attack, ${c.health} health.` : t`${name(c)}, costs ${cost}.`} ${translate(c.text)}`;
+
+  function unit(u) {
+    const c = card(u.card);
+    const classes = ["piece", `crew-${crew(u.card)}`, ...u.keys];
+    for (const [state, on] of Object.entries({ frozen: u.frozen, silent: u.silent, asleep: u.asleep }))
+      if (on) classes.push(state);
+    const state = [...u.keys.map((k) => reminders[k][0]), u.frozen && t`Frozen`, u.silent && t`Silenced`].filter(Boolean);
+    const badges = u.keys.filter((k) => !["guard", "shell", "stealth"].includes(k)).map((k) => reminders[k][0][0]);
+    const tag = crab?.nameOf(u.id);
+    const said = t`${name(c)}, ${u.attack} attack, ${u.health} health`;
+    return `<button type="button" class="${classes.join(" ")}" data-id="${u.id}" data-card="${u.card}"
+      aria-label="${escapeHtml([said, ...state].join(", "))}">
+      <span class="body"><span class="art">${glyph(c.art)}</span></span><small class="name">${escapeHtml(name(c))}</small>
+      ${badges.length ? `<span class="badges">${badges.map((b) => `<i>${b}</i>`).join("")}</span>` : ""}${stats(c, u)}
+      ${tag ? `<span class="tag">${escapeHtml(tag)}</span>` : ""}</button>`;
+  }
 
   // ── Setup ───────────────────────────────────────────────────
+  function leaveTable() {
+    round++;
+    wait(false);
+    crab?.leave();
+    rig?.remove();
+    for (const s of small) s.remove();
+    small = [];
+    clearInterval(alarm);
+    rig = crab = stage = scene = panel = undefined;
+    document.body.classList.remove("danger");
+    music(false);
+  }
   function setup() {
+    leaveTable();
+    sea.tint("sea");
     const last = match ?? { level: 1, decks: [0, -1] };
     const old = saved();
     const power = (d) => card(d.power);
-    const tile = (name, d, i, checked) => `<label class="deck crew-${d.id}">
-      <input type="radio" name="${name}" value="${i}"${checked ? " checked" : ""}>
-      <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(d.name)}</b><small>${escapeHtml(d.blurb)}</small></label>`;
-    const icons = { claw: "crab", storm: "bolt", deep: "turtle", ghost: "ship" };
-    const decks = lib.decks.map((d) => ({ ...d, art: icons[d.id] || "shell" }));
-    const surprise = { id: "neutral", name: "Surprise me", blurb: "The crab picks in secret.", art: "chest" };
+    const tile = (group, d, i, checked) => `<label class="deck crew-${d.id}">
+      <input type="radio" name="${group}" value="${i}"${checked ? " checked" : ""}>
+      <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(translate(d.name))}</b><small>${escapeHtml(translate(d.blurb))}</small></label>`;
+    const decks = lib.decks.map((d) => ({ ...d, art: deckArt[d.id] || "shell" }));
+    const surprise = { id: "neutral", name: t`Surprise me`, blurb: t`The crab picks in secret.`, art: "chest" };
+    const { you, crab: its } = memory();
     root.innerHTML = `
-      <div class="duel-top"><div><h1 tabindex="-1">Duel the crab</h1>
-        <p class="note">Build a board, protect your hero and take theirs from 30 health to zero.</p></div>
-        ${old ? `<button type="button" class="btn" data-do="resume">Resume your match</button>` : ""}</div>
+      <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${t`Duel the crab`}</h1>
+        <p>${t`Build a board, protect your hero and take the crab from 30 health to zero.`}</p>
+        ${you + its ? `<p class="record">${t`You ${you}, the crab ${its}`}<small>${t`The crab disputes this.`}</small></p>` : ""}
+        ${old ? `<button type="button" class="primary" data-do="resume">${t`Resume your match`}</button>` : ""}</div></div>
       <form class="duel-setup">
-        <fieldset><legend>Your deck</legend><div class="decks">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div></fieldset>
-        <div class="deck-list" id="duel-list"></div>
-        <fieldset><legend>The crab’s deck</legend><div class="decks slim">${[
-          [surprise, -1],
-          ...decks.map((d, i) => [d, i]),
-        ]
+        <fieldset><legend>${t`Your deck`}</legend><div class="decks">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
+          <div class="deck-list" id="duel-list"></div></fieldset>
+        <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[[surprise, -1], ...decks.map((d, i) => [d, i])]
           .map(([d, i]) => tile("theirs", d, i, i === last.decks[1]))
           .join("")}</div></fieldset>
-        <fieldset><legend>The crab’s mood</legend><div class="levels">${levels
+        <fieldset><legend>${t`The crab’s mood`}</legend><div class="levels">${levels
           .map(
             (l, i) =>
-              `<label class="deck"><input type="radio" name="level" value="${i}"${i === last.level ? " checked" : ""}><b>${l.name}</b><small>${l.note}</small></label>`,
+              `<label class="deck level"><input type="radio" name="level" value="${i}"${i === last.level ? " checked" : ""}><span class="level-crab" data-mood="${l.mood}"></span><b>${l.name}</b><small>${l.note}</small></label>`,
           )
           .join("")}</div></fieldset>
-        <button type="submit" class="primary">Deal the cards</button>
+        <button type="submit" class="primary huge">${t`Deal the cards`}</button>
       </form>`;
+    small = [
+      critter($(".lounge-crab"), { cards: 3 }),
+      ...[...root.querySelectorAll(".level-crab")].map((el) => critter(el, { cards: 0, mood: el.dataset.mood })),
+    ];
     const form = $("form");
+    const dress = () => {
+      const theirs = lib.decks[form.elements.theirs.value];
+      small[0].wear(theirs?.id);
+      sea.tint(theirs?.id ?? "sea");
+    };
     const list = () => {
       const d = lib.decks[form.elements.mine.value];
-      $("#duel-list").innerHTML =
-        `<p><b>Hero power</b> ${escapeHtml(power(d).name)}: ${escapeHtml(power(d).text)} Costs ${power(d).cost} mana, once a turn.</p>
-        <details><summary>All 30 cards</summary><div class="spread-cards">${d.cards
-          .map(
-            ([id, n]) =>
-              `<span class="copy">${face(id)}<small>${n === 1 ? "One copy" : `${n} copies`}</small></span>`,
-          )
+      $("#duel-list").innerHTML = `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(translate(power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
+        <details><summary>${t`All 30 cards`}</summary><div class="spread-cards">${d.cards
+          .map(([id, n]) => `<span class="copy">${face(id)}<small>${n === 1 ? t`One copy` : t`${n} copies`}</small></span>`)
           .join("")}</div></details>`;
     };
-    form.onchange = (e) => e.target.name === "mine" && list();
+    form.onchange = (e) => {
+      play("place", 2);
+      if (e.target.name === "mine") list();
+      if (e.target.name === "theirs") {
+        dress();
+        small[0].gesture("nod");
+      }
+      if (e.target.name === "level") small[Number(e.target.value) + 1].gesture("jump");
+    };
     form.onsubmit = (e) => {
       e.preventDefault();
       const theirs = Number(form.elements.theirs.value);
@@ -155,6 +212,7 @@ export function mount(root, { ask }) {
       });
     };
     list();
+    dress();
   }
 
   async function begin(next) {
@@ -163,14 +221,17 @@ export function mount(root, { ask }) {
       const { decks, seed, moves } = next;
       const start = await ask("duel.start", { setup: { decks, seed, moves } });
       if (now !== round) return;
+      leaveTable();
       view = start;
       match = next;
-      log = [];
-      selected = hint = inspected = undefined;
+      selected = best = undefined;
       replacing = new Set();
       save();
+      sit();
       render();
       $("h1").focus({ preventScroll: true });
+      crab.open(view, moves.length > 0);
+      music(true, 0.3);
       await turn();
     } catch (e) {
       fail(e, now);
@@ -178,56 +239,102 @@ export function mount(root, { ask }) {
   }
   function fail(e, now = round) {
     if (now !== round) return;
-    wait(false);
     match = undefined;
     save();
-    root.innerHTML = `<h1 tabindex="-1">Duel the crab</h1><p class="error" role="alert">The match stopped. ${escapeHtml(e.message)}</p>
-      <button type="button" class="btn" data-do="setup">Start again</button>`;
+    leaveTable();
+    root.innerHTML = `<h1 tabindex="-1">${t`Duel the crab`}</h1><p class="error" role="alert">${t`The match stopped.`} ${escapeHtml(e.message)}</p>
+      <button type="button" class="btn" data-do="setup">${t`Start again`}</button>`;
+  }
+
+  // Set the table once. A match only ever changes what lies on it.
+  function sit() {
+    const its = lib.decks[view.crab.deck].id;
+    sea.tint(its);
+    root.innerHTML = `<div class="den">
+      <div class="den-bar"><h1 tabindex="-1">${t`Duel the crab`}</h1><div class="chips">${soundButtons(icon)}
+        <button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div></div>
+      <div class="scene">
+        <div class="far">
+          <div class="plaque theirs" data-life="1"></div>
+          <button type="button" class="foe" data-id="h1"><span class="rig"></span></button>
+          <p class="bubble" role="status"></p>
+          <div class="pile" data-pile="1"></div>
+        </div>
+        <div class="mat"><i class="rim"></i>
+          <div class="shelf" data-row="1"></div>
+          <div class="middle"><span class="say" role="status"></span></div>
+          <div class="shelf" data-row="0"></div>
+          <button type="button" class="end" data-do="end"><b>${t`End turn`}</b></button>
+          <div class="talk" hidden></div>
+        </div>
+        <div class="near">
+          <div class="mine"><div class="plaque ours" data-life="0"></div><div class="power-slot"></div></div>
+          <div class="grip" data-row="hand"></div>
+          <div class="pile" data-pile="0"></div>
+        </div>
+        <svg class="arrow" aria-hidden="true"><path class="shaft"/><path class="head" d="M0-15 26 0 0 15 6 0Z"/></svg>
+        <div class="peek" hidden></div>
+      </div>
+      <section aria-label="${t`Analysis`}"></section></div>`;
+    scene = $(".scene");
+    rig = critter($(".rig"), { cards: view.crab.hand.length, hat: its });
+    crab = host(rig, $(".bubble"), { card, decks: lib.decks, tricks: { drop } });
+    stage = stagehand(scene, { rig, lib: card, make: { card: face, unit } });
+    panel = analysis($("section"), {
+      flow: true,
+      shown(ranking) {
+        best = ranking?.rows[0].move.action;
+        mark();
+      },
+      peeked: () => crab.asked(),
+      judged: ({ cost, lead }) => crab.judged(100 * cost, 100 * lead),
+    });
+  }
+  // One of the three cards under its shell.
+  function drop() {
+    const fall = document.createElement("span");
+    fall.className = "dropped";
+    $(".foe").append(fall);
+    play("slide");
+    setTimeout(() => fall.remove(), 1500);
   }
 
   // ── Words ───────────────────────────────────────────────────
-  const named = (to, seat) => {
-    if (!to) return "";
-    if (to.card !== null) return card(to.card).name;
-    return to.seat === seat
-      ? seat === YOU
-        ? "your own hero"
-        : "its own hero"
-      : to.seat === YOU
-        ? "you"
-        : "the crab";
+  const named = (to) => {
+    if (to.card !== null) return escapeHtml(crab.nameOf(to.id) ? `${name(card(to.card))} (${crab.nameOf(to.id)})` : name(card(to.card)));
+    return to.seat === YOU ? t`your hero` : t`the crab`;
   };
-  function phrase(a, seat) {
-    if (!a) return seat === YOU ? "Made a choice" : "The crab made a secret choice";
-    const on = a.to ? ` on ${named(a.to, seat)}` : "";
+  // What a move is called, as markup.
+  function phrase(a) {
+    if (!a) return t`A choice`;
+    const what = a.card !== undefined && a.card !== null ? `<b>${escapeHtml(name(card(a.card)))}</b>` : "";
     switch (a.type) {
       case "play":
-        return `${card(a.card).name}${on}`;
-      case "attack":
-        return `${named(a.from, seat)} attacks ${named(a.to, seat)}`;
       case "power":
-        return `${card(a.card).name}${on}`;
+        return a.to ? t`${what} on ${named(a.to)}` : what;
+      case "attack":
+        return t`${`<b>${named(a.from)}</b>`} attacks ${named(a.to)}`;
       case "pick":
-        return `Choose ${a.mode || card(a.card).name}`;
+        return t`Choose ${a.mode ? escapeHtml(translate(a.mode)) : what}`;
       case "keep":
-        return "Opening hand";
+        return t`Opening hand`;
       default:
-        return "End turn";
+        return t`End turn`;
     }
   }
+  // List what happened beside the table.
   function record({ seat, action, events }) {
-    const fell = events.filter((e) => e.event === "death").map((e) => card(e.card).name);
-    const burnt = events.filter((e) => e.event === "burn").map((e) => card(e.card).name);
-    if (action?.type !== "end" && action?.type !== "keep") {
-      const lost = fell.length ? `. ${fell.join(", ")} ${fell.length > 1 ? "die" : "dies"}` : "";
-      log.push({ seat, text: phrase(action, seat) + lost });
-    } else if (fell.length)
-      log.push({ seat, text: `${fell.join(", ")} ${fell.length > 1 ? "die" : "dies"}` });
-    if (burnt.length) log.push({ seat, text: `Hand full. Lost ${burnt.join(", ")}` });
-    for (const e of events)
-      if (e.event === "turn")
-        log.push({ turn: e.turn, text: e.seat === YOU ? "Your turn" : "The crab’s turn" });
-    log = log.slice(-80);
+    const fell = events.filter((e) => e.event === "death");
+    if (seat === YOU) {
+      if (panel.deciding) panel.played(action.id, phrase(action));
+    } else if (action?.type !== "end" && action?.type !== "keep")
+      panel.note(action ? phrase(action) : t`The crab made a secret choice`);
+    if (fell.length)
+      panel.note(t`Fallen: ${fell.map((e) => named({ id: e.unit, card: e.card })).join(", ")}`, "fell");
+    for (const e of events) {
+      if (e.event === "burn" && e.card !== null) panel.note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
+      if (e.event === "turn") panel.note(e.seat === YOU ? t`Your turn` : t`The crab’s turn`, "turn");
+    }
   }
 
   // ── Table ───────────────────────────────────────────────────
@@ -248,202 +355,267 @@ export function mount(root, { ask }) {
           ? a.type === "play" && a.hand === Number(source.slice(1))
           : a.type === "attack" && a.from.id === source,
     );
-  const aims = () => new Set(selected ? from(selected).map((a) => a.to?.id) : []);
 
-  function unit(u, can, aim) {
-    const c = card(u.card);
-    const classes = ["piece", `crew-${c.crew || "neutral"}`, ...u.keys];
-    for (const [name, on] of Object.entries({
-      frozen: u.frozen,
-      silent: u.silent,
-      asleep: u.asleep,
-      can: can.has(u.id),
-      aim: aim.has(u.id),
-      selected: selected === u.id,
-      hinted: hint?.marks.has(u.id),
-    }))
-      if (on) classes.push(name);
-    const state = [...u.keys, u.frozen && "frozen", u.silent && "silenced"].filter(Boolean).join(", ");
-    const badges = u.keys
-      .filter((k) => !["guard", "shell", "stealth"].includes(k))
-      .map((k) => k.slice(0, 1).toUpperCase());
-    return `<button type="button" class="${classes.join(" ")}" data-id="${u.id}" data-card="${u.card}"
-      aria-label="${escapeHtml(c.name)}, ${u.attack} attack, ${u.health} health${state && `, ${state}`}">
-      <span class="body"><span class="art">${glyph(c.art)}</span><small class="name">${escapeHtml(c.name)}</small></span>
-      ${badges.length ? `<span class="badges">${badges.map((b) => `<i>${b}</i>`).join("")}</span>` : ""}${stats(c, u)}</button>`;
+  // Reuse what is already on the table, so that nothing flickers or loses the
+  // pointer. Each item has a key and its markup.
+  function lay(row, items) {
+    const old = new Map([...row.children].map((el) => [el.dataset.key, el]));
+    items.forEach(({ key, html }, i) => {
+      let el = old.get(key);
+      old.delete(key);
+      if (!el) {
+        el = document.createElement("span");
+        el.className = "seat";
+        el.dataset.key = key;
+      }
+      if (el.drawn !== html) {
+        el.innerHTML = html;
+        el.drawn = html;
+      }
+      if (row.children[i] !== el) row.insertBefore(el, row.children[i] ?? null);
+    });
+    for (const el of old.values()) el.remove();
   }
-  function hero(seat, p, aim) {
-    const id = `h${seat}`;
-    const who = seat === YOU ? "You" : "The crab";
-    return `<button type="button" class="hero-badge${aim.has(id) ? " aim" : ""}${hint?.marks.has(id) ? " hinted" : ""}" data-id="${id}"
-      aria-label="${who}, ${p.health} health${p.armor ? `, ${p.armor} armor` : ""}">
-      <span class="portrait crew-${lib.decks[p.deck].id}">${seat === YOU ? glyph("captain") : `<img src="${crabArt}" alt="">`}</span>
-      <span class="life">${icon("health")}${Math.max(0, p.health)}</span>${p.armor ? `<span class="armor">${p.armor}</span>` : ""}
-      <span class="who">${who}<small>${escapeHtml(lib.decks[p.deck].name)}</small></span></button>`;
+  function slot(selector, html) {
+    const el = $(selector);
+    if (el.drawn === html) return;
+    el.innerHTML = html;
+    el.drawn = html;
   }
+  // The stagehand changes the table by hand, so draw everything again after it.
+  function forget() {
+    for (const el of scene.querySelectorAll(".seat, [data-life]")) el.drawn = undefined;
+  }
+
+  const life = (p) => `<span class="heart"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
+    ${p.armor ? `<span class="armor"><b>${p.armor}</b></span>` : ""}`;
   const mana = (p) => {
     const total = Math.max(p.crystals, p.mana);
-    return `<span class="mana" aria-label="${p.mana} of ${p.crystals} mana">${Array.from({ length: total }, (_, i) => `<i${i < p.mana ? ' class="full"' : ""}></i>`).join("")}<b>${p.mana}/${p.crystals}</b></span>`;
+    return `<span class="mana" role="img" aria-label="${t`${p.mana} of ${p.crystals} mana`}">${Array.from({ length: total }, (_, i) => `<i${i < p.mana ? ' class="full"' : ""}></i>`).join("")}<b>${p.mana}/${p.crystals}</b></span>`;
   };
+  const pile = (n) => `<span class="stack" style="--deep:${Math.min(8, Math.ceil(n / 3))}">${n ? "<i></i>" : ""}</span><small>${t`${n} left`}</small>`;
 
-  function middle(yours) {
+  // Decisions made on the table itself: the opening hand, a choice, the end.
+  function decision(yours) {
     const { phase, outcome } = view;
     if (phase === "over") {
       const won = outcome.won === YOU;
-      const head = outcome === "draw" ? "A draw" : won ? "You win" : "The crab wins";
-      const line =
-        outcome === "draw"
-          ? "You went down together."
-          : won
-            ? "The crab demands a rematch."
-            : "It is already telling its friends.";
-      return `<div class="talk"><h2>${head}</h2><p>${line} Turn ${view.turn}.</p><div class="buttons">
-        <button type="button" class="on-felt" data-do="review">Review my moves</button>
-        <button type="button" class="on-felt" data-do="again">Rematch</button>
-        <button type="button" class="on-felt" data-do="setup">Change decks</button></div></div>`;
+      const head = outcome === "draw" ? t`A draw` : won ? t`You win!` : t`The House wins`;
+      const gone = crab.mourned();
+      const last = gone.slice(-6);
+      const rest = gone.length - last.length;
+      return `<div class="finale ${won ? "won" : "lost"}"><h2>${head}</h2>
+        ${gone.length ? `<p class="grave">${t`In loving memory of`} <b>${escapeHtml(last.join(", "))}</b>${rest ? ` ${t`and ${rest} more`}` : ""}</p>` : ""}
+        <div class="buttons"><button type="button" class="primary" data-do="again">${t`Rematch`}</button>
+        <button type="button" class="btn" data-do="setup">${t`Change decks`}</button></div></div>`;
     }
     if (yours && phase === "opening") {
       const n = replacing.size;
-      return `<div class="talk"><h2>Your opening hand</h2><p>Select any cards you want to replace. ${view.side === YOU && view.you.hand.length === 3 ? "You go first." : "You go second, with an extra card and a Pearl."}</p>
+      const first = view.side === YOU && view.you.hand.length === 3;
+      return `<h2>${t`Your opening hand`}</h2><p>${t`Tap the cards you want to replace.`} ${first ? t`You go first.` : t`You go second, with an extra card and a Pearl.`}</p>
         <div class="offer">${view.you.hand.map((h, i) => `<button type="button" data-swap="${i}" aria-pressed="${replacing.has(i)}" aria-label="${escapeHtml(spoken(card(h.card)))}">${face(h.card)}</button>`).join("")}</div>
-        <div class="buttons"><button type="button" class="on-felt" data-do="keep">${n ? `Replace ${n}` : "Keep them all"}</button></div></div>`;
+        <div class="buttons"><button type="button" class="primary" data-do="keep">${n ? t`Replace ${n}` : t`Keep them all`}</button></div>`;
     }
     if (yours && phase === "choice")
-      return `<div class="talk"><h2>Choose one</h2><div class="offer">${view.actions
+      return `<h2>${t`Choose one`}</h2><div class="offer">${view.actions
         .map((a) =>
           a.mode
-            ? `<button type="button" class="on-felt mode" data-act="${a.index}">${escapeHtml(a.mode)}<small>${escapeHtml(a.text)}</small></button>`
+            ? `<button type="button" class="btn mode" data-act="${a.index}">${escapeHtml(translate(a.mode))}<small>${escapeHtml(translate(a.text))}</small></button>`
             : `<button type="button" data-act="${a.index}" aria-label="${escapeHtml(spoken(card(a.card)))}">${face(a.card)}</button>`,
         )
-        .join("")}</div></div>`;
-    const idle = yours && view.actions.length === 1;
-    const say = !yours
-      ? '<span class="thinking">The crab is thinking<i></i><i></i><i></i></span>'
-      : selected
-        ? from(selected)[0].to
-          ? `Pick a glowing target.${touch ? "" : " Escape cancels."}`
-          : "Tap again to play it."
-        : idle
-          ? "Nothing left to do this turn."
-          : "Your turn";
-    return `<div class="status"><span role="status">${say}</span>
-      <button type="button" class="on-felt end${idle ? " ready" : ""}" data-do="end"${yours ? "" : " disabled"}>End turn</button></div>`;
+        .join("")}</div>`;
+    return "";
   }
 
-  function aside() {
-    const about = inspected ?? null;
-    let detail =
-      '<p class="note">Point at a card to read it here. Drag cards and units, or click them and then a target.</p>';
-    if (about) {
-      const c = card(about.card);
-      const u = about.unit && [...view.you.board, ...view.crab.board].find((x) => x.id === about.unit);
-      const keys = new Set(u ? u.keys : c.keys);
-      const terms = [...keys].map((k) => [title(k), reminders[k]]);
-      for (const [test, name, what] of extras) if (test.test(c.text)) terms.push([name, what]);
-      for (const k of Object.keys(reminders))
-        if (!keys.has(k) && new RegExp(`\\b${title(k)}\\b`).test(c.text))
-          terms.push([title(k), reminders[k]]);
-      if (u?.frozen) terms.push(["Frozen", "Misses its next attack."]);
-      if (u?.silent) terms.push(["Silenced", "Its text no longer applies."]);
-      detail = `${face(about.card, about.cost, u)}<dl>${terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
-    }
-    const advice = hint
-      ? `<div class="advice"><h3>The crab would play</h3><ol>${hint.lines.map((l) => `<li><span>${escapeHtml(phrase(l.action, YOU))}</span><b>${percent(l.value)}</b></li>`).join("")}</ol>
-        <p class="note">Its estimate of your chance to win after each move.</p></div>`
-      : "";
-    return `${advice}<div class="inspect">${detail}</div>
-      <div class="log"><h3>What happened</h3><ol>${log
-        .map((l) =>
-          l.turn
-            ? `<li class="turn">${l.text}</li>`
-            : `<li class="${l.seat === YOU ? "ours" : ""}">${escapeHtml(l.text)}</li>`,
-        )
-        .join("")}</ol></div>`;
-  }
-
-  function render() {
+  function draw() {
     view.actions.forEach((a, i) => {
       a.index = i;
     });
     const yours = view.actor === YOU && !busy;
-    const can = yours ? sources() : new Set();
-    const aim = yours ? aims() : new Set();
-    const { you, crab } = view;
+    const { you, crab: its } = view;
     const power = card(you.power);
+    slot(".theirs", `${life(its)}${mana(its)}<small class="who">${escapeHtml(translate(lib.decks[its.deck].name))}</small>`);
+    slot(".ours", `<button type="button" class="medal crew-${lib.decks[you.deck].id}" data-id="h0" aria-label="${t`You, ${you.health} health, ${you.armor} armor`}">${glyph("captain")}</button>${life(you)}${mana(you)}`);
+    $(".foe").setAttribute("aria-label", t`The crab, ${its.health} health, ${its.armor} armor, ${its.hand.length} cards in its hand`);
+    slot('[data-pile="1"]', pile(its.left));
+    slot('[data-pile="0"]', pile(you.left));
+    slot(
+      ".power-slot",
+      `<button type="button" class="power crew-${lib.decks[you.deck].id}" data-power="1" data-card="${you.power}" aria-label="${t`Hero power:`} ${escapeHtml(spoken(power))}"${you.powered ? " data-used" : ""}><span>${glyph(power.art)}</span><b>${power.cost}</b></button>`,
+    );
+    for (const [seat, side] of [[1, its], [0, you]])
+      lay($(`.shelf[data-row="${seat}"]`), side.board.map((u) => ({ key: u.id, html: unit(u) })));
+    const copies = {};
+    lay(
+      $(".grip"),
+      view.phase === "opening"
+        ? []
+        : you.hand.map((h) => {
+            copies[h.card] = (copies[h.card] ?? 0) + 1;
+            return {
+              key: `${h.card}.${copies[h.card]}`,
+              html: `<button type="button" class="grip-card" data-hand data-card="${h.card}" data-cost="${h.cost}" aria-label="${escapeHtml(spoken(card(h.card), h.cost))}">${face(h.card, h.cost)}</button>`,
+            };
+          }),
+    );
+    const talk = decision(yours);
+    slot(".talk", talk);
+    $(".talk").hidden = !talk;
+    $(".mat").classList.toggle("covered", Boolean(talk));
+    rig.hold(view.phase === "over" && view.outcome.won === YOU ? 0 : its.hand.length);
+    const low = you.health > 0 && you.health <= 8 && view.phase !== "over";
+    document.body.classList.toggle("danger", low);
+    clearInterval(alarm);
+    if (low) alarm = setInterval(play, 2600, "heartbeat");
+    mark();
+  }
+  // Everything that depends on the pointer or the analysis is only a class.
+  function mark() {
+    if (!scene) return;
+    const yours = view.actor === YOU && !busy;
+    const can = yours ? sources() : new Set();
+    const options = yours && selected ? from(selected) : [];
+    const aim = new Set(options.map((a) => a.to?.id));
+    const good = yours && best ? new Set([best.to?.id, best.from?.id, best.type === "play" && `c${best.hand}`, best.type]) : new Set();
+    const grip = [...scene.querySelectorAll("[data-hand]")];
+    grip.forEach((el, i) => {
+      el.dataset.hand = i;
+      el.parentElement.style.setProperty("--o", i - (grip.length - 1) / 2);
+    });
+    $(".grip").style.setProperty("--n", grip.length);
+    for (const el of scene.querySelectorAll("[data-hand], [data-id], [data-power]")) {
+      const id = el.dataset.hand !== undefined ? `c${el.dataset.hand}` : (el.dataset.id ?? "power");
+      el.classList.toggle("can", can.has(id));
+      el.classList.toggle("aim", aim.has(id));
+      el.classList.toggle("selected", selected === id);
+      el.classList.toggle("hinted", good.has(id));
+    }
+    const main = view.phase === "main";
+    const idle = yours && main && view.actions.length === 1;
+    const end = $(".end");
+    end.disabled = !yours || !main;
+    end.classList.toggle("ready", idle);
+    end.classList.toggle("hinted", good.has("end"));
+    $(".mat").classList.toggle("aiming", options.some((a) => a.to));
+    const say = !main
+      ? ""
+      : !yours
+        ? view.actor === 1 ? `<span class="thinking">${t`The crab is thinking`}<i></i><i></i><i></i></span>` : ""
+        : selected
+          ? options[0]?.to
+            ? touch ? t`Pick a glowing target.` : t`Pick a glowing target. Escape cancels.`
+            : t`Tap again to play it.`
+          : idle
+            ? t`Nothing left to do this turn.`
+            : "";
+    slot(".say", say);
+  }
+  function render() {
     const focus = root.contains(document.activeElement)
       ? ["id", "hand", "do", "power"].map((k) => [k, document.activeElement.dataset[k]]).find(([, v]) => v)
       : undefined;
-    const opening = view.phase === "opening";
-    root.innerHTML = `
-      <div class="duel-top"><h1 tabindex="-1">Duel the crab</h1><div class="actions">
-        <button type="button" class="link" data-do="hint"${yours && view.phase === "main" ? "" : " disabled"}>Ask the crab</button>
-        <button type="button" class="link" data-do="setup">New match</button></div></div>
-      <div class="duel-table">
-        <div class="felt mat${selected ? " aiming" : ""}">
-          <div class="edge">${hero(1, crab, aim)}
-            <span class="backs" aria-label="${crab.hand.length} cards in its hand">${crab.hand.map((c) => (c ? `<i class="seen" data-card="${c.card}" title="${escapeHtml(card(c.card).name)}"></i>` : "<i></i>")).join("")}</span>
-            ${mana(crab)}<span class="left" title="Cards left in its deck">${icon("cards")}${crab.left}</span></div>
-          <div class="shelf" data-row="1">${crab.board.map((u) => unit(u, can, aim)).join("")}</div>
-          <div class="middle">${middle(yours)}</div>
-          <div class="shelf" data-row="0">${you.board.map((u) => unit(u, can, aim)).join("")}</div>
-          <div class="edge">${hero(0, you, aim)}
-            <button type="button" class="power${can.has("power") ? " can" : ""}${selected === "power" ? " selected" : ""}${hint?.marks.has("power") ? " hinted" : ""}" data-power="1" data-card="${you.power}"
-              aria-label="Hero power: ${escapeHtml(spoken(power))}"${you.powered ? " data-used" : ""}>${glyph(power.art)}<span>${escapeHtml(power.name)}<small>${escapeHtml(power.text)}</small></span><b>${power.cost}</b></button>
-            ${mana(you)}<span class="left" title="Cards left in your deck">${icon("cards")}${you.left}</span></div>
-          <div class="grip" style="--n:${you.hand.length}">${
-            opening
-              ? ""
-              : you.hand
-                  .map((h, i) => {
-                    const id = `c${i}`;
-                    const mark = [
-                      can.has(id) && "can",
-                      selected === id && "selected",
-                      hint?.marks.has(id) && "hinted",
-                    ];
-                    return `<button type="button" class="grip-card ${mark.filter(Boolean).join(" ")}" data-hand="${i}" data-card="${h.card}" data-cost="${h.cost}" aria-label="${escapeHtml(spoken(card(h.card), h.cost))}">${face(h.card, h.cost)}</button>`;
-                  })
-                  .join("")
-          }</div>
-          <svg class="arrow" aria-hidden="true"><path/></svg>
-        </div>
-        <aside class="panel">${aside()}</aside>
-      </div>
-      <section class="panel review" hidden aria-live="polite"></section>`;
-    latest();
-    if (focus) root.querySelector(`[data-${focus[0]}="${focus[1]}"]`)?.focus({ preventScroll: true });
+    glide(scene, draw);
+    if (focus && !root.contains(document.activeElement))
+      root.querySelector(`[data-${focus[0]}="${focus[1]}"]`)?.focus({ preventScroll: true });
   }
-  function inspect(el) {
-    const { card: id, id: uid, cost } = el.dataset;
-    if (id === undefined) return;
-    const next = { card: Number(id), unit: uid, cost: cost && Number(cost) };
-    if (inspected?.card === next.card && inspected.unit === next.unit) return;
-    inspected = next;
-    const panel = $(".duel-table aside");
-    if (panel) panel.innerHTML = aside();
-    latest();
+
+  // ── A closer look ───────────────────────────────────────────
+  // The card beside whatever the pointer rests on.
+  let looking;
+  function peek(el) {
+    clearTimeout(looking);
+    const box = $(".peek");
+    if (!box) return;
+    const id = el?.dataset.card;
+    if (id === undefined || drag) {
+      box.hidden = true;
+      return;
+    }
+    looking = setTimeout(
+      () => {
+        if (!el.isConnected || drag) return;
+        const c = card(id);
+        const inHand = el.dataset.hand !== undefined;
+        const u = [...view.you.board, ...view.crab.board].find((x) => x.id === el.dataset.id);
+        const keys = new Set(u ? u.keys : c.keys);
+        const terms = [...keys].map((k) => reminders[k]);
+        for (const [test, word, what] of extras) if (test.test(c.text)) terms.push([word, what]);
+        for (const [k, term] of Object.entries(reminders))
+          if (!keys.has(k) && new RegExp(`\\b${title(k)}\\b`).test(c.text)) terms.push(term);
+        if (u?.frozen) terms.push([t`Frozen`, t`Misses its next attack.`]);
+        if (u?.silent) terms.push([t`Silenced`, t`Its text no longer applies.`]);
+        if (inHand && !terms.length) return;
+        const tag = u && crab.nameOf(u.id);
+        box.innerHTML = `${inHand ? "" : face(id, undefined, u)}${tag ? `<p>${t`Goes by ${escapeHtml(tag)}`}</p>` : ""}${terms.length ? `<dl>${terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
+        box.hidden = false;
+        const [a, b] = [el.getBoundingClientRect(), scene.getBoundingClientRect()];
+        const [w, h] = [box.offsetWidth, box.offsetHeight];
+        const gap = inHand ? 54 : 14;
+        const right = a.right - b.x + gap;
+        box.style.left = `${right + w < b.width ? right : Math.max(0, a.x - b.x - w - gap)}px`;
+        box.style.top = `${Math.max(0, Math.min(b.height - h - 4, a.y - b.y + a.height / 2 - h / (inHand ? 1 : 2)))}px`;
+      },
+      el.dataset.hand !== undefined ? 350 : 220,
+    );
   }
-  const latest = () => {
-    const list = $(".log ol");
-    if (list) list.scrollTop = list.scrollHeight;
-  };
 
   // ── Playing ─────────────────────────────────────────────────
+  // Put your decision up beside the table.
+  function decide() {
+    if (view.phase === "opening") return panel.pause(t`The analysis starts after the opening hand.`);
+    const step = match.moves.length;
+    panel.decide({
+      title: t`Turn ${view.turn}`,
+      acts: { play: { label: t`Play this`, before: true, run: (id) => act(view.actions.find((a) => a.id === id)?.index) } },
+      async rank() {
+        const { moves } = await ask("duel.rank", { step, ...EFFORT });
+        return estimates(moves, { label: ({ action }) => phrase(action), noise: NOISE });
+      },
+    });
+  }
   async function show(step) {
     const now = round;
+    const before = view;
     match.moves.push(step.index);
+    selected = best = undefined;
+    peek();
+    for (const el of scene.querySelectorAll(".leaving-hand")) el.classList.remove("leaving-hand");
+    if (step.seat === YOU && step.action?.type === "play")
+      scene.querySelector(`[data-hand="${step.action.hand}"]`)?.classList.add("leaving-hand");
     record(step);
-    selected = hint = undefined;
-    if (step.seat === YOU) render();
+    mark();
     save(step.view);
-    await playback(root, step, { card, face, glyph });
-    if (now === round) view = step.view;
+    crab.react(step, before);
+    await stage.perform(step);
+    if (now !== round) return;
+    view = step.view;
+    forget();
+    const { odds = 0.5 } = view;
+    music(view.phase !== "over", 0.25 + Math.abs(odds - 0.5) + (view.turn > 10 ? 0.2 : 0));
+    if (view.phase === "over") end();
+  }
+  function end() {
+    const { outcome } = view;
+    const winner = outcome === "draw" ? "" : outcome.won === YOU ? "you" : "crab";
+    crab.finish(winner);
+    panel.finish();
+    play(winner === "you" ? "win" : "lose");
+    if (winner === "you") {
+      sea.tint("victory");
+      sea.confetti();
+      setTimeout(sea.confetti, 900);
+    } else if (winner) {
+      sea.tint("danger");
+      sea.rain("♦", "#ff4b33");
+    }
   }
   async function turn() {
     const now = round;
+    const theirs = view.actor === 1;
     while (view.actor === 1) {
       wait(true);
       render();
+      if (view.phase !== "opening") crab.think();
       const step = await ask("duel.respond", { iterations: levels[match.level].iterations });
       if (now !== round) return;
       await show(step);
@@ -451,16 +623,22 @@ export function mount(root, { ask }) {
     }
     wait(false);
     render();
+    if (view.actor !== YOU) return;
+    decide();
+    crab.wait(theirs);
   }
   async function act(index) {
-    if (busy || view.actor !== YOU) return;
+    if (busy || view.actor !== YOU || index === undefined) return;
     wait(true);
     const now = round;
+    const opening = view.phase === "opening";
     try {
       const step = await ask("duel.act", { index });
       if (now !== round) return;
       await show(step);
-      if (now === round) await turn();
+      if (now !== round) return;
+      if (opening && view.phase !== "opening") crab.begin(view.actor === YOU);
+      await turn();
     } catch (e) {
       fail(e, now);
     }
@@ -469,17 +647,18 @@ export function mount(root, { ask }) {
     const options = from(source);
     if (!options.length) {
       selected = undefined;
-      return render();
+      return mark();
     }
     if (selected === source) {
       // A second click plays anything that needs no target.
       selected = undefined;
-      return options[0].to ? render() : act(options[0].index);
+      return options[0].to ? mark() : act(options[0].index);
     }
     // Cards overlap on a phone, so a first tap only lifts one to read it.
     if (!options[0].to && !touch) return act(options[0].index);
     selected = source;
-    render();
+    play("lift");
+    mark();
   }
   function aimAt(id) {
     const action = selected && from(selected).find((a) => a.to?.id === id);
@@ -487,79 +666,23 @@ export function mount(root, { ask }) {
     return Boolean(action);
   }
 
-  async function advise() {
-    wait(true);
-    const now = round;
-    $("[data-do=hint]").textContent = "Thinking…";
-    try {
-      const lines = await ask("duel.hint", { iterations: 8000 });
-      if (now !== round) return;
-      const best = lines[0].action;
-      const marks = new Set([best.to?.id]);
-      if (best.type === "play") marks.add(`c${best.hand}`);
-      if (best.type === "attack") marks.add(best.from.id);
-      if (best.type === "power") marks.add("power");
-      hint = { lines, marks };
-      wait(false);
-      render();
-    } catch (e) {
-      fail(e, now);
-    }
-  }
-
-  async function review() {
-    const now = round;
-    const panel = $(".review");
-    panel.hidden = false;
-    panel.innerHTML = `<h2>Your moves</h2><p class="note">The crab is replaying them from your seat…</p><progress max="1" value="0"></progress>`;
-    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    const steps = await ask("duel.decisions");
-    const found = [];
-    for (const [i, step] of steps.entries()) {
-      const r = await ask("duel.review", { step, iterations: 3000 });
-      if (now !== round) return;
-      found.push({ ...r, loss: r.best.value - r.played.value });
-      panel.querySelector("progress").value = (i + 1) / steps.length;
-    }
-    // Smaller gaps than this are within the noise of the estimate.
-    const worst = found
-      .filter((r) => !r.same && r.loss > 0.04)
-      .sort((a, b) => b.loss - a.loss)
-      .slice(0, 5);
-    const agreed = found.filter((r) => r.same || r.loss <= 0.04).length;
-    panel.innerHTML = `<h2>Your moves</h2>
-      <p>${agreed} of your ${found.length} decisions were as good as the crab’s choice. ${worst.length ? "These cost you the most:" : "It found nothing worth teasing you about."}</p>
-      <ol>${worst
-        .map(
-          (
-            r,
-          ) => `<li><span class="when">Turn ${r.turn}</span><span>You: ${escapeHtml(phrase(r.played.action, YOU))}<br>
-          <b>Crab: ${escapeHtml(phrase(r.best.action, YOU))}</b></span><span class="cost-of">−${Math.round(r.loss * 100)} pts<small>${percent(r.best.value)} → ${percent(r.played.value)}</small></span></li>`,
-        )
-        .join("")}</ol>
-      <p class="note">Points are the drop in your estimated chance to win. The crab judges only what you could see at the time.</p>`;
-  }
-
   // ── Input ───────────────────────────────────────────────────
   const commands = {
     setup() {
-      round++;
-      wait(false);
       setup();
       $("h1").focus({ preventScroll: true });
     },
     resume: () => begin(saved()),
     again: () => begin({ ...match, seed: Math.floor(Math.random() * 2 ** 32), moves: [] }),
-    end: () => act(view.actions.find((a) => a.type === "end").index),
+    end() {
+      play("press");
+      act(view.actions.find((a) => a.type === "end")?.index);
+    },
     keep() {
       let mask = 0;
       for (let i = 0; i < view.you.hand.length; i++) if (!replacing.has(i)) mask |= 1 << i;
+      play("press");
       act(view.actions.find((a) => a.mask === mask).index);
-    },
-    hint: advise,
-    review() {
-      const now = round;
-      review().catch((e) => fail(e, now));
     },
   };
   root.onclick = (e) => {
@@ -568,95 +691,137 @@ export function mount(root, { ask }) {
       return;
     }
     const el = e.target.closest("button");
-    if (!el || el.disabled) return;
+    if (!el || el.disabled || el.closest(".analysis")) return;
     const { do: command, act: index, swap, hand, id, power } = el.dataset;
     if (command) return commands[command]();
-    if (busy || !view) return;
+    if (!view || !scene) return;
+    if (id === "h1" && !(selected && !busy)) return crab.poke();
+    if (busy) return;
     if (index) return act(Number(index));
     if (swap) {
       const i = Number(swap);
       if (!replacing.delete(i)) replacing.add(i);
-      return render();
+      play("slide");
+      el.setAttribute("aria-pressed", replacing.has(i));
+      const n = replacing.size;
+      $("[data-do=keep]").textContent = n ? t`Replace ${n}` : t`Keep them all`;
+      return;
     }
-    inspect(el);
+    if (touch) peek(el);
     if (view.actor !== YOU || view.phase !== "main") return;
     if (hand) return choose(`c${hand}`);
     if (power) return choose("power");
     if (id && !aimAt(id)) choose(id);
   };
+  let over;
   root.onpointerover = (e) => {
+    if (e.pointerType !== "mouse" || !scene) return;
     const el = e.target.closest("[data-card]");
-    if (el && view && e.pointerType === "mouse" && !drag) inspect(el);
+    if (el !== over) {
+      over = el;
+      if (!drag) peek(el);
+      if (el?.dataset.hand) play("lift");
+    }
+    if (selected) crab.cower(e.target.closest(".foe.aim") !== null);
   };
   root.onfocusin = (e) => {
-    if (e.target.dataset?.card && view && e.target.matches(":focus-visible")) inspect(e.target);
+    if (e.target.dataset?.card && scene && e.target.matches(":focus-visible")) peek(e.target);
   };
+  root.onfocusout = () => scene && peek();
 
   let drag;
   root.onpointerdown = (e) => {
     dragged = false;
     touch = e.pointerType === "touch";
-    if (busy || e.button || touch || view?.phase !== "main" || view.actor !== YOU) return;
+    if (busy && stage) stage.hasten();
+    if (busy || e.button || touch || view?.phase !== "main" || view.actor !== YOU || !scene) return;
     const el = e.target.closest("[data-hand],[data-id],[data-power]");
     if (!el) return;
     const source = el.dataset.hand ? `c${el.dataset.hand}` : (el.dataset.id ?? "power");
     const options = from(source);
-    if (options.length) drag = { source, x: e.clientX, y: e.clientY, options, live: false };
+    if (options.length) drag = { source, el, x: e.clientX, y: e.clientY, at: e.clientX, tilt: 0, options, live: false };
   };
   function point(e) {
-    const { source, options } = drag;
-    const at =
-      source === "power"
-        ? "[data-power]"
-        : source[0] === "c"
-          ? `[data-hand="${source.slice(1)}"]`
-          : `[data-id="${source}"]`;
-    const el = $(at);
+    const { el, options } = drag;
     if (!options[0].to) {
+      // A held card swings behind the hand that moves it.
+      drag.tilt = drag.tilt * 0.8 + Math.max(-24, Math.min(24, (e.clientX - drag.at) * 1.6)) * 0.2;
+      drag.at = e.clientX;
       el.style.translate = `${e.clientX - drag.x}px ${e.clientY - drag.y}px`;
+      el.style.setProperty("--swing", `${drag.tilt}deg`);
       return;
     }
-    const box = $(".mat").getBoundingClientRect();
+    const box = scene.getBoundingClientRect();
     const start = el.getBoundingClientRect();
     const [x, y] = [start.x + start.width / 2 - box.x, start.y + start.height / 3 - box.y];
     const [tx, ty] = [e.clientX - box.x, e.clientY - box.y];
-    $(".arrow path").setAttribute("d", `M${x} ${y}Q${(x + tx) / 2} ${Math.min(y, ty) - 30} ${tx} ${ty}`);
+    const [mx, my] = [(x + tx) / 2, Math.min(y, ty) - 40];
+    $(".arrow .shaft").setAttribute("d", `M${x} ${y}Q${mx} ${my} ${tx} ${ty}`);
+    const angle = (Math.atan2(ty - my, tx - mx) * 180) / Math.PI;
+    $(".arrow .head").setAttribute("transform", `translate(${tx} ${ty}) rotate(${angle}) translate(-18 0)`);
   }
   root.onpointermove = (e) => {
+    const hovered = e.target.closest?.(".grip-card, .offer button");
+    if (hovered && !drag) {
+      const box = hovered.getBoundingClientRect();
+      hovered.style.setProperty("--rx", ((e.clientX - box.x) / box.width - 0.5).toFixed(3));
+      hovered.style.setProperty("--ry", ((e.clientY - box.y) / box.height - 0.5).toFixed(3));
+    }
     if (!drag) return;
     if (!drag.live) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
       drag.live = true;
+      peek();
+      play("lift");
       selected = drag.options[0].to ? drag.source : undefined;
-      render();
+      scene.classList.add("dragging", drag.options[0].to ? "aims" : "carries");
+      drag.el.classList.add("held");
+      mark();
     }
     point(e);
+    if (selected) crab.cower(document.elementFromPoint(e.clientX, e.clientY)?.closest(".foe.aim") != null);
   };
-  const drop = (e) => {
-    const { live, options, y } = drag ?? {};
+  function release() {
+    if (!drag) return;
+    drag.el.classList.remove("held");
+    drag.el.style.translate = "";
+    scene?.classList.remove("dragging", "aims", "carries");
     drag = undefined;
-    if (!live) return;
+  }
+  const letGo = (e) => {
+    const { live, options, y } = drag ?? {};
+    if (!live) {
+      drag = undefined;
+      return;
+    }
+    const id = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-id]")?.dataset.id;
+    const thrown = !options[0].to && y - e.clientY > 70;
+    if (!thrown) release();
     dragged = true;
     setTimeout(() => {
       dragged = false;
     });
-    const id = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-id]")?.dataset.id;
-    if (options[0].to ? id && aimAt(id) : y - e.clientY > 70) {
-      if (!options[0].to) act(options[0].index);
-      return;
+    if (thrown) {
+      act(options[0].index);
+      return release();
     }
+    if (options[0].to && id && aimAt(id)) return;
     selected = undefined;
-    render();
+    play("no");
+    crab?.cower(false);
+    mark();
   };
   const key = (e) => {
     if (e.key !== "Escape" || !(selected || drag)) return;
-    selected = drag = undefined;
-    render();
+    selected = undefined;
+    release();
+    crab?.cower(false);
+    mark();
   };
-  document.addEventListener("pointerup", drop);
+  document.addEventListener("pointerup", letGo);
   document.addEventListener("keydown", key);
 
-  root.innerHTML = '<h1 tabindex="-1">Duel the crab</h1><p class="note">Shuffling…</p>';
+  root.innerHTML = `<h1 tabindex="-1">${t`Duel the crab`}</h1><p>${t`Shuffling…`}</p>`;
   ask("duel.library")
     .then((loaded) => {
       if (round) return;
@@ -667,10 +832,12 @@ export function mount(root, { ask }) {
 
   return {
     unmount() {
-      round++;
+      leaveTable();
+      delete document.body.dataset.scene;
       root.removeAttribute("aria-busy");
-      document.removeEventListener("pointerup", drop);
+      document.removeEventListener("pointerup", letGo);
       document.removeEventListener("keydown", key);
+      sea.tint("sea");
     },
   };
 }

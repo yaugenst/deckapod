@@ -45,9 +45,11 @@ export function estimates(moves, { label, noise = 0 }) {
 
 /**
  * `flow` is for games where the next decision follows at once. The panel then
- * stays covered between moves instead of turning over after each one.
+ * stays covered between moves instead of turning over after each one. `shown`
+ * gets the ranking in view before a move, `peeked` hears that it was asked for,
+ * and `judged` what a played move cost.
  */
-export function analysis(el, { flow = false, shown = () => {}, foot = "" } = {}) {
+export function analysis(el, { flow = false, shown = () => {}, peeked = () => {}, judged = () => {}, foot = "" } = {}) {
   el.classList.add("panel", "analysis");
   el.innerHTML = `<div class="spread"><h2>Analysis</h2>
       <label class="inline"><input type="checkbox" data-early> Show before I move</label></div>
@@ -87,8 +89,18 @@ export function analysis(el, { flow = false, shown = () => {}, foot = "" } = {})
       } catch (e) {
         d.failed = e.message;
       }
+      tell(d);
       render();
     })();
+  }
+
+  // Let the game know how a move of yours turned out, once per move.
+  function tell(d) {
+    const { ranking, played, told } = d;
+    const mine = ranking?.rows.find((r) => r.id === played);
+    if (told || !mine || ranking.rows.length < 2) return;
+    d.told = true;
+    judged({ cost: mine.close ? 0 : mine.cost, lead: ranking.rows[1].cost - ranking.rows[0].cost });
   }
 
   function rowHtml(r, i, d) {
@@ -212,7 +224,10 @@ export function analysis(el, { flow = false, shown = () => {}, foot = "" } = {})
     const { act, entry } = button.dataset;
     const id = button.closest("[data-row]")?.dataset.row;
     if (act) return live.acts[act].run(id);
-    if ("now" in button.dataset) now.open = true;
+    if ("now" in button.dataset) {
+      now.open = true;
+      peeked();
+    }
     else if ("back" in button.dataset) past = undefined;
     else if (entry) {
       past = entries[entry] === past ? undefined : entries[entry];
@@ -258,6 +273,7 @@ export function analysis(el, { flow = false, shown = () => {}, foot = "" } = {})
       now.played = String(id);
       entries.push({ text, decision: now });
       now = past = row = undefined;
+      if (live.ranking) tell(live);
       load(live);
       render();
     },
