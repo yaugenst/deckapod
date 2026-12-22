@@ -12,7 +12,7 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 ## Take a seat
 
-Open [Deckapod](https://yaugenst.github.io/deckapod/) and choose **Games**. Try **Hide results until I play**, pick your move, then inspect the first deal and the ranking. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. Tick **Hide until I play**, make your move and watch the first deal play out on the table. The ranking beside it shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
 
 | Game | What you can compare | What's assumed |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ The second hand is worth trying twice. Give the crib to the other player and the
 ## Bring your own Hearthstone data
 
 1. Choose a **numbered** build and locale from [HearthstoneJSON](https://api.hearthstonejson.com/v1/). Save [cards.collectible.json](https://hearthstonejson.com/docs/cards.html) locally. Record the build number from the path.
-2. Open **Games → Hearthstone → Load card database**. Choose your file and supply that build number. The importer also accepts `cards.json` and converted Deckapod archives.
+2. Open **Hearthstone** and drop your file on the page. Supply that build number. The importer also accepts `cards.json` and converted Deckapod archives.
 3. Start with the generated lists or paste one card ID per line. A prefix like `2x ` sets the copy count. With a raw file you can also use unambiguous exact names in the deck editor.
-4. Choose **Self-play** for policy matchups or **Compare lines** to edit a position. Select any result for a trace and known gaps.
+4. Choose **Self-play** for policy matchups or **Compare lines** to edit a position. Open any result for a trace and known gaps.
 
 The importer projects IDs, stats and mechanical attributes. It does not derive effects from rules text, check deck legality or restrict the pool to the current Standard rotation. Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
 
@@ -80,6 +80,8 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
 To add a different deckbuilder, start with `paired::compare` or `paired::visit`. Write the game's own deal and play functions. Reuse the classic deck only if the rules call for it. Register its browser entry in [the game library](docs/catalog.js) and supply its own controls.
+
+A game you play rather than study brings its own screen. Give its library entry a `load` function that imports a module exporting `mount(root, { ask })`. It draws inside `root`, starts with its own `h1` and returns `{ unmount() }`, which the page calls when you leave. `ask` sends a message to the worker. Everything happens on the page, so there are no dialogs. Link its stylesheet from `index.html` and the offline build will pick it up.
 
 ## Build and check
 

@@ -1,80 +1,80 @@
-import { face, icon, mini, spoken, waves } from "./art.js";
-import { $ } from "./ui.js";
+import { back, face, icon, mini, spoken, waves } from "./art.js";
+import { standing } from "./results.js";
+import { $, count, escapeHtml, signed } from "./ui.js";
 
-const back = '<span class="back" aria-hidden="true"><i>♦</i></span>';
-const playingCard = (card) =>
-  `<span class="card" role="img" aria-label="${spoken(card)}">${face(card)}</span>`;
+const playingCard = (card, fresh) =>
+  `<span class="card${fresh ? " fresh" : ""}" role="img" aria-label="${spoken(card)}">${face(card)}</span>`;
+const title = (text, badge = "") =>
+  `<div class="table-title">${text}${badge ? `<span>${escapeHtml(badge)}</span>` : ""}</div>`;
 const handSize = { draw: 5, blackjack: 3, cribbage: 6 };
 
 export const games = {
   draw: {
     title: "Five-card draw",
-    note: "One draw · Two players",
-    suit: "♠",
-    description: "Poker · Choose up to three discards",
+    description: "Throw up to three cards, draw again and show down against the crab.",
+    cards: ["9S", "TD", "JH", "QS", "QC"],
+    raised: [2],
     hand: ["9S", "TD", "JH", "QS", "QC"],
-    rule: "One showdown, no betting. You draw first. The crab keeps pairs and chases straights and flushes.",
+    rule: "One draw, one showdown, no betting. You draw first. The crab keeps pairs and chases straights and flushes.",
   },
   blackjack: {
     title: "Blackjack",
-    note: "Single deck · No peek",
-    suit: "♥",
-    description: "Hit or stand against the dealer",
+    description: "Stand, take one card or keep hitting against a single-deck dealer.",
+    cards: ["AH", "KS"],
     hand: ["9C", "7H"],
     dealer: "TS",
-    rule: "One hidden dealer card. Compare standing with three hit policies. A natural beats an ordinary 21.",
+    rule: "Single deck, one hidden dealer card, no peek. A natural beats an ordinary 21.",
   },
   cribbage: {
     title: "Cribbage",
-    note: "Six cards · Discard decision",
-    suit: "♣",
-    description: "Find the best pair to put in the crib",
+    description: "Send two of your six cards to the crib, yours or theirs.",
+    cards: ["5C", "5D", "6H", "7S", "8D", "JC"],
+    raised: [4, 5],
     hand: ["5C", "5D", "6H", "7S", "8D", "JC"],
     rule: "Your hand plus or minus the crib and heels. The other player discards two random cards. No pegging.",
   },
 };
 
+// The hand before you act. `play` receives the chosen line.
 export function renderHand(report, play) {
   const { mode, hand } = report;
   const table = $("table");
-  const title = (text, badge = "") =>
-    `<div class="table-title">${text}${badge ? `<span>${badge}</span>` : ""}</div>`;
   if (mode === "blackjack") {
     const choices = { stand: "Stand", hit: "Hit once", hit17: "Hit to 17", hit19: "Hit to 19" };
     table.innerHTML =
       waves() +
       `<div class="blackjack">
-      <div>${title("Your hand", report.total === 21 ? "Natural" : report.total)}
-        <div class="dealt">${hand.map(playingCard).join("")}</div></div>
+      <div>${title("Your hand", report.total === 21 ? "Natural" : String(report.total))}
+        <div class="dealt">${hand.map((card) => playingCard(card)).join("")}</div></div>
       <div>${title("Dealer", report.hitSoft17 ? "Hits soft 17" : "Stands on 17")}
         <div class="dealt">${playingCard(report.dealer)}<span class="card">${back}</span></div></div>
       </div>
       <div class="decisions">${Object.entries(choices)
         .filter(([id]) => report.rows.some((r) => r.line === id))
-        .map(([id, name]) => `<button data-plan="${id}" class="on-felt">${name}</button>`)
+        .map(([id, name]) => `<button type="button" data-plan="${id}" class="on-felt">${name}</button>`)
         .join("")}</div>`;
     for (const b of table.querySelectorAll("button")) b.onclick = () => play(b.dataset.plan);
     return;
   }
   const crib = mode === "cribbage";
   const max = crib ? 2 : 3;
-  const description = crib ? (report.own ? "Your crib" : "Opponent’s crib") : report.category;
+  const description = crib ? (report.own ? "Your crib" : "Their crib") : report.category;
   table.innerHTML =
     waves() +
     `<div class="spread">
     ${title("Your hand", description)}
-    <div class="hidden-cards" aria-label="${crib ? 6 : 5} hidden cards">${back.repeat(crib ? 6 : 5)}</div>
+    <div class="hidden-cards" aria-hidden="true">${back.repeat(crib ? 6 : 5)}</div>
     </div>
     <div class="dealt" style="--cards:${hand.length}">${hand
       .map((card, i) => {
         const d = i - (hand.length - 1) / 2;
-        return `<button aria-label="Discard ${spoken(card)}" aria-pressed="false" class="card" style="--angle:${d * 2.7}deg;--drop:${d * d * 2.5}px">
+        return `<button type="button" aria-label="Discard ${spoken(card)}" aria-pressed="false" class="card" style="--angle:${d * 2.7}deg;--drop:${d * d * 2.5}px">
         ${face(card)}<span class="tick">${icon("check")}</span></button>`;
       })
       .join("")}</div>
     <div class="spread decision">
-      <span>${crib ? "Choose two cards for the crib." : "Select up to three cards to discard."}</span>
-      <button id="take" class="on-felt"></button>
+      <span>${crib ? "Choose two cards for the crib." : "Pick up to three cards to throw away."}</span>
+      <button type="button" id="take" class="on-felt"></button>
     </div>`;
   const cards = [...table.querySelectorAll(".card")];
   const drops = () => hand.filter((_, i) => cards[i].ariaPressed === "true");
@@ -94,14 +94,44 @@ export function renderHand(report, play) {
   update();
 }
 
+// The same table after you act: the first simulated deal, played to the end.
+export function renderDeal(report, row, { undo, next }) {
+  const { mode, hand, exact, trials } = report;
+  const { piles, result } = row.deal;
+  const owner = {
+    you: mode === "cribbage" ? "You keep" : "You",
+    them: mode === "blackjack" ? "Dealer" : "The crab",
+    starter: "Starter",
+    crib: report.own ? "Your crib" : "Their crib",
+  };
+  const pile = ({ name, cards, note }) => `<div class="hand" style="--cards:${Math.max(cards.length, 2)}">
+    ${title(owner[name], signed(note))}
+    <div class="dealt">${cards.map((c) => playingCard(c, name === "you" && !hand.includes(c))).join("")}${
+      // The dealer never turns the hole card over once you bust.
+      name === "them" && cards.length === 1 ? `<span class="card">${back}</span>` : ""
+    }</div></div>`;
+  $("table").innerHTML =
+    waves() +
+    `<div class="showdown ${mode}">${piles.map(pile).join("")}</div>
+    <div class="verdict" tabindex="-1">
+      <div><small>${exact ? "One" : "The first"} of ${count(trials)} deals</small>
+        <strong>${signed(escapeHtml(result))}</strong>
+        <p>${standing(report, row)}</p></div>
+      <div class="actions">
+        <button type="button" class="link" id="undo">Try another move</button>
+        <button type="button" class="primary" id="next">Next hand</button>
+      </div>
+    </div>`;
+  $("undo").onclick = undo;
+  $("next").onclick = next;
+}
+
 export function picker(game, chosen, submit) {
   const need = handSize[game];
-  $("pick-help").textContent =
-    game === "blackjack"
-      ? "Pick your two cards, then the dealer’s upcard. Select a card again to remove it."
-      : `Choose ${need} cards. Select a card again to remove it.`;
   const deck = [..."SHDC"].flatMap((s) => [..."A23456789TJQK"].map((r) => r + s));
-  $("deck").innerHTML = deck.map((c) => `<button aria-label="${spoken(c)}">${mini(c)}</button>`).join("");
+  $("deck").innerHTML = deck
+    .map((c) => `<button type="button" aria-label="${spoken(c)}">${mini(c)}</button>`)
+    .join("");
   const buttons = [...$("deck").children];
   function update() {
     $("selection").innerHTML = Array.from(
@@ -109,7 +139,7 @@ export function picker(game, chosen, submit) {
       (_, i) =>
         (game === "blackjack" && i === 2 ? "<small>Dealer</small>" : "") +
         (chosen[i]
-          ? `<button aria-label="Remove ${spoken(chosen[i])}" data-id="${chosen[i]}">${mini(chosen[i])}</button>`
+          ? `<button type="button" aria-label="Remove ${spoken(chosen[i])}" data-id="${chosen[i]}">${mini(chosen[i])}</button>`
           : "<span></span>"),
     ).join("");
     for (const b of $("selection").querySelectorAll("button")) b.onclick = () => toggle(b.dataset.id);
@@ -118,7 +148,13 @@ export function picker(game, chosen, submit) {
       b.ariaPressed = String(selected);
       b.disabled = !selected && chosen.length === need;
     });
-    $("apply-hand").disabled = chosen.length !== need;
+    const left = need - chosen.length;
+    $("pick-help").textContent = !left
+      ? "Take a card out to change it."
+      : game === "blackjack" && left === 1
+        ? "Choose the dealer’s card."
+        : `Choose ${left} more.`;
+    $("apply-hand").disabled = left > 0;
   }
   function toggle(card) {
     if (chosen.includes(card)) chosen.splice(chosen.indexOf(card), 1);
@@ -132,10 +168,7 @@ export function picker(game, chosen, submit) {
     chosen = [];
     update();
   };
-  $("apply-hand").onclick = () => {
-    $("picker").close();
+  $("apply-hand").onclick = () =>
     submit(game === "blackjack" ? { hand: chosen.slice(0, 2), dealer: chosen[2] } : { hand: chosen });
-  };
   update();
-  $("picker").showModal();
 }

@@ -42,8 +42,7 @@ let app = embed(
 app = embed(app, '<image href="./deckapod.png"', '<image href="${inlineCrab}"');
 app = [
   'const inlineCrab=document.querySelector("link[rel=icon]").href;',
-  'document.querySelector(".logo img").src=inlineCrab;',
-  'document.documentElement.style.setProperty("--crab-art","url("+inlineCrab+")");',
+  'for(const img of document.querySelectorAll("img.crab"))img.src=inlineCrab;',
   app,
 ]
   .join("\n")
@@ -51,16 +50,18 @@ app = [
 
 const hash = createHash("sha256").update(app).digest("base64");
 const csp = `default-src 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
-const css = embed(read("style.css"), 'url("./deckapod.png")', "var(--crab-art)");
 let html = read("index.html").replace(/content="default-src [^"]*"/, `content="${csp}"`);
 html = embed(html, 'href="./deckapod.png"', `href="data:image/png;base64,${read("deckapod.png", "base64")}"`);
-html = embed(html, 'src="./deckapod.png"', "");
+html = html.replaceAll('src="./deckapod.png"', "");
 html = embed(
   html,
   'href="./licenses.txt"',
   `href="data:text/plain;base64,${read("licenses.txt", "base64")}" download="Deckapod-licenses.txt"`,
 );
-html = embed(html, '<link rel="stylesheet" href="./style.css">', `<style>${css}</style>`);
+html = html.replace(
+  /<link rel="stylesheet" href="\.\/([^"]+)">/g,
+  (_, file) => `<style>${read(file)}</style>`,
+);
 html = embed(html, '<script type="module" src="./app.js"></script>', `<script type="module">${app}</script>`);
 mkdirSync(output, { recursive: true });
 writeFileSync(new URL("Deckapod.html", output), html);

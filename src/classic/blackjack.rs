@@ -1,7 +1,7 @@
 //! Single-deck hit and stand decisions. The dealer's hole card is reserved
 //! before the player acts, with no peek. Each result scores the outcome only.
 
-use super::{Card, Game, ResultRow};
+use super::{Card, Deal, Game, Pile, ResultRow};
 
 pub(super) struct Blackjack {
     pub hand: Vec<Card>,
@@ -92,6 +92,7 @@ impl Game for Blackjack {
         let mut deck = unseen.iter().copied();
         let hole = deck.next().unwrap();
         let mut player = Points::new(&self.hand);
+        let mut ours = self.hand.clone();
         let natural = self.hand.len() == 2 && player.value() == 21;
         if trace {
             row.trace.push(format!(
@@ -105,16 +106,25 @@ impl Game for Blackjack {
             player.add(card);
             first = false;
             if trace {
+                ours.push(card);
                 row.trace.push(format!("You draw {card} for {player}."));
             }
         }
         if player.value() > 21 {
             if trace {
                 row.trace.push("You bust. The dealer does not draw.".into());
+                row.deal = Some(Deal {
+                    piles: vec![
+                        Pile::new("you", ours, &player),
+                        Pile::new("them", [self.up], ""),
+                    ],
+                    result: "You bust.".into(),
+                });
             }
             return row;
         }
         let mut dealer = Points::new(&[self.up, hole]);
+        let mut theirs = vec![self.up, hole];
         let dealer_natural = dealer.value() == 21;
         if trace {
             row.trace.push(if natural {
@@ -131,6 +141,7 @@ impl Game for Blackjack {
             let card = deck.next().unwrap();
             dealer.add(card);
             if trace {
+                theirs.push(card);
                 row.trace
                     .push(format!("The dealer draws {card} for {dealer}."));
             }
@@ -147,6 +158,13 @@ impl Game for Blackjack {
         row.score = score;
         if trace {
             row.trace.push(message.into());
+            row.deal = Some(Deal {
+                piles: vec![
+                    Pile::new("you", ours, &player),
+                    Pile::new("them", theirs, &dealer),
+                ],
+                result: message.into(),
+            });
         }
         row
     }
@@ -202,6 +220,9 @@ mod tests {
         assert_eq!(row.score, 0.);
         assert!(row.trace[1].contains("TS"));
         assert!(row.trace[3].contains("KH"));
+        let deal = row.deal.unwrap();
+        assert_eq!(deal.piles[0].cards, ["8C", "3D", "TS"]);
+        assert_eq!(deal.piles[1].cards, ["AH", "KH"]);
     }
 
     #[test]
@@ -238,5 +259,6 @@ mod tests {
         assert_eq!(row.score, 0.);
         assert!(row.trace.last().unwrap().contains("You bust"));
         assert!(row.trace.iter().all(|line| !line.contains("6S")));
+        assert_eq!(row.deal.unwrap().piles[1].cards, ["TD"]);
     }
 }

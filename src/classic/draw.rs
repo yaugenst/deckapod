@@ -1,7 +1,7 @@
 //! One draw of zero to three cards, then a heads-up showdown without betting.
 //! Rules: https://www.pagat.com/poker/variants/5draw.html
 //! Hand ordering: https://www.pagat.com/poker/rules/ranking.html
-use super::{Card, Game, ResultRow};
+use super::{Card, Deal, Game, Pile, ResultRow, codes};
 use std::cmp::{Ordering, Reverse};
 
 pub(super) struct Draw {
@@ -136,10 +136,7 @@ fn opponent(hand: [Card; 5]) -> Discard {
 }
 
 fn cards(hand: impl IntoIterator<Item = Card>) -> String {
-    hand.into_iter()
-        .map(|c| c.to_string())
-        .collect::<Vec<_>>()
-        .join(" ")
+    codes(hand).join(" ")
 }
 
 impl Game for Draw {
@@ -196,6 +193,13 @@ impl Game for Draw {
                 ),
                 result.into(),
             ];
+            row.deal = Some(Deal {
+                piles: vec![
+                    Pile::new("you", ours, a.name()),
+                    Pile::new("them", theirs, b.name()),
+                ],
+                result: result.into(),
+            });
         }
         row
     }
@@ -287,6 +291,9 @@ mod tests {
         assert_eq!(lost.score, 0.);
         assert!(lost.trace[0].contains("Three of a kind"));
         assert!(lost.trace[1].contains("Full house"));
+        let deal = lost.deal.unwrap();
+        assert_eq!(deal.piles[0].cards.join(" "), "AS AH AC 5S 9D");
+        assert_eq!(deal.piles[1].note, "Full house");
         unseen.swap(8, 9);
         let won = game.play(&Discard(0b11100), &unseen, false);
         assert_eq!(won.score, 1.);
