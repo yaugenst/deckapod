@@ -490,6 +490,20 @@
   .riptide .den {
     --big: clamp(40px, 13cqw, 78px);
   }
+  /* Two rows of cards leave one row for the buttons. */
+  .riptide .talk .offer {
+    margin: 0;
+  }
+  .riptide .talk .offer .dcard {
+    font-size: min(8px, 2.1vw);
+  }
+  .riptide .talk .buttons {
+    gap: 10px;
+  }
+  .riptide .talk .buttons button {
+    padding-inline: 9px;
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
   .riptide .mat {
     padding-left: 9px;
   }

@@ -697,13 +697,13 @@ header {
   margin: 0 4px;
 }
 .tile:nth-child(n + 5) .fan {
-  --size: 78px;
+  --size: min(78px, 5.7vw);
   height: 172px;
 }
 /* Each game is a table with a hand on it, seen from above. */
 .fan {
   --felt: #0d5b58;
-  --size: 92px;
+  --size: min(92px, 6.6vw);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1771,8 +1771,16 @@ footer {
   background: #239875;
 }
 
+@media (max-width: 1330px) {
+  .top {
+    gap: 20px;
+  }
+  #tabs a {
+    padding-inline: 9px;
+  }
+}
 /* The games get a line of their own. */
-@media (max-width: 1240px) {
+@media (max-width: 1265px) {
   .top {
     flex-wrap: wrap;
     justify-content: space-between;
