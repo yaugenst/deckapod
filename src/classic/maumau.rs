@@ -310,6 +310,7 @@ impl Game {
         let settings = Settings {
             explore: 1.2,
             horizon: 400,
+            ..Settings::default()
         };
         let mut search = Search::new(self.table.clone(), self.table.turn, seed, settings);
         search.run(iterations);

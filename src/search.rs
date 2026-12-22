@@ -35,12 +35,15 @@ pub struct Settings {
     pub explore: f32,
     /// How many turns to play out by instinct before estimating the result.
     pub horizon: u32,
+    /// How strictly playouts follow instinct. Zero plays at random.
+    pub focus: f32,
 }
 impl Default for Settings {
     fn default() -> Self {
         Self {
             explore: 1.2,
-            horizon: 2,
+            horizon: 6,
+            focus: 1.,
         }
     }
 }
@@ -49,7 +52,7 @@ impl Default for Settings {
 pub struct Line<A> {
     pub action: A,
     pub visits: u32,
-    /// Mean result for the deciding seat, from 0 to 1.
+    /// Mean result for the deciding seat, from 0 to 1. Meaningless without visits.
     pub value: f64,
 }
 
@@ -71,6 +74,8 @@ pub struct Search<G: Game> {
     root: G,
     seat: usize,
     settings: Settings,
+    /// Commit to this first move and learn only what it is worth.
+    only: Option<u64>,
     nodes: Vec<Node>,
     rng: StdRng,
     path: Vec<u32>,
@@ -96,11 +101,15 @@ fn softmax(odds: &mut [f32]) {
 pub fn instinctive<G: Game>(
     game: &G,
     actions: &[G::Action],
+    focus: f32,
     odds: &mut Vec<f32>,
     rng: &mut StdRng,
 ) -> usize {
     odds.clear();
     game.instinct(actions, odds);
+    for x in odds.iter_mut() {
+        *x *= focus;
+    }
     softmax(odds);
     let mut left: f32 = rng.random();
     for (i, p) in odds.iter().enumerate() {
@@ -118,6 +127,7 @@ impl<G: Game> Search<G> {
             root,
             seat,
             settings,
+            only: None,
             nodes: vec![Node {
                 key: 0,
                 child: NONE,
@@ -133,6 +143,22 @@ impl<G: Game> Search<G> {
             odds: vec![],
             children: vec![],
             scores: vec![],
+        }
+    }
+
+    /// Judge a single first move. Comparing two moves this way is fairer than
+    /// reading `lines`, where a move that looked bad was barely explored.
+    pub fn committed(
+        root: G,
+        seat: usize,
+        seed: u64,
+        settings: Settings,
+        first: G::Action,
+    ) -> Self {
+        let only = Some(root.key(first));
+        Self {
+            only,
+            ..Self::new(root, seat, seed, settings)
         }
     }
 
@@ -159,6 +185,11 @@ impl<G: Game> Search<G> {
         while let Some(seat) = game.actor() {
             self.actions.clear();
             game.actions(&mut self.actions);
+            if at == 0
+                && let Some(only) = self.only
+            {
+                self.actions.retain(|&a| game.key(a) == only);
+            }
             let (choice, key, fresh) = self.select(&game, at);
             game.apply(self.actions[choice]);
             let mut next = self.find(at, key);
@@ -186,7 +217,13 @@ impl<G: Game> Search<G> {
         while game.actor().is_some() && game.clock() < end {
             self.actions.clear();
             game.actions(&mut self.actions);
-            let i = instinctive(&game, &self.actions, &mut self.odds, &mut self.rng);
+            let i = instinctive(
+                &game,
+                &self.actions,
+                self.settings.focus,
+                &mut self.odds,
+                &mut self.rng,
+            );
             game.apply(self.actions[i]);
         }
         self.scores.clear();
