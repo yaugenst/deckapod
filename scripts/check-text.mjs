@@ -93,7 +93,7 @@ async function crowded(page) {
   await decks.first().waitFor({ state: "attached" });
   for (const deck of await decks.all()) {
     await deck.check({ force: true });
-    const names = await page.locator(".deck-list").evaluate((list) => {
+    const names = await page.locator(".deck-cards").evaluate((list) => {
       list.querySelector("details").open = true;
       const range = document.createRange();
       const boxes = (el) => {

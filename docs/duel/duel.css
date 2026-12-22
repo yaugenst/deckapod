@@ -183,14 +183,14 @@ body[data-scene="duel"] main {
 .level b {
   align-self: end;
 }
-.deck-list {
+.deck-cards {
   margin-top: 26px;
   font-size: 15px;
 }
-.deck-list > p b {
+.deck-cards > p b {
   font: 400 16px / 1 var(--display);
 }
-.deck-list summary {
+.deck-cards summary {
   width: max-content;
   margin-top: 8px;
   text-decoration: underline;
@@ -358,10 +358,6 @@ body[data-scene="duel"] main {
 .den-bar h1 {
   font-size: 24px;
   letter-spacing: 0;
-}
-.chips {
-  display: flex;
-  gap: 8px;
 }
 .scene {
   position: relative;
@@ -1510,9 +1506,6 @@ body[data-scene="duel"] main {
   }
   .den-bar h1 {
     font-size: 20px;
-  }
-  .chips span {
-    display: none;
   }
   .far {
     --crab: 176px;

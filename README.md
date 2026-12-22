@@ -14,7 +14,9 @@ You can misplay a hand once. The crab can misplay it 8,192 times and put error b
 
 Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. **[Mau-Mau](https://yaugenst.github.io/deckapod/#maumau)** is a full game against the crab, which counts cards but never looks at yours. Sevens draw two and add up, eights skip, and Jacks pick the suit.
 
-The rest are studies of a single decision. Tick **Hide until I play**, make your move and watch the first deal play out on the table. The ranking beside it shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
+Every table has the same analysis beside it. Make your move, and it shows what the others were worth. Tick **Show before I move** if you'd rather know first. Your moves stay listed with what each one cost you.
+
+The smaller tables ask for one decision a hand. Make your move and watch the first deal play out. The ranking shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
 
 | Game | What you can compare | What's assumed |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ The rest are studies of a single decision. Tick **Hide until I play**, make your
 * **Deep Wardens** hide behind walls until the whales arrive.
 * **Ghost Fleet** profits from its own losses.
 
-Drag cards or click them. **Ask the crab** shows what it would do in your seat. After the match, **Review my moves** lists the decisions that cost you the most. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
+Drag cards or click them. The crab watches what you're holding, names its creatures and takes their deaths personally. It mostly keeps quiet until something happens. The analysis ranks every move you could have made, but those numbers are the crab's own estimates, so don't argue over a point or two. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
 
 An unfinished match stays in your browser's storage so you can resume it. It never leaves your machine.
 

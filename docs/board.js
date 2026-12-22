@@ -223,7 +223,7 @@ export function drawTable(verdict = scene.verdict) {
     position.turn,
     view.outcome === "win" ? t`You win this turn` : verdict ? t`Your turn, played out` : t`Your turn`,
   );
-  const power = `<button type="button" class="power ${view.power && !verdict ? "can" : ""}" data-power ${view.power && !verdict ? "" : "disabled"}>
+  const power = `<button type="button" class="hero-power ${view.power && !verdict ? "can" : ""}" data-power ${view.power && !verdict ? "" : "disabled"}>
     ${t`Hero power`} <small>${escapeHtml(powers[heroes[0]])} · ${t`${view.power_cost} mana`}</small></button>`;
   let foot;
   if (verdict) {
@@ -512,7 +512,7 @@ export function drawMatchup({ study, report, q }, watchGame) {
     const buckets = Array(8).fill(0);
     for (const id of deck.cards) buckets[Math.min(pool.get(id).cost, 7)]++;
     const ignored = deck.cards.filter((id) => pool.get(id).cover === "none").length;
-    return `<div class="pile"><small>${label}</small><strong>${escapeHtml(heroName((deck !== lists.us && deck.name) || deck.hero))}</strong>
+    return `<div class="contender"><small>${label}</small><strong>${escapeHtml(heroName((deck !== lists.us && deck.name) || deck.hero))}</strong>
       <span>${t`${deck.cards.length} cards`}${ignored ? ` · ${t`${ignored} without their text`}` : ""}</span>
       <div class="curve" aria-label="${t`Cards by mana cost`}">${buckets
         .map(
@@ -524,7 +524,7 @@ export function drawMatchup({ study, report, q }, watchGame) {
   const other =
     report.opponents === 1
       ? pile(opponents[0], t`Opponent`)
-      : `<div class="pile"><small>${t`Opponent pool`}</small><strong>${t`${report.opponents} decks`}</strong><span>${t`One per game`}</span></div>`;
+      : `<div class="contender"><small>${t`Opponent pool`}</small><strong>${t`${report.opponents} decks`}</strong><span>${t`One per game`}</span></div>`;
   $("table").innerHTML =
     `${waves()}<div class="spread"><div class="table-title">${t`Matchup`}<span>${t`Whole games from the opening hand`}</span></div></div>
     <div class="matchup">${pile(lists.us, t`You`)}<i>${t`vs`}</i>${other}</div>

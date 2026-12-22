@@ -189,7 +189,7 @@ export function mount(root, { ask }) {
         ${old ? `<button type="button" class="primary" data-do="resume">${t`Resume your match`}</button>` : ""}</div></div>
       <form class="duel-setup">
         <fieldset><legend>${t`Your deck`}</legend><div class="decks">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
-          <div class="deck-list" id="duel-list"></div></fieldset>
+          <div class="deck-cards" id="duel-list"></div></fieldset>
         <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[
           [surprise, -1],
           ...decks.map((d, i) => [d, i]),

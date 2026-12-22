@@ -236,15 +236,6 @@ export const words = {
   Draw: "Ziehen",
   "Keep the drawn card": "Gezogene Karte behalten",
   "{0}, wants {1}": "{0}, Wunsch: {1}",
-  "Mau!": "Mau!",
-  "Mau-Mau!": "Mau-Mau!",
-  "Well played.": "Gut gespielt.",
-  "I’ll keep that.": "Die behalte ich.",
-  "I’ll take {0}.": "Dann nehme ich {0}.",
-  "Nothing left to draw.": "Nichts mehr zum Ziehen da.",
-  "{0}, please.": "{0}, bitte.",
-  "Take {0}.": "{0} für dich.",
-  "You sit this one out.": "Du setzt aus.",
   "Your turn. Follow {0}.": "Du bist dran. Leg {0}.",
   "Nothing fits {0}. Draw a card.": "Du brauchst {0}. Zieh eine Karte.",
   "Answer with a seven, or draw {0}.": "Kontere mit einer Sieben oder zieh {0}.",
@@ -257,7 +248,6 @@ export const words = {
   "Mau-Mau! You’re out first.": "Mau-Mau! Du hast gewonnen.",
   "The crab is thinking.": "Die Krabbe überlegt.",
   "The crab is out first.": "Die Krabbe hat gewonnen.",
-  Out: "Fertig",
   "{0} left": "noch {0}",
   "On the pile: {0}": "Auf dem Stapel: {0}",
   "Next round": "Nächste Runde",
@@ -631,12 +621,21 @@ export const words = {
   "Use this board": "Dieses Spielfeld nehmen",
 
   // Guide
+  "<b>The duel</b> is a full match with a deck of 30 cards. Drag a card onto the table or click it. Units attack once a turn, usually not on the turn they arrive. Whoever takes the other from 30 health to zero wins. An unfinished match waits for you in this browser.":
+    "<b>Das Duell</b> ist eine ganze Partie mit einem Deck aus 30 Karten. Zieh eine Karte auf den Tisch oder klick sie an. Einheiten greifen einmal pro Zug an, meist noch nicht in dem Zug, in dem sie kommen. Wer den anderen von 30 Leben auf null bringt, gewinnt. Eine angefangene Partie wartet in diesem Browser auf dich.",
+  "<b>Mau-Mau</b> is a full round for two on a 32-card deck. You can always draw instead of playing, and a card you draw may be played at once. Sevens add up, and paying for them does not cost your turn. The first card turned up has no effect. When the stock runs out, the pile is shuffled back in.":
+    "<b>Mau-Mau</b> ist eine ganze Runde zu zweit mit 32 Karten. Du darfst immer ziehen statt legen, und eine gezogene Karte darfst du sofort spielen. Siebenen addieren sich, und wer für sie gezogen hat, ist trotzdem noch dran. Die erste aufgedeckte Karte wirkt nicht. Ist der Stapel leer, wird die Ablage neu gemischt.",
+  "The crab never looks at your hand or at the order of a deck. It deals what it can’t see in thousands of different ways and plays each of them out. The buttons at the top turn the sound and the music on and off, and the crab only talks when something happened.":
+    "Die Krabbe schaut nie in deine Hand oder in die Reihenfolge eines Decks. Sie verteilt auf Tausende Arten, was sie nicht sehen kann, und spielt jede davon zu Ende. Mit den Knöpfen oben schaltest du Ton und Musik an und aus, und die Krabbe redet nur, wenn etwas passiert ist.",
+  "The analysis beside the table": "Die Analyse neben dem Tisch",
+  "Every table has the same sheet. Make your move first and it shows what the others were worth, or tick <b>Show before I move</b> to see it at any time. Your moves stay listed with what each one cost you. Open one to go back to that decision.":
+    "An jedem Tisch liegt derselbe Zettel. Zieh zuerst, dann zeigt er, was die anderen Züge wert waren. Mit <b>Vorab zeigen</b> siehst du ihn jederzeit. Deine Züge bleiben in der Liste, zusammen mit dem, was jeder dich gekostet hat. Klick einen an, um zu dieser Entscheidung zurückzugehen.",
+  "In a duel and in Mau-Mau the numbers are the crab’s own estimate of your chance to win. Small differences between them mean little. In the other games they come from the same deals for every move, with a margin of error.":
+    "Im Duell und bei Mau-Mau schätzt die Krabbe selbst, wie gut deine Chancen stehen. Kleine Unterschiede sagen dort wenig. In den anderen Spielen bekommt jeder Zug dieselben Karten, und die Zahlen haben eine Fehlerspanne.",
+  "In poker, blackjack, cribbage and Hearthstone, each trial gives every line the same starting hands, shuffled decks and random seed. Strategies see their own hand and the public board. The order of later random events can change as play diverges.":
+    "Bei Poker, Blackjack, Cribbage und Hearthstone bekommt jeder Zug in einem Durchgang dieselben Starthände, dieselben gemischten Decks und denselben Startwert. Die Strategien sehen nur die eigene Hand und das offene Spielfeld. Später kann der Zufall anders ausfallen, wenn die Partien auseinanderlaufen.",
   "One deal, several decisions": "Einmal austeilen, mehrmals entscheiden",
-  "Each trial gives every line the same starting hands, shuffled decks and random seed. Strategies see their own hand and the public board. The order of later random events can change as play diverges.":
-    "In jedem Durchgang bekommt jeder Zug dieselben Starthände, dieselben gemischten Decks und denselben Startwert für den Zufall. Jede Strategie kennt nur die eigene Hand und was offen auf dem Tisch liegt. Sobald sich die Partien unterscheiden, kann auch der Zufall anders ausfallen.",
   "Playing against the crab": "Gegen die Krabbe spielen",
-  "<b>Mau-Mau</b> is a full round for two on a 32-card deck. The crab sees its own hand and every card played so far, never yours. For each move it deals the missing cards 4,000 different ways and plays the round out. You can always draw instead of playing, and a card you draw may be played at once. Sevens add up, and paying for them does not cost your turn. The first card turned up has no effect. When the stock runs out, the pile is shuffled back in.":
-    "<b>Mau-Mau</b> spielt ihr zu zweit mit 32 Karten. Die Krabbe kennt ihre eigene Hand und jede gespielte Karte, aber nie deine Hand. Vor jedem Zug verteilt sie die fehlenden Karten auf 4.000 verschiedene Arten und spielt die Runde zu Ende. Du darfst immer ziehen statt zu legen, und eine gezogene Karte darfst du sofort spielen. Siebenen addieren sich, und nach dem Ziehen bist du trotzdem noch dran. Die erste aufgedeckte Karte hat keine Wirkung. Ist der Stapel leer, wird die Ablage neu gemischt.",
   "What each study measures": "Was hier genau verglichen wird",
   "<b>Five-card draw</b> compares standing pat and every discard of up to three cards. You draw first. Your opponent keeps a straight or better, repeated ranks, four to a flush, four consecutive ranks open at both ends, or the two highest cards, in that order. One showdown, no betting.":
     "<b>Five Card Draw</b> vergleicht jeden Tausch von bis zu drei Karten und den Fall, dass du alles behältst. Du tauschst zuerst. Die Krabbe behält eine Straße oder etwas Besseres, sonst gleiche Werte, vier Karten einer Farbe, vier aufeinanderfolgende Werte mit zwei offenen Enden oder ihre beiden höchsten Karten, in dieser Reihenfolge. Danach wird aufgedeckt, ohne Einsätze.",
