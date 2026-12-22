@@ -1,10 +1,10 @@
 import { icon, mini } from "./art.js";
-import { $, count, escapeHtml, message } from "./ui.js";
+import { $, count, escapeHtml, message, signed } from "./ui.js";
 
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
-const points = (n) => (n > 0 ? "+" : "") + n.toFixed(2);
-const score = (r, crib) => (crib ? r.score.toFixed(2) : pct(r.score));
-const gap = (n, crib) => (crib ? n.toFixed(2) : `${(100 * n).toFixed(1)} pp`);
+const points = (n) => signed((n > 0 ? "+" : "") + n.toFixed(2));
+const score = (r, crib) => (crib ? signed(r.score.toFixed(2)) : pct(r.score));
+const gap = (n, crib) => signed(crib ? n.toFixed(2) : `${(100 * n).toFixed(1)} pp`);
 function decision(row, report, names) {
   if (row.line.startsWith("discard ") && report.hand) {
     return `Discard ${row.line.split(" ").slice(1).map(mini).join("")}`;
@@ -16,25 +16,34 @@ function decision(row, report, names) {
   return escapeHtml(row.label);
 }
 
+// Say how a move did, for the table after you play it.
+export function standing(report, row) {
+  const crib = report.mode === "cribbage";
+  const [best] = report.rows;
+  const says = (r) => (crib ? `averages ${points(r.score)} points` : `scores ${pct(r.score)}`);
+  const place = `Your move ${says(row)}`;
+  if (row === best) return `${place}, the best of ${report.rows.length}.`;
+  if (!row.vs_best.gap) return `${place}, level with the best.`;
+  const name = decision(best, report).replace(/^\w/, (c) => c.toLowerCase());
+  return `${place}, #${report.rows.indexOf(row) + 1} of ${report.rows.length}. The best, ${name}, ${says(best)}.`;
+}
+
+let opened;
 export function results({ report, ms, memory }, names, all, picked) {
   const { mode, rows, trials, seed, exact } = report;
   const crib = mode === "cribbage";
   const lab = !report.hand;
   $("results").classList.toggle("points", crib);
-  const duration = ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms < 1 ? "<1" : Math.round(ms)} ms`;
+  const duration = ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms < 1 ? "<1" : Math.round(ms)} ms`;
   $("meta").textContent =
-    `${count(trials)} ${exact ? "combinations" : "trials"} · ${rows.length} ${rows.length === 1 ? "line" : "lines"} · ${duration}`;
+    `${count(trials)} ${exact ? "combinations" : "deals"} · ${rows.length} ${rows.length === 1 ? "line" : "lines"} · ${duration}`;
   $("memory").textContent = `Seed ${seed} · ${(memory / 1048576).toFixed(1)} MiB WASM memory`;
-  $("line-label").textContent = mode === "selfplay" ? "Strategy" : "Decision";
-  $("score-label").textContent = crib ? "Net pts" : "Score";
   $("hint").textContent = crib
-    ? "Hand points plus signed crib and heels. Higher is better."
+    ? "Average net points. The crib and heels count against you when the crib is theirs."
     : lab
-      ? "Wins score 1. Draws and unfinished games score ½. Gaps are in percentage points."
+      ? "A win scores 1. Draws and unfinished games score ½. Gaps are in percentage points."
       : "A win scores 1 and a tie scores ½. Gaps are in percentage points.";
-  const legend = crib
-    ? ["Hand", "Crib", "Heels"]
-    : ["Win", lab ? "Draw / open" : mode === "blackjack" ? "Push" : "Tie", "Loss"];
+  const legend = ["Win", lab ? "Draw or open" : mode === "blackjack" ? "Push" : "Tie", "Loss"];
   document.querySelector(".legend").innerHTML = legend.map((s) => `<span>${s}</span>`).join("");
   const warnings = mode === "position" ? [...report.warnings] : [];
   if (lab) {
@@ -43,30 +52,47 @@ export function results({ report, ms, memory }, names, all, picked) {
       warnings.push(
         `For the leading line, ${count(best.estimated)} trials used estimates and ${count(best.omitted)} skipped effects.`,
       );
-    warnings.push("Rules coverage is partial. Select a row for details.");
+    warnings.push("Rules coverage is partial. Open a row for details.");
   }
   message("notice", warnings.join(" "));
-  const wrap = $("rows");
   const shown = all ? rows : rows.slice(0, 5);
   const selected = rows.find((row) => row.line === picked);
   if (selected && !shown.includes(selected)) shown.push(selected);
-  wrap.innerHTML = shown
-    .map((row) => {
+  if (!shown.some((row) => row.line === opened)) opened = undefined;
+  $("rows").replaceChildren(
+    ...shown.map((row) => {
       const i = rows.indexOf(row);
-      const yours = picked === row.line;
+      const el = document.createElement("div");
+      el.className = `row${i ? "" : " winner"}`;
       const values = crib
-        ? `<div class="points-values"><span>${row.hand.toFixed(2)}</span><span>${points(row.crib)}</span><span>${points(row.heels)}</span></div>`
-        : `<div class="bar" title="${row.wins} wins · ${row.draws} ties · ${row.open} open · ${row.losses} losses">
-       ${[row.wins, row.draws + row.open, row.losses].map((n) => `<span style="width:${(n * 100) / trials}%"></span>`).join("")}</div>`;
-      return `<button class="rgrid result-row ${i ? "" : "winner"}" data-index="${i}">
-      <span class="result-label"><span class="place">${i + 1}</span>${decision(row, report, names)}${yours ? '<small class="mine">You</small>' : ""}</span>
-      ${values}
+        ? `<span class="values">Hand&nbsp;${row.hand.toFixed(2)} · Crib&nbsp;${points(row.crib)} · Heels&nbsp;${points(row.heels)}</span>`
+        : `<span class="bar" title="${row.wins} wins · ${row.draws} ties · ${row.open} open · ${row.losses} losses">
+       ${[row.wins, row.draws + row.open, row.losses].map((n) => `<i style="width:${(n * 100) / trials}%"></i>`).join("")}</span>`;
+      el.innerHTML = `<button type="button" aria-expanded="false">
+      <span class="place">${i + 1}</span>
+      <span class="result-label">${decision(row, report, names)}${picked === row.line ? '<small class="mine">You</small>' : ""}</span>
       <strong>${score(row, crib)}</strong>
-      <span class="gap">${i === 0 || !row.vs_best.gap ? '<span class="best">Best</span>' : gap(row.vs_best.gap, crib).replace("-", "−")}</span>
+      ${values}
+      <span class="gap">${row.vs_best?.gap ? gap(row.vs_best.gap, crib) : "Best"}</span>
       ${icon("arrow")}</button>`;
-    })
-    .join("");
-  for (const b of wrap.children) b.onclick = () => detail(report, rows[Number(b.dataset.index)], names);
+      const button = el.firstElementChild;
+      const toggle = (open) => {
+        button.ariaExpanded = String(open);
+        if (open)
+          el.insertAdjacentHTML("beforeend", `<div class="detail">${detail(report, row, names)}</div>`);
+        else el.querySelector(".detail")?.remove();
+      };
+      button.onclick = () => {
+        const open = button.ariaExpanded !== "true";
+        // One row at a time keeps the ranking readable.
+        if (open) $("rows").querySelector("[aria-expanded=true]")?.click();
+        opened = open ? row.line : undefined;
+        toggle(open);
+      };
+      if (row.line === opened) toggle(true);
+      return el;
+    }),
+  );
   $("toggle-rows").hidden = rows.length <= 5;
   $("toggle-rows").textContent = all ? "Show top 5" : `Show all ${rows.length} lines`;
 }
@@ -105,23 +131,22 @@ function eventLine(e, names) {
   }
 }
 
-export function detail(report, row, names, played = false) {
+function detail(report, row, names) {
   const { rows, trials, mode, seed, exact } = report;
   const crib = mode === "cribbage";
   const vs = row.vs_best;
-  const rank = rows.indexOf(row) + 1;
-  $("detail-title").innerHTML = decision(row, report, names);
   const sample = row.trace?.length
     ? `<h3>${exact ? "One possible deal" : `First trial · Seed ${seed}`}</h3>
     <ol class="trace">${row.trace.map((e) => `<li>${eventLine(e, names)}</li>`).join("")}</ol>`
     : "";
   const summary = crib
-    ? `Hand ${row.hand.toFixed(2)} · Crib ${points(row.crib)} · Heels ${points(row.heels)}`
-    : `${count(row.wins)} wins · ${count(row.draws)} ties · ${count(row.losses)} losses` +
-      (report.hand ? "" : ` · ${count(row.open)} unfinished`);
+    ? ""
+    : `<p>${count(row.wins)} wins · ${count(row.draws)} ties · ${count(row.losses)} losses` +
+      (report.hand ? "" : ` · ${count(row.open)} unfinished`) +
+      "</p>";
   const leader = vs
     ? `<p>${gap(vs.gap, crib)}${exact ? "" : ` ± ${gap(vs.margin, crib)}`} compared with <b>${decision(rows[0], report, names)}</b>. Outcomes differed on ${count(vs.changes)} of ${count(trials)} deals.</p>`
-    : "<p>Highest average for these settings.</p>";
+    : "<p>The highest average with these settings.</p>";
   const uncertainty =
     vs && !exact && Math.abs(vs.gap) <= vs.margin
       ? "<p>The approximate 95% interval includes zero. A larger sample may help distinguish these choices.</p>"
@@ -161,8 +186,5 @@ export function detail(report, row, names, played = false) {
           .join("<br>") +
         "</p>";
   }
-  $("detail-body").innerHTML =
-    `<div class="summary"><b>${score(row, crib)}${crib ? " pts" : ""}</b><span>${played ? "Your move · " : ""}#${rank} of ${rows.length}</span></div>
-    ${played ? sample : ""}<h3>${count(trials)} ${exact ? "combinations" : "paired trials"}</h3><p>${summary}</p>${leader}${uncertainty}${lab}${played ? "" : sample}`;
-  $("detail").showModal();
+  return summary + leader + uncertainty + lab + sample;
 }
