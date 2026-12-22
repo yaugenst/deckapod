@@ -4,6 +4,8 @@ mod belief;
 mod catalog;
 mod engine;
 pub mod import;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod learn;
 mod opening;
 mod plans;
 mod policy;

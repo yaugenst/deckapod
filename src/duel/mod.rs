@@ -8,6 +8,8 @@ mod cards;
 pub mod import;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod lab;
+#[cfg(not(target_arch = "wasm32"))]
+mod learn;
 mod list;
 mod moments;
 mod reader;
@@ -19,6 +21,9 @@ mod tests;
 mod text;
 #[cfg(target_arch = "wasm32")]
 mod web;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use learn::batch;
 
 use cards::{
     Amount, Aura, CardId, Deck, Def, Effect, Filter, Group, Keys, Kind, Library, Measure, Mode,

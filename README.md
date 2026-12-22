@@ -81,6 +81,22 @@ echo '{"game":"maumau","seed":1967,"first":"crab","moves":[]}' | target/release/
 
 `run` accepts one JSON object or a batch of them. A browser export contains the input in `request` and the full result in `report`. Feed just `request` back to the CLI to replay it. Keep the same engine build, data and deck lists for reproducible results.
 
+## Teach a machine to play
+
+[The Python package](python/README.md) runs thousands of games at once for reinforcement learning, with [Gymnasium](https://gymnasium.farama.org/) and [PettingZoo](https://pettingzoo.farama.org/) interfaces. Mau-Mau and the duel are in it, against the crab or against yourself.
+
+```sh
+pip install "git+https://github.com/yaugenst/deckapod#subdirectory=python"
+```
+
+```python
+import gymnasium, deckapod.gym
+
+envs = gymnasium.make_vec("deckapod/MauMau-v0", num_envs=1024, opponent="instinct")
+```
+
+A [learner in one file](python/examples/ppo.py) goes from nothing to beating that opponent more often than not in about two minutes. The crab says it was having an off day.
+
 ## Bring your own Hearthstone data
 
 1. Save [the latest card list](https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json) from [HearthstoneJSON](https://hearthstonejson.com/docs/cards.html), or pick [another build](https://api.hearthstonejson.com/v1/). The duel needs the English one.
@@ -109,6 +125,7 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
 * [The card reader](src/duel/reader.rs) turns the printed text of a card file into the same kind of entry, and says which sentence stopped it. [The importer](src/duel/import.rs) builds a playable library from the result. Hero powers, tokens and nine classic decks, as lists of card ids, are in [a small file of our own](cards/classic.json).
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
+* [The learning layer](src/learn.rs) turns positions into numbers and moves into a fixed list, and runs a batch of games in parallel. It only shows what a player could see, which a test checks by dealing the hidden cards again. [Python](python/src/lib.rs) just passes the arrays on.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
 To add a card to the duel, add an entry to the set. The engine checks it when it loads. New mechanics go in the [card language](src/duel/cards.rs), the [resolver](src/duel/rules.rs) and the [text writer](src/duel/text.rs). Then see what the crab makes of it.
@@ -166,6 +183,8 @@ shellcheck scripts/build-web.sh
 cargo build --release --locked
 npm test
 ```
+
+The Python package has [checks of its own](python/README.md#work-on-it).
 
 `npm run format` applies Rust and web formatting and safe lint fixes. Biome checks the JavaScript, HTML and CSS sources. The generated bindings in `docs/engine/` belong to wasm-bindgen.
 
