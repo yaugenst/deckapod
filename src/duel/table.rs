@@ -1,6 +1,11 @@
 //! A match between a person and the computer. Everything that leaves here is
 //! JSON filtered to what the person at seat 0 is allowed to know.
-use super::{cards::Library, rules::Event, *};
+use super::{
+    cards::{Library, Tribes},
+    import::{self, Imported},
+    rules::Event,
+    *,
+};
 use crate::search::{Game, Search, Settings};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
@@ -9,11 +14,24 @@ use serde_json::{Value, json};
 const YOU: u8 = 0;
 const CRAB: u8 = 1;
 
+#[derive(Clone, Deserialize)]
+#[serde(untagged)]
+pub enum Choice {
+    /// A deck from the library's own list.
+    Listed(usize),
+    /// Any deck of real cards, by the ids in the card file.
+    Own {
+        name: String,
+        hero: String,
+        cards: Vec<String>,
+    },
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Setup {
-    /// Deck numbers for you and the computer.
-    pub decks: [usize; 2],
+    /// One deck for you and one for the computer.
+    pub decks: [Choice; 2],
     pub seed: u64,
     /// Positions in the list of legal actions, to resume a saved match.
     #[serde(default)]
@@ -27,6 +45,7 @@ struct Step {
 
 pub struct Match {
     g: Duel,
+    decks: [Value; 2],
     seed: u64,
     steps: Vec<Step>,
     search: Option<Search<Duel>>,
@@ -43,13 +62,28 @@ pub struct Ranking {
 
 /// Card text and deck lists. The page asks once and refers to cards by number.
 pub fn library() -> Value {
-    let lib = Library::standard();
+    shelf(Library::standard())
+}
+
+/// The same for a card file, with how much of each card the duel can play.
+pub fn real(file: &Imported) -> Value {
+    let mut out = shelf(&file.library);
+    for (id, report) in &file.reports {
+        let card = &mut out["cards"][usize::from(report.id.0)];
+        card["id"] = json!(id);
+        card["cover"] = json!(report.cover);
+        card["unread"] = json!(report.unread);
+    }
+    out
+}
+
+fn shelf(lib: &Library) -> Value {
     let cards: Vec<_> = lib
         .cards
         .iter()
         .map(|c| {
             json!({"name": c.name, "kind": c.kind, "cost": c.cost, "attack": c.attack, "health": c.health,
-                "keys": keys(c.keys), "tribe": c.tribe, "crew": c.crew, "token": c.token,
+                "keys": keys(c.keys), "tribe": tribes(c.tribe), "crew": c.crew, "token": c.token,
                 "text": c.text, "art": c.art})
         })
         .collect();
@@ -65,7 +99,8 @@ pub fn library() -> Value {
                 }
             }
             list.sort_by_key(|(id, _)| (lib[*id].cost, *id));
-            json!({"id": d.key, "name": d.name, "blurb": d.blurb, "power": d.power, "cards": list})
+            json!({"id": d.key, "name": d.name, "hero": import::hero(d.class), "blurb": d.blurb,
+                "power": d.power, "cards": list})
         })
         .collect();
     json!({"cards": cards, "decks": decks})
@@ -74,6 +109,14 @@ pub fn library() -> Value {
 fn keys(keys: Keys) -> Vec<String> {
     let names = keys.iter_names();
     names.map(|(name, _)| name.to_ascii_lowercase()).collect()
+}
+
+fn tribes(t: Tribes) -> Option<String> {
+    let names: Vec<_> = t
+        .iter_names()
+        .map(|(name, _)| name.to_ascii_lowercase())
+        .collect();
+    (!names.is_empty()).then(|| names.join(" and "))
 }
 
 /// Name an action by what it does on this position. Moves that come to the
@@ -104,16 +147,16 @@ fn detail(g: &Duel, action: Action) -> Value {
     };
     match action {
         Action::Keep(mask) => json!({"type": "keep", "mask": mask}),
-        Action::Play(i, to) => {
+        Action::Play(i, to, at) => {
             let card = me.hand[usize::from(i)].def;
-            json!({"type": "play", "hand": i, "card": card, "to": target(to)})
+            json!({"type": "play", "hand": i, "card": card, "to": target(to), "at": at})
         }
-        Action::Attack(uid, to) => {
-            json!({"type": "attack", "from": target(Some(Who::Unit(uid))), "to": target(Some(to))})
+        Action::Attack(from, to) => {
+            json!({"type": "attack", "from": target(Some(from)), "to": target(Some(to))})
         }
         Action::Power(to) => json!({"type": "power", "card": me.power, "to": target(to)}),
         Action::Pick(i) => match &g.offer {
-            Offer::Cards(cards, _) => {
+            Offer::Cards(cards, _) | Offer::Deck(cards) => {
                 json!({"type": "pick", "index": i, "card": cards[usize::from(i)]})
             }
             Offer::Modes(modes, _) => {
@@ -121,14 +164,39 @@ fn detail(g: &Duel, action: Action) -> Value {
                 let text = super::text::option(g.lib, mode);
                 json!({"type": "pick", "index": i, "mode": mode.name, "text": text})
             }
+            Offer::Aims(aims, ..) => {
+                json!({"type": "pick", "index": i, "to": target(Some(aims[usize::from(i)]))})
+            }
             Offer::None => json!({"type": "pick", "index": i}),
         },
         Action::End => json!({"type": "end"}),
     }
 }
 
-fn public(event: Event) -> Event {
+/// Secrets stay face down until they show themselves.
+fn concealed(g: &Duel, action: Action) -> bool {
+    match action {
+        _ if g.side != CRAB => false,
+        Action::Pick(_) | Action::Keep(_) => true,
+        Action::Play(i, ..) => {
+            let card = g.player(CRAB).hand[usize::from(i)].def;
+            g.lib[card].trap.is_some()
+        }
+        _ => false,
+    }
+}
+
+fn public(lib: &Library, event: Event) -> Event {
     match event {
+        Event::Play {
+            seat: CRAB,
+            card: Some(card),
+            target,
+        } if lib[card].trap.is_some() => Event::Play {
+            seat: CRAB,
+            card: None,
+            target,
+        },
         Event::Draw { seat: CRAB, .. } => Event::Draw {
             seat: CRAB,
             card: None,
@@ -148,14 +216,35 @@ fn public(event: Event) -> Event {
 
 impl Match {
     pub fn new(setup: Setup) -> Result<Self> {
-        let lib = Library::standard();
-        ensure!(
-            setup.decks.iter().all(|&i| i < lib.decks.len()),
-            "Choose a deck from the list"
-        );
+        Self::start(Library::standard(), None, setup)
+    }
+
+    /// A match with real cards.
+    pub fn with(file: &'static Imported, setup: Setup) -> Result<Self> {
+        Self::start(&file.library, Some(file), setup)
+    }
+
+    fn start(lib: &'static Library, file: Option<&Imported>, setup: Setup) -> Result<Self> {
+        let mut decks = vec![];
+        for choice in &setup.decks {
+            decks.push(match choice {
+                Choice::Listed(i) => {
+                    let deck = lib.decks.get(*i).context("Choose a deck from the list")?;
+                    (Some(*i), deck.clone())
+                }
+                Choice::Own { name, hero, cards } => {
+                    let file = file.context("Load a card file first")?;
+                    (None, file.deck(name, hero, cards)?)
+                }
+            });
+        }
         let first = (setup.seed & 1) as u8;
         let mut game = Self {
-            g: Duel::new(lib, setup.decks, first, setup.seed),
+            g: Duel::with(lib, [&decks[0].1, &decks[1].1], first, setup.seed),
+            decks: [0, 1].map(|i: usize| {
+                let (index, deck) = &decks[i];
+                json!({"index": index, "name": deck.name, "hero": import::hero(deck.class)})
+            }),
             seed: setup.seed,
             steps: vec![],
             search: None,
@@ -182,8 +271,9 @@ impl Match {
                 .enumerate()
                 .map(|(slot, u)| {
                     json!({"id": Who::Unit(u.uid), "card": u.def, "attack": g.power(seat, slot),
-                        "health": u.health, "max": u.max, "keys": keys(u.keys), "frozen": u.frozen,
-                        "silent": u.silent, "asleep": u.fresh && !u.keys.intersects(Keys::RUSH | Keys::CHARGE)})
+                        "health": u.health, "max": u.max, "keys": keys(u.abilities()), "frozen": u.frozen,
+                        "silent": u.silent, "asleep": u.fresh && !u.has(Keys::RUSH | Keys::CHARGE),
+                        "charms": u.charms.iter().map(|&id| &g.lib[id].name).collect::<Vec<_>>()})
                 })
                 .collect();
             let hand: Vec<_> = p
@@ -191,10 +281,21 @@ impl Match {
                 .iter()
                 .map(|c| {
                     let seen = seat == YOU || c.origin == Origin::Known;
-                    seen.then(|| json!({"card": c.def, "cost": g.cost(seat, c.def)}))
+                    seen.then(|| json!({"card": c.def, "cost": g.price(seat, c)}))
                 })
                 .collect();
-            json!({"deck": p.deck_index, "health": p.health, "armor": p.armor, "mana": p.mana,
+            let secrets: Vec<_> = p
+                .secrets
+                .iter()
+                .map(|c| (seat == YOU).then_some(c.def))
+                .collect();
+            let weapon = p.armed().then(|| {
+                json!({"card": p.weapon.def, "attack": p.weapon.attack + p.edge,
+                    "durability": p.weapon.durability})
+            });
+            json!({"attack": g.swing(seat), "weapon": weapon, "frozen": p.frozen, "immune": p.immune,
+                "secrets": secrets, "locked": p.locked, "owed": p.owed, "deck": self.decks[usize::from(seat)]["index"],
+                "name": self.decks[usize::from(seat)]["name"], "hero": self.decks[usize::from(seat)]["hero"], "health": p.health, "armor": p.armor, "mana": p.mana,
                 "crystals": p.crystals, "power": p.power, "powered": p.powered, "left": p.deck.len(),
                 "fatigue": p.fatigue, "board": board, "hand": hand})
         };
@@ -227,7 +328,7 @@ impl Match {
         let legal = self.legal();
         let action = *legal.get(index).context("That move is not available")?;
         let shown = describe(&self.g, action);
-        let secret = self.g.side == CRAB && matches!(action, Action::Pick(_) | Action::Keep(_));
+        let secret = concealed(&self.g, action);
         self.steps.push(Step {
             before: self.g,
             action,
@@ -235,7 +336,7 @@ impl Match {
         self.search = None;
         let mut events: Vec<Event> = vec![];
         self.g.apply(action, &mut events);
-        let events: Vec<_> = events.into_iter().map(public).collect();
+        let events: Vec<_> = events.into_iter().map(|e| public(self.g.lib, e)).collect();
         Ok(
             json!({"seat": self.steps.last().map(|s| s.before.side), "index": index,
             "action": if secret { Value::Null } else { shown }, "events": events, "view": self.view()}),
@@ -410,7 +511,7 @@ mod tests {
     #[test]
     fn a_saved_match_resumes_exactly() -> Result<()> {
         let setup = |moves| Setup {
-            decks: [3, 1],
+            decks: [Choice::Listed(3), Choice::Listed(1)],
             seed: 77,
             moves,
         };
@@ -433,7 +534,7 @@ mod tests {
     #[test]
     fn a_ranking_gives_every_move_the_same_chance() -> Result<()> {
         let mut game = Match::new(Setup {
-            decks: [1, 2],
+            decks: [Choice::Listed(1), Choice::Listed(2)],
             seed: 8,
             moves: vec![],
         })?;
@@ -466,7 +567,7 @@ mod tests {
     #[test]
     fn a_decision_ranks_alike_before_and_after_it_is_made() -> Result<()> {
         let mut game = Match::new(Setup {
-            decks: [0, 3],
+            decks: [Choice::Listed(0), Choice::Listed(3)],
             seed: 5,
             moves: vec![],
         })?;
@@ -497,7 +598,7 @@ mod tests {
     fn nothing_about_the_other_hand_reaches_the_page() -> Result<()> {
         for seed in 0..12 {
             let mut game = Match::new(Setup {
-                decks: [0, 1],
+                decks: [Choice::Listed(0), Choice::Listed(1)],
                 seed,
                 moves: vec![],
             })?;
@@ -520,6 +621,53 @@ mod tests {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// Weapons, secrets and custom decks, from a file to the end of a match.
+    #[test]
+    fn real_cards_play_a_whole_match_without_showing_secrets() -> Result<()> {
+        let file = import::import(include_str!("sample.json"))?;
+        let file: &'static Imported = Box::leak(Box::new(file));
+        let deck = |ids: [&str; 5]| Choice::Own {
+            name: "Mine".into(),
+            hero: "HUNTER".into(),
+            cards: ids.repeat(5).into_iter().map(String::from).collect(),
+        };
+        let setup = Setup {
+            decks: [
+                deck(["S2", "S3", "S4", "S7", "S10"]),
+                deck(["S1", "S6", "S6", "S6", "S8"]),
+            ],
+            seed: 4,
+            moves: vec![],
+        };
+        let mut game = Match::with(file, setup)?;
+        assert_eq!(game.view()["you"]["hero"], "HUNTER");
+        let trap = json!(file.reports["S6"].id);
+        let mut hidden = 0;
+        while let Some(seat) = game.g.actor() {
+            let step = if seat == YOU {
+                game.think(30)?;
+                let best = game.search.as_ref().and_then(Search::best);
+                let index = game.legal().iter().position(|&a| Some(a) == best);
+                game.act(index.unwrap())?
+            } else {
+                game.think(30)?;
+                game.respond()?
+            };
+            for secret in step["view"]["crab"]["secrets"].as_array().unwrap() {
+                assert_eq!(*secret, Value::Null);
+                hidden += 1;
+            }
+            for event in step["events"].as_array().unwrap() {
+                assert!(event["event"] != "play" || event["card"] != trap);
+            }
+            if seat == CRAB {
+                assert_ne!(step["action"]["card"], trap);
+            }
+        }
+        assert!(hidden > 0, "No secret was ever laid");
         Ok(())
     }
 }
