@@ -320,6 +320,8 @@ try {
   await page.locator(".source a").click();
   await fits();
 
+  // Chrome asks for the tab icon again after a link within the page.
+  await page.waitForTimeout(1000);
   await context.unrouteAll({ behavior: "wait" });
   await context.setOffline(true);
   context.on("request", (request) => {
