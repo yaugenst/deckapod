@@ -13,13 +13,13 @@ target/release/deckapod import 260263 data/cards.collectible.json > data/pool.js
 target/release/deckapod info --pool data/pool.json --decks data/decks.json
 ```
 
-The archive has `schema`, `build` and `cards`. The importer accepts collectible minions, weapons, spells, heroes and locations, excluding hero skins. It skips noncollectible entries even in a full `cards.json`. It keeps IDs, numerical fields, classes, races, mechanical tags and resource information. It drops display names, card text and media references. With a raw file the browser holds a separate name lookup for the tab.
+The archive has `schema`, `build` and `cards`. The importer accepts collectible minions, weapons, spells, heroes and locations, excluding hero skins. It skips noncollectible entries even in a full `cards.json`. It keeps IDs, numerical fields, classes, races, mechanical tags and resource information. It drops display names, card text and media references. With a raw file the browser also keeps the names and texts for its own screens, and turns [simple texts](docs/cardtext.js) into effect profiles. The CLI never sees card text, so supply profiles there.
 
-A build number is a label supplied by the caller. The source array does not establish that it came from that build. Check the URL yourself. The unfiltered import spans sets.
+A build number is a label supplied by the caller. The source array does not establish that it came from that build. Check the URL yourself. The browser does not ask for one. The unfiltered import spans sets.
 
 ## Decks and profiles
 
-In the browser, enter the two lists or enable **Use a deck and profile JSON file**. The second option takes exactly the same file as `--decks`. Here is a deliberately small example with placeholder IDs. Replace them with IDs present in your pool. Repeat an ID for each copy.
+In the browser, paste a deck code or a list, or search for cards by name. **Load a deck file** takes exactly the same file as `--decks`. Its profiles win over the ones read from card text. Here is a deliberately small example with placeholder IDs. Replace them with IDs present in your pool. Repeat an ID for each copy.
 
 ```json
 {
@@ -44,7 +44,7 @@ In the browser, enter the two lists or enable **Use a deck and profile JSON file
 }
 ```
 
-Use realistic full lists for comparisons. The browser's text editor requires eight or more entries per side to leave room for opening replacements. The decks it offers as a starting point are examples generated from eligible simple minions in your file. Format legality, copy limits and rotation are up to you.
+Use realistic full lists for comparisons. The browser requires eight or more cards per side to leave room for opening replacements. The decks it offers as a starting point are picked from cards in your file whose text plays. Format legality, copy limits and rotation are up to you.
 
 Only `us` and a nonempty `opponents` list are required. Optional inputs serve different purposes.
 
@@ -58,7 +58,7 @@ Only `us` and a nonempty `opponents` list are required. Optional inputs serve di
 
 If a source omits generation flags, a profile can supply `"poolTags":{"DONT_PICK_FROM_SUBSETS":1}` to exclude that card from ordinary generation or `"poolTags":{"OLD_GOD":1}` to place it in the corresponding special pool. When specified, this object replaces both flags for that ID.
 
-The [effect fields](src/catalog.rs) and [resolver](src/engine/profiles.rs) include damage, healing, draw, buffs, summoned bodies and delayed or triggered effects. `base` describes a body and keywords, `direct` a modeled effect, `estimate` an approximation, and `omitted` an unsupported effect. The historical benchmark also uses `chef` for custom logic. A grade is an author's annotation. It is not proof of correctness.
+The [effect fields](src/catalog.rs) and [resolver](src/engine/profiles.rs) include damage, healing, draw, buffs, summoned bodies and delayed or triggered effects. `base` describes a body and keywords, `direct` a modeled effect, `estimate` an approximation, and `omitted` an unsupported effect. The historical benchmark also uses `chef` for custom logic. A grade is an author's annotation. It is not proof of correctness. `"aim":"any"` or `"aim":"minion"` lets a line name the target of a damage, freeze, silence or removal effect. Without a named target the engine picks one.
 
 ## Compare strategies
 
@@ -82,8 +82,15 @@ echo '{"vs":"Warrior","turn":4,"mana":4,"next":4,"self":22,"life":18,"n":3,"mine
 * `hand`, `mine` and `theirs` give your cards and the two boards in order. Prefer IDs. Use `3/2t` for a 3/2 with Taunt or `2/1x` for a spent 2/1. `ID@3/2t` supplies displayed stats and flags for a named unit.
 * `used` removes your previously spent cards. Leave out your current hand and board. Prefix a generated card with `+` to keep it from consuming a starting copy.
 * `seen` records enemy cards known to have come from their deck, including identifiable board cards. `cues` describes membership evidence without spending a copy. `watch` asks for probabilities of holding specific cards now and after drawing.
-* `lines` is optional. The engine can propose first actions. For an explicit line, slots are one-based in the original position. `1 4 combat` plays the original first and fourth cards and then attacks. `a1>2` attacks the second opposing unit with your first. Target `0` means the enemy hero. `power` uses the hero power and `h>0` attacks with your hero. Finish with `end`, `combat` or `auto`. A missing ending uses automatic play.
+* `lines` is optional. The engine can propose first actions. For an explicit line, slots are one-based in the original position. `1 4 combat` plays the original first and fourth cards and then attacks. `a1>2` attacks the second opposing unit with your first. Target `0` means the enemy hero. `power` uses the hero power and `h>0` attacks with your hero. `p1>0` attacks the enemy hero with the minion that the same line played from the first card. Finish with `end`, `combat` or `auto`. A missing ending uses automatic play. A step that turns out illegal in some deal stops the run, unless `lenient` skips it.
 * `horizon` counts reply rounds. Zero stops after the proposed turn. Each round adds an opponent turn and a following friendly turn. `style` and `opponent` control follow-up policies.
+
+Two more requests serve a table that a person plays on. Both take the same `--pool` and `--decks`.
+
+* `{"scenario":true,"seed":7}` plays a game between the lists up to one of your turns and returns it as a `position` for the request above. `turn` picks the turn. Boards where the first move matters are preferred.
+* A position with `"explore":true` returns the table after the steps of its first line, with everything that can still act and its legal targets. It follows the first sampled deal and does not compare anything.
+
+With `"frames":true` a trace also holds the full table after every step.
 
 To inspect opponent weights without playing, omit `turn` and send `vs`, any `seen` or `cues` and optionally `watch` and `n`. A three- or four-card `offer` also produces opening keep slots. Inference models observed copies as uniform draws. An opponent choosing when to play those cards can bias that estimate. If no exact list matches, inspect the warnings.
 

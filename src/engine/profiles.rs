@@ -10,6 +10,7 @@ impl<'a> World<'a> {
         k: CardId,
         src: Option<UnitId>,
         e: &'a Effect,
+        aim: Option<Character>,
     ) {
         match self.cat[k].profile.grade {
             Grade::Estimate => self.gap(k, Fidelity::Estimated),
@@ -19,7 +20,7 @@ impl<'a> World<'a> {
             }
             _ => (),
         }
-        self.effect(s, k, src, e, false);
+        self.effect(s, k, src, e, aim, false);
     }
 
     fn number(&mut self, x: f64) -> u16 {
@@ -55,6 +56,8 @@ impl<'a> World<'a> {
         k: CardId,
         src: Option<UnitId>,
         e: &'a Effect,
+        // The target a player picked. Without one the engine chooses.
+        aim: Option<Character>,
         delayed: bool,
     ) {
         if e.delay > 0 && !delayed {
@@ -119,10 +122,17 @@ impl<'a> World<'a> {
             if n == 0 {
                 continue;
             }
+            if let (2, Some(Character::Hero(who))) = (i, aim) {
+                self[who].frozen = true;
+                continue;
+            }
             let mut candidates: Vec<_> = self[t]
                 .board
                 .iter_mut()
-                .filter(|u| u.visible() && !(spell && u.has(Tags::ELUSIVE)))
+                .filter(|u| match aim {
+                    Some(aim) => aim == Character::Minion(u.id),
+                    None => u.visible() && !(spell && u.has(Tags::ELUSIVE)),
+                })
                 .collect();
             candidates.sort_by_key(|u| -u.threat());
             for u in candidates.into_iter().take(usize::from(n)) {
@@ -151,6 +161,10 @@ impl<'a> World<'a> {
         for (x, face) in [(e.hit, false), (e.damage, true)] {
             let n = self.number(x);
             if n == 0 {
+                continue;
+            }
+            if let Some(aim) = aim {
+                self.deal(s, aim, Damage(n), tags);
                 continue;
             }
             let enemy = &self[t];
@@ -223,7 +237,7 @@ impl<'a> World<'a> {
             h.card.cost.0 = h.card.cost.0.saturating_sub(discount);
         }
         if let Some(extra) = e.extra.as_deref() {
-            self.effect(s, k, src, extra, false);
+            self.effect(s, k, src, extra, None, false);
         }
     }
 }

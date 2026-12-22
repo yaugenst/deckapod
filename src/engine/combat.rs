@@ -186,7 +186,7 @@ impl World<'_> {
                 }
             }
         } else if let Some(e) = def.profile.effect.death.as_deref() {
-            self.resolve_profile(s, w.def, None, e);
+            self.resolve_profile(s, w.def, None, e, None);
         }
     }
 
@@ -307,7 +307,7 @@ impl World<'_> {
             }
             _ => {
                 if let Some(e) = cat[k].profile.effect.death.as_deref() {
-                    self.resolve_profile(s, k, None, e);
+                    self.resolve_profile(s, k, None, e, None);
                 } else if cat[k].deathrattle {
                     // A summoned or observed body may never have gone through play.
                     self.gap(k, Fidelity::Omitted);

@@ -12,6 +12,7 @@ mod request;
 pub mod search;
 mod selfplay;
 mod study;
+mod table;
 pub use study::Study;
 pub mod classic;
 pub mod duel;

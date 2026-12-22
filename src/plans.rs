@@ -1,9 +1,10 @@
 //! A saved sequence refers to the slots in the original public position.
 //! Only the continuation policy can use a subsequent draw or summon.
 use crate::{
+    catalog::Kind,
     engine::World,
     policy::{Style, choose},
-    state::{Action, Character, Outcome},
+    state::{Action, Character, HandId, Outcome, UnitId},
     view::View,
 };
 use anyhow::{Context, Result, anyhow, bail, ensure};
@@ -15,10 +16,19 @@ enum Tail {
     End,
 }
 
+#[derive(Clone, Copy, Debug)]
+enum Step {
+    Act(Action),
+    /// An attack by the minion played from this hand card earlier in the line.
+    Follow(HandId, Character),
+}
+
 #[derive(Debug)]
 pub(crate) struct Plan {
     pub label: String,
-    steps: Vec<Action>,
+    /// Skip a step that a deal made impossible instead of failing.
+    pub lenient: bool,
+    steps: Vec<Step>,
     tail: Tail,
 }
 
@@ -33,9 +43,9 @@ fn original<'a, T>(items: &'a [T], slot: &str) -> Result<&'a T> {
         .with_context(|| format!("Original slot {slot} is absent"))
 }
 
-fn step(view: View<'_>, token: &str) -> Result<(Action, String)> {
+fn step(view: View<'_>, earlier: &[Step], token: &str) -> Result<(Step, String)> {
     if token == "power" {
-        return Ok((Action::Power, "Hero power".into()));
+        return Ok((Step::Act(Action::Power), "Hero power".into()));
     }
     let (actor, target, suffix) = match token.split_once('>') {
         None => (token, None, String::new()),
@@ -49,6 +59,21 @@ fn step(view: View<'_>, token: &str) -> Result<(Action, String)> {
             )
         }
     };
+    if let Some(slot) = actor.strip_prefix('p').filter(|_| target.is_some()) {
+        let held = original(view.hand, slot)?;
+        let def = &view.cat[held.card.def];
+        ensure!(
+            def.kind == Kind::Minion
+                && earlier
+                    .iter()
+                    .any(|s| matches!(s, Step::Act(Action::Play(id, _)) if *id == held.id)),
+            "Play hand card #{slot} before attacking with it"
+        );
+        return Ok((
+            Step::Follow(held.id, target.unwrap()),
+            format!("{} (from hand #{slot}){suffix}", def.name),
+        ));
+    }
     let (from, name) = if actor == "h" {
         (view.hero(), "Hero".into())
     } else if let Some(slot) = actor.strip_prefix('a') {
@@ -58,12 +83,15 @@ fn step(view: View<'_>, token: &str) -> Result<(Action, String)> {
         let held = original(view.hand, actor)?;
         let name = &view.cat[held.card.def].name;
         return Ok((
-            Action::Play(held.id, target),
+            Step::Act(Action::Play(held.id, target)),
             format!("{name} (hand #{actor}){suffix}"),
         ));
     };
     let to = target.context("Attacks need a destination, e.g. h>0 or a1>2")?;
-    Ok((Action::Attack(from, to), format!("{name}{suffix}")))
+    Ok((
+        Step::Act(Action::Attack(from, to)),
+        format!("{name}{suffix}"),
+    ))
 }
 
 pub(crate) fn parse(view: View<'_>, line: &str) -> Result<Plan> {
@@ -85,16 +113,17 @@ pub(crate) fn parse(view: View<'_>, line: &str) -> Result<Plan> {
             labels.push(label.into());
             break;
         }
-        let (action, label) = step(view, token)?;
+        let (next, label) = step(view, &steps, token)?;
         // A later action can become legal through an earlier one.
-        if steps.is_empty() {
+        if let (true, Step::Act(action)) = (steps.is_empty(), next) {
             view.validate(action)?;
         }
-        steps.push(action);
+        steps.push(next);
         labels.push(label);
     }
     Ok(Plan {
         label: labels.join(", "),
+        lenient: false,
         steps,
         tail,
     })
@@ -142,7 +171,14 @@ pub(crate) fn propose(view: View<'_>) -> Vec<String> {
             continue;
         }
         let legal = |target| view.validate(Action::Play(h.id, target)).is_ok();
-        offer((i + 1).to_string(), legal(None), &|t| legal(Some(t)));
+        // Name the target of an aimed card wherever there is one to name.
+        let aimed = view.cat[h.card.def].profile.aim.is_some()
+            && (view.enemy.board.iter().map(|u| Character::Minion(u.id)))
+                .chain([view.face()])
+                .any(|t| legal(Some(t)));
+        offer((i + 1).to_string(), legal(None) && !aimed, &|t| {
+            legal(Some(t))
+        });
     }
     for (i, u) in view.me.board.iter().enumerate() {
         offer(format!("a{}", i + 1), false, &|t| {
@@ -154,15 +190,47 @@ pub(crate) fn propose(view: View<'_>) -> Vec<String> {
     lines
 }
 
-pub(crate) fn play(w: &mut World<'_>, plan: &Plan, style: Style) -> Result<()> {
-    for &action in &plan.steps {
+/// Take the written steps and return the units that were played on the way.
+pub(crate) fn steps(w: &mut World<'_>, plan: &Plan) -> Result<Vec<(HandId, UnitId)>> {
+    let mut played = vec![];
+    for &step in &plan.steps {
         if w.outcome != Outcome::Open {
-            return Ok(());
+            break;
         }
+        let action = match step {
+            Step::Act(action) => Some(action),
+            Step::Follow(card, to) => played
+                .iter()
+                .find(|(id, _)| *id == card)
+                .map(|&(_, unit)| Action::Attack(Character::Minion(unit), to)),
+        };
+        let before: Vec<_> = w[w.side].board.iter().map(|u| u.id).collect();
+        let card = match action {
+            Some(Action::Play(id, _)) => w.view().hand.iter().find(|h| h.id == id).copied(),
+            _ => None,
+        };
         // Never attach resolver errors that could describe a sampled state.
-        w.apply(action)
-            .map_err(|_| anyhow!("Sequence became illegal. Shorten it or use auto."))?;
+        let legal = action.is_some_and(|action| w.apply(action).is_ok());
+        ensure!(
+            legal || plan.lenient,
+            "Sequence became illegal. Shorten it or use auto."
+        );
+        // A played minion takes the first new identity, ahead of any copies.
+        if let (true, Some(card)) = (legal, card)
+            && let Some(unit) = w[w.side]
+                .board
+                .iter()
+                .filter(|u| u.card.def == card.card.def && !before.contains(&u.id))
+                .min_by_key(|u| u.id.0)
+        {
+            played.push((card.id, unit.id));
+        }
     }
+    Ok(played)
+}
+
+pub(crate) fn play(w: &mut World<'_>, plan: &Plan, style: Style) -> Result<()> {
+    steps(w, plan)?;
     if w.outcome != Outcome::Open {
         return Ok(());
     }
@@ -317,6 +385,70 @@ mod tests {
             assert_eq!(w.players[0].hand.len(), 8);
             Ok(())
         })
+    }
+
+    #[test]
+    fn a_minion_can_attack_after_its_line_plays_it() -> Result<()> {
+        scenario(|w| {
+            let body = Card::token(w.cat, 3, 3, Tags::CHARGE);
+            w.receive(Us, body);
+            w.receive(Us, Card::printed(w.cat, w.cat.resolve("TIME_702")?));
+            for line in ["p1>0 end", "2>0 p2>0 end", "1 p3>0 end"] {
+                assert!(parse(w.view(), line).is_err(), "{line}");
+            }
+            let mut plan = parse(w.view(), "1 p1>0 p1>0 end")?;
+            let error = play(&mut w.clone(), &plan, Style::Balanced).unwrap_err();
+            assert!(error.to_string().contains("illegal"));
+            plan.lenient = true;
+            play(w, &plan, Style::Balanced)?;
+            assert_eq!((w[Them].hp, w.side), (Health(27), Them));
+            Ok(())
+        })
+    }
+
+    #[test]
+    fn an_aimed_card_names_its_targets_and_hits_the_one_chosen() -> Result<()> {
+        let cards = serde_json::from_str(
+            r#"[{"type":"SPELL","id":"BOLT","cost":1},{"type":"SPELL","id":"NET","cost":1}]"#,
+        )?;
+        let profiles = serde_json::from_str(
+            r#"{"BOLT":{"grade":"estimate","aim":"any","damage":3},
+                "NET":{"grade":"estimate","aim":"minion","freeze":1}}"#,
+        )?;
+        let cat = Catalog::from_records(cards, vec![], profiles, &[])?;
+        let pools = Pools::new(&cat);
+        let mut w = World::new(&cat, &pools, [Class::Druid, Class::Warrior], 42);
+        w[Us].mana = Mana(2);
+        for key in ["BOLT", "NET"] {
+            w.receive(Us, Card::printed(&cat, cat.resolve(key)?));
+        }
+        // Left alone, the engine picks a target by itself.
+        let alone = propose(w.view());
+        assert!(alone.iter().any(|s| s == "1>0"), "{alone:?}");
+        assert!(alone.iter().any(|s| s == "2"), "{alone:?}");
+        for (health, tags) in [(3, Tags::empty()), (3, Tags::ELUSIVE), (4, Tags::empty())] {
+            w.summon(Them, Card::token(&cat, 2, health, tags));
+        }
+        let lines = propose(w.view());
+        for (line, offered) in [
+            ("1", false),
+            ("1>0", true),
+            ("1>2", false),
+            ("1>3", true),
+            ("2", false),
+            ("2>0", false),
+            ("2>3", true),
+        ] {
+            assert_eq!(lines.iter().any(|s| s == line), offered, "{line} {lines:?}");
+        }
+        let third = w[Them].board[2].id;
+        let plan = parse(w.view(), "1>1 2>3 end")?;
+        play(&mut w, &plan, Style::Balanced)?;
+        assert_eq!(w[Them].board.len(), 2);
+        assert_eq!(w[Them].hp, Health(30));
+        let frozen: Vec<_> = w[Them].board.iter().filter(|u| u.frozen).collect();
+        assert_eq!(frozen.iter().map(|u| u.id).collect::<Vec<_>>(), [third]);
+        Ok(())
     }
 
     #[test]

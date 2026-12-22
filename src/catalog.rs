@@ -184,10 +184,21 @@ pub struct Effect {
     pub extra: Option<Box<Effect>>,
 }
 
+/// Enemy targets a player may pick for the main effect of a profile.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Aim {
+    Any,
+    Minion,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Profile {
     pub grade: Grade,
+    /// The engine picks a target when none is given, as policies always do.
+    #[serde(default)]
+    pub aim: Option<Aim>,
     /// Optional generation flags for source builds that omit them.
     #[serde(rename = "poolTags")]
     pool_tags: Option<Metadata>,
@@ -201,6 +212,7 @@ impl Profile {
     fn empty(grade: Grade) -> Self {
         Self {
             grade,
+            aim: None,
             pool_tags: None,
             _note: de::IgnoredAny,
             effect: Effect {

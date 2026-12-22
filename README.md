@@ -21,7 +21,7 @@ The rest are studies of a single decision. Tick **Hide until I play**, make your
 | [Five-card draw](https://yaugenst.github.io/deckapod/#draw) | All 26 ways to discard up to three cards, including standing pat | You draw first. One opponent follows a fixed keep policy. One showdown, no betting. |
 | [Blackjack](https://yaugenst.github.io/deckapod/#blackjack) | Stand, hit once, or hit and keep drawing toward 17 or 19 | One deck, no peek. Choose the dealer's soft 17 rule. No splits, doubles, insurance or stakes. |
 | [Cribbage](https://yaugenst.github.io/deckapod/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
-| [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | Candidate plays from a position, or strategy matchups from the opening draw | Bring a local card file. Experimental rules and heuristic policies. Special effects have partial coverage. |
+| [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | A turn you build on a dealt board against the other opening moves, or two decks over whole games | Bring a local card file. Experimental rules and heuristic policies. Only simple card texts play. |
 
 ## Duel the crab
 
@@ -38,7 +38,7 @@ An unfinished match stays in your browser's storage so you can resume it. It nev
 
 ## Behind the curtain
 
-The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears a study. Exported JSON stays wherever you save it.
+The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your card file on your device and keeps a copy in the browser until you choose **Forget it**. Exported JSON stays wherever you save it.
 
 ## Run it offline
 
@@ -81,12 +81,12 @@ echo '{"game":"maumau","seed":1967,"first":"crab","moves":[]}' | target/release/
 
 ## Bring your own Hearthstone data
 
-1. Choose a **numbered** build and locale from [HearthstoneJSON](https://api.hearthstonejson.com/v1/). Save [cards.collectible.json](https://hearthstonejson.com/docs/cards.html) locally. Record the build number from the path.
-2. Open **Hearthstone** and drop your file on the page. Supply that build number. The importer also accepts `cards.json` and converted Deckapod archives.
-3. Start with the generated lists or paste one card ID per line. A prefix like `2x ` sets the copy count. With a raw file you can also use unambiguous exact names in the deck editor.
-4. Choose **Self-play** for policy matchups or **Compare lines** to edit a position. Open any result for a trace and known gaps.
+1. Save [the latest card list](https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json) from [HearthstoneJSON](https://hearthstonejson.com/docs/cards.html), or pick [another build or language](https://api.hearthstonejson.com/v1/).
+2. Open **Hearthstone** and drop the file on the page. You land on a board from a simulated game between two sample decks.
+3. Click cards, minions and targets to build your turn, then choose **See how it does**. **Watch a game** replays one of the simulated games step by step.
+4. Use **Decks** to paste a deck code or search for cards, **Edit board** to set up a position of your own and **Matchup** to run two decks against each other over whole games.
 
-The importer projects IDs, stats and mechanical attributes. It does not derive effects from rules text, check deck legality or restrict the pool to the current Standard rotation. Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
+The page reads printed card texts and plays the simple ones, such as "Deal 3 damage" or "Draw a card". A dot marks how much of each card plays. For the rest only cost, stats and keywords count, and the results name the cards whose text was skipped. Nothing checks deck legality. Keep your own data, deck lists and effect profiles outside version control. See the [study guide](STUDIES.md) for the CLI, profiles, position format and limits.
 
 ## How to read an argument with a crab
 
