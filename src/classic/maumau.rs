@@ -15,6 +15,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fmt, str::FromStr};
 
+#[cfg(not(target_arch = "wasm32"))]
+mod learn;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use learn::batch;
+
 const SEATS: [&str; 2] = ["you", "crab"];
 const YOU: usize = 0;
 const CRAB: usize = 1;

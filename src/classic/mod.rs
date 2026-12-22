@@ -5,7 +5,7 @@
 mod blackjack;
 mod cribbage;
 mod draw;
-mod maumau;
+pub(crate) mod maumau;
 
 use crate::paired::{self, Ranking, Sample};
 use anyhow::{Context, Result, bail, ensure};
