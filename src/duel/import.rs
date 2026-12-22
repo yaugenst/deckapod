@@ -260,7 +260,7 @@ mod tests {
 
     // Made-up cards in the format and wording of a real card file.
     fn sample() -> Imported {
-        import(include_str!("sample.json")).unwrap()
+        import(include_str!("../../cards/test-file.json")).unwrap()
     }
 
     #[test]

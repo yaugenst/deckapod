@@ -627,7 +627,7 @@ mod tests {
     /// Weapons, secrets and custom decks, from a file to the end of a match.
     #[test]
     fn real_cards_play_a_whole_match_without_showing_secrets() -> Result<()> {
-        let file = import::import(include_str!("sample.json"))?;
+        let file = import::import(include_str!("../../cards/test-file.json"))?;
         let file: &'static Imported = Box::leak(Box::new(file));
         let deck = |ids: [&str; 5]| Choice::Own {
             name: "Mine".into(),

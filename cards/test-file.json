@@ -1,0 +1,13 @@
+[
+  { "id": "S1", "name": "Pond Guard", "type": "MINION", "set": "ONE", "cost": 2, "attack": 1, "health": 4, "cardClass": "NEUTRAL", "text": "<b>Taunt</b>" },
+  { "id": "S2", "name": "Toad", "type": "MINION", "set": "ONE", "cost": 1, "attack": 2, "health": 1, "race": "BEAST", "races": ["BEAST"], "cardClass": "HUNTER" },
+  { "id": "S3", "name": "Marsh Cook", "type": "MINION", "set": "ONE", "cost": 3, "attack": 3, "health": 2, "cardClass": "NEUTRAL", "text": "<b>Battlecry:</b> Give a friendly\nBeast +1/+2 and <b>Taunt</b>." },
+  { "id": "S4", "name": "Reed Arrow", "type": "SPELL", "set": "ONE", "cost": 1, "cardClass": "HUNTER", "text": "Deal $3 damage to a minion. If it dies, draw a card." },
+  { "id": "S5", "name": "Mud Slide", "type": "SPELL", "set": "TWO", "cost": 4, "cardClass": "MAGE", "text": "Deal $2 damage to all enemy minions and <b>Freeze</b> them." },
+  { "id": "S6", "name": "Hollow Log", "type": "SPELL", "set": "TWO", "cost": 2, "cardClass": "HUNTER", "text": "<b>Secret:</b> When an enemy attacks your hero, summon two 1/2 Newts with <b>Taunt</b>." },
+  { "id": "S7", "name": "Fishing Spear", "type": "WEAPON", "set": "ONE", "cost": 2, "attack": 2, "durability": 3, "cardClass": "HUNTER", "text": "<b>Deathrattle:</b> Give a random friendly minion +2 Attack." },
+  { "id": "S8", "name": "Old Heron", "type": "MINION", "set": "ONE", "cost": 5, "attack": 4, "health": 4, "cardClass": "NEUTRAL", "text": "<b>Battlecry:</b> Whistle a tune. At the end of your turn, draw a card." },
+  { "id": "S9", "name": "Fog", "type": "SPELL", "set": "TWO", "cost": 1, "cardClass": "HUNTER", "text": "Nobody knows what this does." },
+  { "id": "S10", "name": "Lily Dancer", "type": "MINION", "set": "ONE", "cost": 4, "attack": 2, "health": 5, "cardClass": "NEUTRAL", "text": "<b>Choose One -</b> Restore #4 Health; or gain +3 Attack." },
+  { "id": "H1", "name": "Somebody", "type": "HERO", "set": "ONE", "health": 30, "cardClass": "HUNTER" }
+]

@@ -402,7 +402,7 @@ fn a_position_stays_small_enough_to_copy_freely() {
 /// Cards made to exercise the rules that Low Tide does not use.
 fn gauntlet() -> &'static Library {
     static SET: std::sync::OnceLock<Library> = std::sync::OnceLock::new();
-    SET.get_or_init(|| Library::parse(include_str!("gauntlet.json")).unwrap())
+    SET.get_or_init(|| Library::parse(include_str!("../../cards/test-rules.json")).unwrap())
 }
 fn arena() -> Duel {
     table_of(gauntlet(), "plain")
