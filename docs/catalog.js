@@ -16,7 +16,7 @@ export const catalog = {
   ...games,
   hearthstone: {
     title: "Hearthstone",
-    description: "Load your own card file to compare plays and run deck matchups.",
+    description: "Bring your own card file, play a turn on a real board and run deck matchups.",
     cards: ["", "", ""],
   },
 };

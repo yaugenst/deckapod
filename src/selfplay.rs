@@ -47,6 +47,8 @@ pub(crate) struct Request {
     horizon: Option<usize>,
     #[serde(default)]
     trace: bool,
+    #[serde(default)]
+    frames: bool,
     #[serde(default = "balanced")]
     opponent: Style,
     #[serde(default = "strategies")]
@@ -68,16 +70,7 @@ pub(crate) fn run(study: &Study, q: Request) -> Result<Value> {
     for (i, p) in q.strategies.iter().enumerate() {
         ensure!(!q.strategies[..i].contains(p), "Duplicate strategy");
     }
-    let lists: Vec<_> = study
-        .field
-        .variants
-        .iter()
-        .filter(|v| {
-            q.vs.is_none_or(|hero| v.hero == hero)
-                && q.family.as_ref().is_none_or(|name| name == &v.name)
-        })
-        .collect();
-    ensure!(!lists.is_empty(), "No matching opponents");
+    let lists = study.opponents(q.vs, q.family.as_deref())?;
     let mut results = Summary::new(q.strategies.iter().map(|plan| {
         let name = format!("{:?} · {:?} keep", plan.style, plan.keep);
         (
@@ -114,6 +107,7 @@ pub(crate) fn run(study: &Study, q: Request) -> Result<Value> {
             )?;
             if trace {
                 w.trace = Some(vec![]);
+                w.frames = q.frames;
             }
             for _ in 0..2 * horizon {
                 if w.outcome != Outcome::Open {
@@ -127,7 +121,7 @@ pub(crate) fn run(study: &Study, q: Request) -> Result<Value> {
                 };
                 plans::finish(&mut w, style, false)?;
             }
-            let after = trace.then(|| report::snapshot(&w));
+            let after = trace.then(|| w.snapshot());
             Ok(report::sample(w, None, after))
         },
         |row| results.add(row),

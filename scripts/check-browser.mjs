@@ -199,27 +199,65 @@ try {
     type: "MINION",
     collectible: true,
     cost: 1 + (i % 7),
-    attack: 2,
-    health: 3,
+    attack: 1 + (i % 7),
+    health: 2 + (i % 7),
   }));
-  await page.locator("#file").setInputFiles({
+  const file = {
     name: "fixture.42.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(cards)),
-  });
-  await page.locator("#inspect").click();
-  await page.locator("#decks-step button[type=submit]").click();
-  await results(3);
-  await page.locator("#position").click();
-  await page.locator("#table .lane").first().waitFor();
-  await settled();
-  await page.locator("#edit").click();
-  await page.locator("#hp").fill("77");
-  await page.locator("#edit-form button[type=submit]").click();
-  await page.locator("#table .lane", { hasText: "77" }).waitFor();
+  };
+  await page.locator("#file").setInputFiles(file);
+
+  // A file alone deals a board. Build a turn on it and compare it.
+  const table = page.locator("#table");
+  await table.locator(".arena").waitFor();
   await page.locator("#rows .winner").waitFor();
+  await settled();
+  await fits();
+  await table.locator(".hand-cards .can").first().click();
+  await table.locator(".turn-bar li").waitFor();
+  await table.locator("[data-act=submit]").click();
+  await table.locator(".verdict").waitFor();
+  assert.equal(await page.locator(".mine").count(), 1);
+  await table.locator("[data-act=again]").click();
+  await table.locator(".turn-bar").waitFor();
+
+  // Edit the board in the table's place.
+  await page.locator("#edit").click();
+  assert.equal(await table.isVisible(), false);
+  await page.locator("#hp").fill("77");
+  await page.locator("#our-side .search input").first().fill("fixture 13");
+  await page.keyboard.press("Enter");
+  await page.locator("#edit-form button[type=submit]").click();
+  await table.locator("[data-hero=us]", { hasText: "77" }).waitFor();
+  await table.locator(".units.us", { hasText: "FIXTURE_13" }).waitFor();
+  await settled();
   assert.equal(await page.locator("#error").isVisible(), false);
   await fits();
+
+  // Compare whole games, then step through one.
+  await page.locator("#selfplay").click();
+  await results(3);
+  await table.locator("[data-watch]").click();
+  const seen = await table.locator(".said").textContent();
+  await table.locator('[data-go="1"]').click();
+  assert.notEqual(await table.locator(".said").textContent(), seen);
+  await table.locator("[data-go=leave]").click();
+  await fits();
+
+  // Paste a list over a deck. An unknown card is named, not dropped in silence.
+  await page.locator("#decks").click();
+  const deck = page.locator(".deck-builder").first();
+  await deck.locator("input[type=text]").evaluate((input) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text", "2x FIXTURE_1\n2x FIXTURE_2\n4x FIXTURE_3\n1x Kraken");
+    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await page.locator("#library", { hasText: "Kraken" }).waitFor();
+  await deck.getByText("8 cards").waitFor();
+  await page.locator("#decks-step button[type=submit]").click();
+  await results(3);
 
   await page.goto(new URL("../output/Deckapod.html#draw", import.meta.url).href);
   await results(26);
@@ -229,6 +267,16 @@ try {
   await page.locator(".duel-setup .primary").click();
   await page.locator("[data-do=keep]").click();
   await page.locator(".duel[aria-busy=false] [data-do=end]").waitFor();
+
+  // The browser keeps the cards between visits until told to forget them.
+  await page.locator('#tabs [href="#hearthstone"]').click();
+  await page.locator("#file").setInputFiles(file);
+  await table.locator(".arena").waitFor();
+  await page.reload();
+  await table.locator(".arena").waitFor();
+  await page.locator("#decks").click();
+  await page.locator("#forget").click();
+  await page.locator("#file-step").waitFor();
   assert.deepEqual(failures, []);
   console.log("Browser checks passed for all four studies, the duel and the offline bundle.");
 } finally {

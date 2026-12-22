@@ -10,6 +10,101 @@ fn aura_duration(key: &str) -> Option<u8> {
     }
 }
 
+/// Cards with rules of their own in the engine. They need no effect profile.
+pub const SCRIPTED: &[&str] = &[
+    "BE_146",
+    "BE_193",
+    "BE_208",
+    "BE_283",
+    "BE_285",
+    "BE_287",
+    "BE_349",
+    "BE_572",
+    "BE_703",
+    "BE_733",
+    "BE_855",
+    "BE_861",
+    "BE_996",
+    "BE_EVENT_100",
+    "CAP_004",
+    "CATA_130",
+    "CATA_136",
+    "CATA_208",
+    "CATA_213",
+    "CATA_308",
+    "CATA_467",
+    "CATA_469",
+    "CATA_480",
+    "CATA_581",
+    "CATA_585",
+    "CORE_BT_187",
+    "CORE_CFM_790",
+    "CORE_DMF_067",
+    "CORE_EDR_004_2026",
+    "CORE_ETC_523",
+    "CORE_EX1_197",
+    "CORE_EX1_391",
+    "CORE_GIL_623",
+    "CORE_KAR_061",
+    "CORE_RLK_062",
+    "CORE_RLK_087",
+    "CORE_SCH_713",
+    "CORE_ULD_271",
+    "CORE_UNG_205",
+    "CS3_020",
+    "DINO_411",
+    "DINO_421",
+    "EDR_453",
+    "EDR_470",
+    "EDR_810",
+    "EDR_813",
+    "EDR_814",
+    "EDR_817",
+    "EDR_849",
+    "EDR_856",
+    "END_004",
+    "END_011",
+    "END_012",
+    "END_020",
+    "FIR_953",
+    "JAIL_118",
+    "JAIL_202",
+    "JAIL_430",
+    "JAIL_454",
+    "JAIL_460",
+    "JAIL_507",
+    "JAIL_513",
+    "JAIL_720",
+    "JAIL_800",
+    "JAIL_850",
+    "JAIL_860",
+    "JAIL_866",
+    "JAIL_912",
+    "JAIL_EVENT_100",
+    "RLK_503",
+    "RLK_708",
+    "RLK_720",
+    "TIME_009",
+    "TIME_009t1",
+    "TIME_009t2",
+    "TIME_019",
+    "TIME_060",
+    "TIME_618",
+    "TIME_700",
+    "TIME_701",
+    "TIME_702",
+    "TIME_715",
+    "TIME_750",
+    "TIME_875t1",
+    "TLC_246",
+    "TLC_255",
+    "TLC_436",
+    "TLC_603",
+    "TLC_EVENT_400",
+    "TLC_EVENT_402",
+    "TTN_851",
+];
+
 impl World<'_> {
     pub(super) fn play(&mut self, s: Side, c: Card, target: Option<Character>) {
         let cat = self.cat;
@@ -96,7 +191,7 @@ impl World<'_> {
         if self.cat[k].key == "TTN_851" {
             self[s.other()].tax = self[s.other()].tax.max(turns);
         } else {
-            self.resolve_profile(s, k, None, &self.cat[k].profile.effect);
+            self.resolve_profile(s, k, None, &self.cat[k].profile.effect, None);
         }
     }
 
@@ -427,7 +522,7 @@ impl World<'_> {
                 None,
                 c.tags,
             ),
-            _ => self.resolve_profile(s, k, src, &d.profile.effect),
+            _ => self.resolve_profile(s, k, src, &d.profile.effect, target),
         }
         Some(())
     }
@@ -510,7 +605,7 @@ impl World<'_> {
                 "EDR_810" => (),
                 _ => {
                     if let Some(e) = cat[k].profile.effect.end.as_deref() {
-                        self.resolve_profile(s, k, Some(u.id), e);
+                        self.resolve_profile(s, k, Some(u.id), e, None);
                     }
                 }
             }

@@ -5,6 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readCard } from "../docs/cardtext.js";
+import { readDeck } from "../docs/deckcode.js";
 import { classic, initSync, Match, project, Simulator } from "../docs/engine/deckapod.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -97,6 +99,44 @@ for (const [q, count] of [
   assert.deepEqual(web, JSON.parse(native), "duel native/WASM mismatch");
   match.free();
 }
+
+// Invented wordings. Whatever the reader does not know must stay marked, and one
+// unknown sentence must not turn the rest into a different card.
+for (const [text, cover, profile, type = "SPELL"] of [
+  ["Deal $3 damage.", "rough", { grade: "estimate", damage: 3, aim: "any" }],
+  ["Draw 2 cards.", "full", { grade: "direct", draw: 2 }],
+  [
+    "<b>Taunt</b>\n<b>Deathrattle:</b> Gain 4 Armor.",
+    "full",
+    { grade: "direct", death: { armor: 4 } },
+    "MINION",
+  ],
+  ["Teach the crab to dance.", "none"],
+  ["Deal 2 damage for every crab in the sea.", "none"],
+  ["<b>Combo:</b> Deal 2 damage.", "none"],
+]) {
+  const read = readCard({ type, text, attack: 1, health: 1 });
+  assert.deepEqual([read.cover, read.profile], [cover, profile], text);
+}
+const shelf = new Map([
+  ["Sea Star", "A"],
+  ["Old Boot", "B"],
+]);
+const lookup = {
+  find: (name) => shelf.get(name),
+  number: (n) => ({ 5: "A", 300: "B" })[n],
+  heroes: new Map([[7, "WARRIOR"]]),
+};
+// One copy of card 5 and two of card 300 for hero 7, as the game writes it.
+const code = Buffer.from([0, 1, 2, 1, 7, 1, 5, 1, 172, 2, 0, 0, 0, 0, 0, 0, 0, 0]).toString("base64");
+assert.deepEqual(readDeck(`### Boots\n# 1x (1) Sea Star\n${code}\n`, lookup), {
+  cards: ["A", "B", "B"],
+  missing: [],
+  title: "Boots",
+  hero: "WARRIOR",
+});
+assert.deepEqual(readDeck("2x (3) Sea Star\nOld Boot\nKraken", lookup).cards, ["A", "A", "B"]);
+assert.deepEqual(readDeck("Kraken", lookup).missing, ["Kraken"]);
 
 // Only temporary mechanical projections and list IDs are needed by the CLI.
 const dir = mkdtempSync(join(tmpdir(), "deckapod-"));

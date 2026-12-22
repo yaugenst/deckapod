@@ -17,6 +17,7 @@
     <link rel="icon" href="./deckapod.png">
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./duel/duel.css">
+    <link rel="stylesheet" href="./hearthstone.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body>
@@ -52,10 +53,10 @@
           </div>
           <div class="actions" id="hand-actions">
             <div class="switch" hidden id="custom-modes">
-              <button type="button" id="position">Compare lines</button
-              ><button type="button" id="selfplay">Self-play</button>
+              <button type="button" id="position">Play a turn</button
+              ><button type="button" id="selfplay">Matchup</button>
             </div>
-            <button type="button" class="link" id="import" data-icon="upload" hidden>Change cards</button>
+            <button type="button" class="link" id="decks" data-icon="cards" hidden>Decks</button>
             <button type="button" class="link" id="edit" aria-expanded="false">Set hand</button>
             <button type="button" class="btn" id="reset">Deal again</button>
           </div>
@@ -65,90 +66,78 @@
         <div class="setup" id="library" hidden>
           <div class="panel">
             <h2 id="setup-title" tabindex="-1">Bring your own cards</h2>
-            <form id="file-step">
+            <div id="file-step">
               <p>
-                Compare plays from a board position, or run two decks against each other. Your file is read in
-                this tab and forgotten when you reload.
+                Drop a card file and you land on a board with two sample decks. You can swap in your own decks
+                at any time.
               </p>
               <label id="drop"
                 ><span data-icon="upload"></span
-                ><strong id="filename">Choose a JSON file or drop it here</strong>
-                <span>cards.collectible.json, cards.json or an archive</span>
-                <input type="file" id="file" accept=".json,application/json" aria-label="Card database">
+                ><strong id="filename">Drop your card file here, or choose it</strong>
+                <span>cards.collectible.json from HearthstoneJSON</span>
+                <input type="file" id="file" accept=".json,application/json" aria-label="Card file">
               </label>
-              <label
-                >Build number
-                <input
-                  id="build"
-                  type="number"
-                  min="1"
-                  max="4294967295"
-                  placeholder="From the download URL"
-                ></label
-              >
-              <p class="note">A converted archive already contains its build number.</p>
+              <p class="note">
+                The file is read on this device and never sent anywhere. This browser keeps a copy so you
+                don’t have to choose it again. You can remove it under Decks.
+              </p>
               <div class="form-actions">
                 <button type="button" class="link" data-cancel hidden>Cancel</button>
-                <span></span>
-                <button type="submit" class="primary" id="inspect">Read file</button>
               </div>
-            </form>
+            </div>
             <form id="decks-step" hidden>
-              <p class="file-status" id="status"></p>
-              <p id="list-help">
-                Try these sample decks or paste your own. Use one card ID or exact name per line, optionally
-                prefixed with a count such as <code>2x</code>. Use at least eight cards per deck.
+              <p class="file-status">
+                <span id="status"></span>
+                <span class="actions"
+                  ><button type="button" class="link" id="change-file">Change file</button
+                  ><button type="button" class="link" id="forget">Forget it</button></span
+                >
               </p>
-              <div class="pair" id="lists">
-                <div>
-                  <label>Your class<select id="us"></select></label
-                  ><label>Your cards<textarea id="our-list" rows="9" spellcheck="false"></textarea></label>
-                </div>
-                <div>
-                  <label>Opponent class<select id="them"></select></label
-                  ><label
-                    >Opponent cards<textarea id="their-list" rows="9" spellcheck="false"></textarea></label
-                  >
-                </div>
-              </div>
-              <label class="inline"
-                ><input type="checkbox" id="advanced"> Use a deck and profile JSON file</label
-              >
-              <label hidden id="list-file-label"
-                >Deck definitions<input type="file" id="list-file" accept=".json,application/json"></label
-              >
-              <p class="note">
-                Sample decks use simple minions from this file. Format legality is unchecked. Imported stats
-                and keywords can work even when special effects are missing.
+              <p class="file-status" id="more-lists" hidden></p>
+              <div class="pair" id="lists"></div>
+              <p class="note legend-covers">
+                <span><i class="cover full"></i>Plays as printed</span>
+                <span><i class="cover rough"></i>Plays roughly</span>
+                <span><i class="cover none"></i>Only its stats and keywords count</span>
               </p>
               <div class="form-actions">
+                <label class="link file-link"
+                  >Load a deck file<input
+                    type="file"
+                    id="list-file"
+                    accept=".json,application/json"
+                    aria-label="Deck file"
+                  ></label
+                >
                 <span class="actions">
                   <button type="button" class="link" data-cancel hidden>Cancel</button>
-                  <button type="button" class="link" id="back">Change file</button>
+                  <button type="submit" class="primary">Play with these decks</button>
                 </span>
-                <button type="submit" class="primary">Use decks</button>
               </div>
             </form>
             <p class="error" id="file-error" role="alert" hidden></p>
           </div>
           <aside>
-            <h2>Getting started</h2>
+            <h2>Where to get the file</h2>
             <ol>
               <li>
-                Pick a numbered build and a language from
+                Open
+                <a
+                  href="https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >the latest card list</a
+                >
+                and save it, or pick
                 <a href="https://api.hearthstonejson.com/v1/" target="_blank" rel="noopener noreferrer"
-                  >HearthstoneJSON</a
+                  >another build or language</a
                 >.
               </li>
-              <li>Save <code>cards.collectible.json</code> and note the build number in the URL.</li>
-              <li>Load the file here. Try the sample decks or enter your own lists.</li>
+              <li>Drop the saved file here.</li>
             </ol>
             <p class="rule">
-              This experimental model uses stats, keywords and selected effects. It does not enforce format
-              legality or cover every card.
-              <a href="https://hearthstonejson.com/docs/cards.html" target="_blank" rel="noopener noreferrer"
-                >File format</a
-              >
+              The simulator plays stats, keywords and simple card texts. It marks every card whose text it
+              leaves out.
             </p>
           </aside>
         </div>
@@ -172,76 +161,54 @@
               </div>
             </section>
             <section class="panel" id="editor" aria-labelledby="editor-title" hidden>
-              <h2 id="editor-title" tabindex="-1">Edit position</h2>
+              <h2 id="editor-title" tabindex="-1">Edit the board</h2>
               <form id="edit-form">
-                <p>
-                  Use the visible position and your own hand. The simulator samples the hidden cards. Board
-                  and hand slots start at 1.
-                </p>
-                <label>Opponent class<select id="vs"></select></label>
-                <div class="pair">
-                  <label>Your health<input type="number" id="hp" min="1" max="1000" required></label
-                  ><label>Opponent health<input type="number" id="foe-hp" min="1" max="1000" required></label>
+                <div class="numbers">
+                  <label>Turn<input type="number" id="turn" min="1" max="100" required></label>
+                  <label>Your mana<input type="number" id="mana" min="0" max="15" required></label>
                 </div>
-                <div class="pair">
-                  <label>Turn<input type="number" id="turn" min="1" max="100" required></label
-                  ><label>Available mana<input type="number" id="mana" min="0" max="15" required></label>
+                <h3>Opponent</h3>
+                <div class="numbers">
+                  <label>Class<select id="vs"></select></label>
+                  <label>Health<input type="number" id="foe-hp" min="1" max="1000" required></label>
+                  <label>Armor<input type="number" id="foe-armor" min="0" max="1000" required></label>
+                  <label>Cards in hand<input type="number" id="foe-hand" min="0" max="10" required></label>
+                  <label>Mana next turn<input type="number" id="foe-next" min="1" max="15" required></label>
                 </div>
-                <div class="pair">
-                  <label
-                    >Cards in opposing hand<input
-                      type="number"
-                      id="foe-hand"
-                      min="0"
-                      max="10"
-                      required
-                    ></label
-                  ><label
-                    >Opponent’s next mana<input type="number" id="foe-next" min="1" max="15" required></label
-                  >
+                <div id="their-side"></div>
+                <h3>You</h3>
+                <div class="numbers">
+                  <label>Health<input type="number" id="hp" min="1" max="1000" required></label>
+                  <label>Armor<input type="number" id="armor" min="0" max="1000" required></label>
                 </div>
-                <label
-                  >Lines to compare<textarea
-                    id="lines"
-                    rows="4"
-                    placeholder="Leave empty to generate first moves"
-                    spellcheck="false"
-                  ></textarea></label
-                >
-                <details>
-                  <summary>How to write a line</summary>
-                  <p>
-                    Enter one sequence per line. <code>1 4 combat</code> plays the original first and fourth
-                    cards, then attacks. <code>a1&gt;2</code> sends your first unit into the second enemy.
-                    Target
-                    <code>0</code> for the opposing hero. Use <code>power</code> for a hero power or
-                    <code>h&gt;0</code> for a hero attack.
-                  </p>
-                  <p>
-                    Finish with <code>end</code> to stop, <code>combat</code> to attack only, or
-                    <code>auto</code> to let your policy finish the turn. Omitting the ending also uses
-                    automatic play.
-                  </p>
-                </details>
+                <div id="our-side"></div>
                 <details id="more-position">
-                  <summary>Hand, boards and other fields</summary>
-                  <p>
-                    Enter the remaining fields as JSON. Prefix generated cards with <code>+</code>. A
-                    displayed unit can use <code>3/2t</code> for a 3/2 with Taunt or <code>2/1x</code> for a
-                    spent 2/1. Include only natural cards in the opposing hand count. Update
-                    <code>seen</code> and <code>theirs</code> if you change the opposing class.
+                  <summary>More</summary>
+                  <div id="gone"></div>
+                  <label
+                    >Turns to compare, in shorthand<textarea
+                      id="lines"
+                      rows="3"
+                      placeholder="2&gt;1 a1&gt;0 end"
+                      spellcheck="false"
+                    ></textarea></label
+                  >
+                  <p class="note">
+                    One turn per line. <code>2</code> plays your second card, <code>2&gt;1</code> aims it at
+                    their first minion and <code>a1&gt;0</code> attacks the hero with your first minion.
+                    <code>p2&gt;0</code> attacks with the minion you just played, <code>h&gt;0</code> with
+                    your hero. Add <code>power</code>, and finish with <code>end</code>,
+                    <code>combat</code> or
+                    <code>auto</code>.
                   </p>
-                  <textarea
-                    id="rest"
-                    rows="10"
-                    aria-label="Additional position fields"
-                    spellcheck="false"
-                  ></textarea>
+                  <label
+                    >Other fields, as JSON<textarea id="rest" rows="6" spellcheck="false"></textarea></label
+                  >
                 </details>
                 <p class="error" id="edit-error" role="alert" hidden></p>
                 <div class="form-actions">
                   <button type="button" class="link" data-cancel>Cancel</button
-                  ><button type="submit" class="primary">Use this position</button>
+                  ><button type="submit" class="primary">Use this board</button>
                 </div>
               </form>
             </section>
@@ -269,7 +236,7 @@
               >
               <label id="matchup-label" hidden>Opponent deck<select id="matchup"></select></label>
               <label id="style-label" hidden
-                >Your play
+                >AI for you
                 <select id="style">
                   <option value="balanced">Balanced</option>
                   <option value="control">Control</option>
@@ -285,7 +252,7 @@
                 </select>
               </label>
               <label id="opponent-label" hidden
-                >Opponent
+                >AI against you
                 <select id="opponent">
                   <option value="balanced">Balanced</option>
                   <option value="control">Control</option>
@@ -293,7 +260,7 @@
                 </select>
               </label>
               <label id="rounds" class="narrow" hidden
-                ><span id="horizon-label">Reply rounds</span>
+                ><span id="horizon-label">Rounds to play on</span>
                 <span class="field small">
                   <button
                     type="button"
@@ -385,9 +352,10 @@
           exact option enumerates every possible opposing pair and starter.
         </p>
         <p>
-          <b>Hearthstone</b> uses your local files. One reply round includes the opponent’s turn and your
-          following turn. Set it to zero to inspect only the current turn. Self-play starts from the opening
-          draw and compares strategies over whole rounds.
+          <b>Hearthstone</b> uses your own card file. It deals a board from a simulated game, tries your turn
+          and the other opening moves against the same hidden cards, and lets the computer play on for both
+          sides. One round is the opponent’s turn and your next one. With zero rounds only this turn counts. A
+          matchup plays whole games between two decks.
         </p>
         <h3 id="scores">Scores and uncertainty</h3>
         <p>
@@ -406,14 +374,14 @@
           damage. These are heuristics. Neither the score nor its margin predicts a live win rate.
         </p>
         <p>
-          Database imports supply stats and keywords. Custom rules cover selected IDs. Supply profiles for
-          other effects. The report counts known estimates and omissions when they fire. Zero flags do not
-          guarantee complete rules.
+          For Hearthstone, stats, keywords and simple card texts play. A full dot means the card plays as
+          printed, half a dot that part of it is simplified, and an empty dot that its text is skipped. The
+          results name the skipped cards that came up. Even without such a note, the rules are not complete.
         </p>
         <h3>On this device</h3>
         <p>
-          Rust runs in a WebAssembly worker. Loading your files never sends them to a server. Reloading the
-          tab clears the session. The crab has no cloud account.
+          Rust runs in a WebAssembly worker. Your card file never leaves this device. The browser keeps a copy
+          for your next visit until you choose Forget it under Decks. The crab has no cloud account.
         </p>
       </article>
 

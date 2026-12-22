@@ -1,29 +1,13 @@
 // Local files and the engine live inside this worker. Only static application
 // assets are fetched. Nothing from a user's study is sent over the network.
+import { readCard } from "./cardtext.js";
 import { duel } from "./duel/engine.js";
-import init, { classic, project, Simulator } from "./engine/deckapod.js";
+import init, { classic, project, Simulator, scripted } from "./engine/deckapod.js";
 
 const ready = init();
 let active, staged;
-const norm = (text) => text.trim().toLocaleLowerCase("en-US");
 
-function readList(text, database) {
-  const ids = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const [, count, key] = /^(?:(\d+)\s*[x×]?\s+)?(.+)$/i.exec(line);
-    const id = database.cards.has(key) ? key : database.keys.get(norm(key));
-    if (!id) throw Error(`Unknown or ambiguous card “${key}”. Try its exact ID.`);
-    const n = Number(count || 1);
-    if (n < 1 || n > 100) throw Error(`Check the number of copies of ${key}.`);
-    ids.push(...Array(n).fill(id));
-  }
-  if (ids.length < 8) throw Error("Use at least eight cards per deck for the opening draw and replacements.");
-  return ids;
-}
-
-const keywords = new Set([
+const labels = new Set([
   "TAUNT",
   "STEALTH",
   "WINDFURY",
@@ -35,99 +19,82 @@ const keywords = new Set([
   "ELUSIVE",
   "POISONOUS",
 ]);
+const words = (text = "") =>
+  text
+    .replace(/^\[x\]/, "")
+    // Keywords on their own lines run together once the line breaks are gone.
+    .replace(/^((?:<b>[^<:\n]+[^<:\n-]<\/b>[, ]*)+)\n(?=<b>|[A-Z])/gm, "$1. ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/[$#](\d+)/g, "$1")
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim();
 
-// A reproducible toy field for trying an upload immediately. It is not a
-// recommendation, constructed-format validator, or a built-in list.
-function sampleDeck(cards, hero, offset) {
-  const eligible = [...cards.values()].filter(
-    (c) =>
-      c.type === "MINION" &&
-      c.health > 0 &&
-      c.attack > 0 &&
-      c.cost >= 1 &&
-      c.cost <= 7 &&
-      (!c.classes?.length ||
-        c.classes.includes("NEUTRAL") ||
-        c.classes.includes(hero.toUpperCase().replaceAll(" ", ""))) &&
-      (c.mechanics || []).every((k) => keywords.has(k)),
-  );
-  const list = [];
-  for (const cost of [1, 2, 3, 4, 2, 3, 5, 1, 2, 4, 3, 6, 5, 4, 7]) {
-    const bucket = eligible.filter((c) => c.cost === cost && !list.includes(c.id));
-    if (bucket.length) list.push(bucket[offset % bucket.length].id);
-  }
-  return list.map((id) => `2x ${id}`).join("\n");
-}
-
+// Read a card file. The engine gets a pool of numbers. The page gets the names
+// and texts to show, with a note on how much of each text the engine plays.
 async function stage({ file, build }) {
   const raw = await file.text();
-  let parsed = JSON.parse(raw);
-  const names = new Map();
-  let archive;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw Error("This file is not JSON. Choose cards.collectible.json from HearthstoneJSON.");
+  }
+  const own = new Set(JSON.parse(scripted()));
+  const source = new Map();
+  const heroes = [];
+  let archive = raw;
   if (Array.isArray(parsed)) {
-    if (!Number.isInteger(build) || build < 1 || build > 4294967295) {
-      throw Error("Enter the numeric build from the download URL.");
+    for (const c of parsed) {
+      if (!c?.collectible) continue;
+      source.set(c.id, c);
+      if (c.type === "HERO" && c.dbfId) heroes.push([c.dbfId, c.cardClass]);
     }
-    for (const c of parsed) if (c?.collectible && typeof c.name === "string") names.set(c.id, c.name);
-    parsed = null;
-    archive = project(build, raw);
-  } else {
-    if (parsed?.schema !== 1 || !Array.isArray(parsed.cards)) {
-      throw Error("Select a HearthstoneJSON array or a Deckapod archive.");
-    }
-    archive = raw;
+    archive = project(build || 1, raw);
+  } else if (parsed?.schema !== 1 || !Array.isArray(parsed.cards)) {
+    throw Error("Choose a HearthstoneJSON card file or a Deckapod archive.");
   }
-  const pool = parsed || JSON.parse(archive);
-  const cards = new Map(),
-    keys = new Map();
-  for (const c of pool.cards) {
-    cards.set(c.id, c);
-    for (const label of [c.id, names.get(c.id)]) {
-      if (!label) continue;
-      const key = norm(label);
-      keys.set(key, keys.has(key) && keys.get(key) !== c.id ? null : c.id);
-    }
-  }
-  staged = { names, archive, cards, keys, build: pool.build };
-  return {
-    count: cards.size,
-    build: pool.build,
-    us: sampleDeck(cards, "Hunter", 1),
-    them: sampleDeck(cards, "Warrior", 7),
-  };
+  const pool = JSON.parse(archive);
+  const profiles = {};
+  const names = new Map();
+  const cards = pool.cards.map((c) => {
+    const printed = source.get(c.id);
+    // An archive has no text, so only a scripted card is known to be complete.
+    const read = own.has(c.id) ? { cover: "full" } : printed ? readCard(printed) : { cover: "none" };
+    if (read.profile) profiles[c.id] = read.profile;
+    const card = {
+      id: c.id,
+      name: printed?.name || c.id,
+      text: words(printed?.text),
+      type: c.type,
+      cost: c.cost,
+      attack: c.attack || 0,
+      health: c.durability || c.health || 0,
+      classes: c.classes || [],
+      tags: (c.mechanics || []).filter((k) => labels.has(k)),
+      set: printed?.set,
+      number: printed?.dbfId,
+      cover: read.cover,
+    };
+    // Reprints share a name. The current core set speaks for all of them.
+    const rival = names.get(card.name);
+    if (!rival || (card.set === "CORE" && rival.set !== "CORE")) names.set(card.name, card);
+    return card;
+  });
+  for (const card of names.values()) card.main = true;
+  staged = { archive, profiles };
+  return { cards, heroes, build: source.size && !build ? undefined : pool.build };
 }
 
-function activate({ lists, us, them }) {
+function activate({ lists }) {
   if (!staged) throw Error("Choose a card file first.");
-  const spec = lists || {
-    us: { hero: us.hero, cards: readList(us.text, staged) },
-    opponents: [{ name: "Opponent", hero: them.hero, cards: readList(them.text, staged) }],
-  };
+  // Supplied profiles win over the ones read from card text.
+  const known = new Set(lists.include || Object.keys(staged.profiles));
+  const read = Object.entries(staged.profiles).filter(([id]) => known.has(id));
+  const spec = { ...lists, profiles: { ...Object.fromEntries(read), ...lists.profiles } };
   const study = new Simulator(staged.archive, JSON.stringify(spec));
-  const cards = JSON.parse(study.cards());
-  for (const c of cards) c.name = staged.names.get(c.id) || c.name;
-  const foe = spec.opponents[0];
-  const body = (k) =>
-    staged.cards.get(k)?.type === "MINION" && staged.cards.get(k).health > 0 && staged.cards.get(k).cost <= 3;
-  const mine = spec.us.cards.slice(4).filter(body).slice(0, 1);
-  const theirs = foe.cards.filter(body).slice(0, 1);
-  const position = {
-    vs: foe.hero,
-    turn: 4,
-    mana: 4,
-    next: 4,
-    n: Math.min(4, foe.cards.length - theirs.length),
-    self: 24,
-    life: 23,
-    hand: spec.us.cards.slice(0, 4),
-    mine,
-    theirs,
-    used: [],
-    seen: theirs,
-  };
   active?.free();
   active = study;
-  return { info: JSON.parse(study.info()), cards, position, lists: spec };
+  return { info: JSON.parse(study.info()) };
 }
 
 async function handle(request) {

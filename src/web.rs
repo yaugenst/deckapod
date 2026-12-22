@@ -63,3 +63,9 @@ pub fn project(build: u32, raw: &str) -> Result<String, JsError> {
     import::import(build, raw.as_bytes(), &mut result).map_err(error)?;
     String::from_utf8(result).map_err(error)
 }
+
+/// Cards whose rules are written into the engine.
+#[wasm_bindgen]
+pub fn scripted() -> String {
+    json!(Study::scripted()).to_string()
+}

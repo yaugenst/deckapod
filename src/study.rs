@@ -1,10 +1,10 @@
 use crate::{
     belief::{Field, Variant},
     catalog::{Catalog, Class, PoolCard, Profile, Stats},
-    engine::Pools,
+    engine::{Pools, SCRIPTED},
     import, report,
     request::Request,
-    selfplay,
+    selfplay, table,
 };
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
@@ -124,6 +124,11 @@ impl Study {
         })
     }
 
+    /// Cards whose own rules are part of the engine. Others need a profile.
+    pub fn scripted() -> &'static [&'static str] {
+        SCRIPTED
+    }
+
     pub fn info(&self) -> Value {
         let mut grades = std::collections::BTreeMap::new();
         for (_, c) in self
@@ -144,6 +149,9 @@ impl Study {
         if request.get("selfplay").is_some() {
             return selfplay::run(self, serde_json::from_value(request)?);
         }
+        if request.get("scenario").is_some() {
+            return table::scenario(self, &serde_json::from_value(request)?);
+        }
         let q: Request = serde_json::from_value(request)?;
         if q.turn.is_none() {
             ensure!(
@@ -152,7 +160,24 @@ impl Study {
             );
             return report::read(self, &q);
         }
+        if q.explore {
+            return table::explore(self, &q);
+        }
         report::compare(self, &q)
+    }
+
+    pub(crate) fn opponents(
+        &self,
+        vs: Option<Class>,
+        family: Option<&str>,
+    ) -> Result<Vec<&Variant>> {
+        let lists: Vec<_> = (self.field.variants.iter())
+            .filter(|v| {
+                vs.is_none_or(|hero| v.hero == hero) && family.is_none_or(|name| v.name == name)
+            })
+            .collect();
+        ensure!(!lists.is_empty(), "No matching opponents");
+        Ok(lists)
     }
 }
 
