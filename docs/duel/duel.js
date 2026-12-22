@@ -4,7 +4,7 @@
 import { analysis, estimates } from "../analysis.js";
 import { icon } from "../art.js";
 import { critter } from "../crab.js";
-import { music, play, soundButtons } from "../sound.js";
+import { music, play } from "../sound.js";
 import { t, translate } from "../text.js";
 import { escapeHtml } from "../ui.js";
 import { sea } from "../water.js";
@@ -76,7 +76,6 @@ export function mount(root, { ask }) {
   let round = 0;
   let dragged = false;
   let touch = false;
-  let alarm; // The heartbeat while your health is low.
   root.className = "duel";
   document.body.dataset.scene = "duel";
   const $ = (selector) => root.querySelector(selector);
@@ -162,7 +161,6 @@ export function mount(root, { ask }) {
     rig?.remove();
     for (const s of small) s.remove();
     small = [];
-    clearInterval(alarm);
     rig = crab = stage = scene = panel = undefined;
     document.body.classList.remove("danger");
     music(false);
@@ -230,7 +228,6 @@ export function mount(root, { ask }) {
           .join("")}</div></details>`;
     };
     form.onchange = (e) => {
-      play("place", 2);
       if (e.target.name === "mine") list();
       if (e.target.name === "theirs") {
         dress();
@@ -267,6 +264,7 @@ export function mount(root, { ask }) {
       save();
       sit();
       render();
+      scrollTo(0, 0);
       $("h1").focus({ preventScroll: true });
       crab.open(view, moves.length > 0);
       music(true, 0.3);
@@ -289,8 +287,7 @@ export function mount(root, { ask }) {
     const its = lib.decks[view.crab.deck].id;
     sea.tint(its);
     root.innerHTML = `<div class="den">
-      <div class="den-bar"><h1 tabindex="-1">${t`Duel the crab`}</h1><div class="chips">${soundButtons(icon)}
-        <button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div></div>
+      <div class="den-bar"><h1 tabindex="-1">${t`Duel the crab`}</h1><button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div>
       <div class="scene">
         <div class="far">
           <div class="plaque theirs" data-life="1"></div>
@@ -316,8 +313,12 @@ export function mount(root, { ask }) {
       <section aria-label="${t`Analysis`}"></section></div>`;
     scene = $(".scene");
     rig = critter($(".rig"), { cards: view.crab.hand.length, hat: its });
-    crab = host(rig, $(".bubble"), { card, decks: lib.decks, tricks: { drop } });
-    stage = stagehand(scene, { rig, lib: card, make: { card: face, unit } });
+    crab = host($(".foe"), rig, $(".bubble"), {
+      lib,
+      hat: its,
+      find: (id) => scene.querySelector(`[data-id="${id}"]`),
+    });
+    stage = stagehand(scene, { rig, lib: card, make: { card: face, unit }, cocky: () => crab.cocky });
     panel = analysis($("section"), {
       flow: true,
       shown(ranking) {
@@ -325,16 +326,10 @@ export function mount(root, { ask }) {
         mark();
       },
       peeked: () => crab.asked(),
-      judged: ({ cost, lead }) => crab.judged(100 * cost, 100 * lead),
+      judged({ cost, best: { move } }) {
+        crab.judged(cost, move.action.card ?? move.action.from?.card);
+      },
     });
-  }
-  // One of the three cards under its shell.
-  function drop() {
-    const fall = document.createElement("span");
-    fall.className = "dropped";
-    $(".foe").append(fall);
-    play("slide");
-    setTimeout(() => fall.remove(), 1500);
   }
 
   // ── Words ───────────────────────────────────────────────────
@@ -525,8 +520,6 @@ export function mount(root, { ask }) {
     rig.hold(view.phase === "over" && view.outcome.won === YOU ? 0 : its.hand.length);
     const low = you.health > 0 && you.health <= 8 && view.phase !== "over";
     document.body.classList.toggle("danger", low);
-    clearInterval(alarm);
-    if (low) alarm = setInterval(play, 2600, "heartbeat");
     mark();
   }
   // Everything that depends on the pointer or the analysis is only a class.
@@ -661,10 +654,11 @@ export function mount(root, { ask }) {
     record(step);
     mark();
     save(step.view);
-    crab.react(step, before);
+    crab.brace(step);
     await stage.perform(step);
     if (now !== round) return;
     view = step.view;
+    if (view.phase !== "over") crab.react(step, before);
     forget();
     const { odds = 0.5 } = view;
     music(view.phase !== "over", 0.25 + Math.abs(odds - 0.5) + (view.turn > 10 ? 0.2 : 0));
@@ -692,7 +686,11 @@ export function mount(root, { ask }) {
       wait(true);
       render();
       if (view.phase !== "opening") crab.think();
-      const step = await ask("duel.respond", { iterations: levels[match.level].iterations });
+      // Nobody decides in no time at all.
+      const [step] = await Promise.all([
+        ask("duel.respond", { iterations: levels[match.level].iterations }),
+        new Promise((resolve) => setTimeout(resolve, view.phase === "opening" ? 0 : 650)),
+      ]);
       if (now !== round) return;
       await show(step);
       if (now !== round) return;
@@ -701,19 +699,18 @@ export function mount(root, { ask }) {
     render();
     if (view.actor !== YOU) return;
     decide();
-    crab.wait(theirs);
+    crab.wait(view, theirs);
   }
   async function act(index) {
     if (busy || view.actor !== YOU || index === undefined) return;
+    crab.eye();
     wait(true);
     const now = round;
-    const opening = view.phase === "opening";
     try {
       const step = await ask("duel.act", { index });
       if (now !== round) return;
       await show(step);
       if (now !== round) return;
-      if (opening && view.phase !== "opening") crab.begin(view.actor === YOU);
       await turn();
     } catch (e) {
       fail(e, now);
@@ -733,13 +730,20 @@ export function mount(root, { ask }) {
     // Cards overlap on a phone, so a first tap only lifts one to read it.
     if (!options[0].to && !touch) return act(options[0].index);
     selected = source;
-    play("lift");
+    if (!touch) peek();
     mark();
   }
   function aimAt(id) {
     const action = selected && from(selected).find((a) => a.to?.id === id);
     if (action) act(action.index);
     return Boolean(action);
+  }
+
+  // The crab keeps an eye on what you hold, and on what you hold it over.
+  function follow(el) {
+    if (busy || view?.actor !== YOU || view.phase !== "main") return;
+    const aim = selected && el?.closest(".aim")?.dataset.id;
+    crab.eye(aim || (selected || drag?.live || el?.closest("[data-hand]") ? "card" : undefined));
   }
 
   // ── Input ───────────────────────────────────────────────────
@@ -751,13 +755,11 @@ export function mount(root, { ask }) {
     resume: () => begin(saved()),
     again: () => begin({ ...match, seed: Math.floor(Math.random() * 2 ** 32), moves: [] }),
     end() {
-      play("press");
       act(view.actions.find((a) => a.type === "end")?.index);
     },
     keep() {
       let mask = 0;
       for (let i = 0; i < view.you.hand.length; i++) if (!replacing.has(i)) mask |= 1 << i;
-      play("press");
       act(view.actions.find((a) => a.mask === mask).index);
     },
   };
@@ -777,7 +779,6 @@ export function mount(root, { ask }) {
     if (swap) {
       const i = Number(swap);
       if (!replacing.delete(i)) replacing.add(i);
-      play("slide");
       el.setAttribute("aria-pressed", replacing.has(i));
       const n = replacing.size;
       $("[data-do=keep]").textContent = n ? t`Replace ${n}` : t`Keep them all`;
@@ -795,10 +796,10 @@ export function mount(root, { ask }) {
     const el = e.target.closest("[data-card]");
     if (el !== over) {
       over = el;
-      if (!drag) peek(el);
-      if (el?.dataset.hand) play("lift");
+      // Nothing may cover the target while you aim.
+      if (!drag) peek(selected ? undefined : el);
     }
-    if (selected) crab.cower(e.target.closest(".foe.aim") !== null);
+    if (!drag?.live) follow(e.target);
   };
   root.onfocusin = (e) => {
     if (e.target.dataset?.card && scene && e.target.matches(":focus-visible")) peek(e.target);
@@ -849,14 +850,13 @@ export function mount(root, { ask }) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
       drag.live = true;
       peek();
-      play("lift");
       selected = drag.options[0].to ? drag.source : undefined;
       scene.classList.add("dragging", drag.options[0].to ? "aims" : "carries");
       drag.el.classList.add("held");
       mark();
     }
     point(e);
-    if (selected) crab.cower(document.elementFromPoint(e.clientX, e.clientY)?.closest(".foe.aim") != null);
+    follow(document.elementFromPoint(e.clientX, e.clientY));
   };
   function release() {
     if (!drag) return;
@@ -884,15 +884,14 @@ export function mount(root, { ask }) {
     }
     if (options[0].to && id && aimAt(id)) return;
     selected = undefined;
-    play("no");
-    crab?.cower(false);
+    crab?.eye();
     mark();
   };
   const key = (e) => {
     if (e.key !== "Escape" || !(selected || drag)) return;
     selected = undefined;
     release();
-    crab?.cower(false);
+    crab?.eye();
     mark();
   };
   document.addEventListener("pointerup", letGo);

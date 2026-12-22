@@ -67,71 +67,28 @@ export const lines = {
     "Kundschaft! Günther, tu beschäftigt!",
     "Wir haben offen. Wir haben immer offen. Die Tür ist weggerostet.",
   ],
-  doorDuel: [
-    "JA. Kämpf gegen mich. Ich hab mich schon gedehnt.",
-    "Der große Tisch. Mutig. Taschentücher sind am Eingang.",
-    "Mein ganzes Team hat Namen. Mach’s nicht komisch.",
-  ],
-  doorMaumau: [
-    "Mau. Ich sage es schöner als du.",
-    "Mau-Mau habe ich erfunden. Also, ich war dabei. Also, ich habe davon gehört.",
-    "Vorsicht mit den Siebenen. Ich LIEBE die Siebenen.",
-  ],
-  doorDraw: [
-    "Fünf Karten für dich. Fünf für mich. Und drei für niemanden, guck weg.",
-    "Ich habe ein super Pokerface. Das hier. Ich habe nur das.",
-  ],
-  doorBlackjack: [
-    "Der Dealer ist mein Cousin. Sehr ehrlich. Sehr arm.",
-    "Gib mir eine! Eine KARTE. Finger weg.",
-  ],
-  doorCribbage: [
-    "Die Regeln kennt keiner. So gewinne ich.",
-    "Fünfzehn-zwei, fünfzehn-vier, und ein Bein macht neun.",
-  ],
-  doorHearthstone: [
-    "Bring deine Karten mit. Ich hab meine dabei. Die liegen unter m– woanders.",
-    "Oh, die guten Karten. Moment, ich hole den Sonntagspanzer.",
-  ],
-  // ── Sitting down ─────────────────────────────────────────────
+
+  // ── Sitting down: one line, about the last match or your deck ─
   hello: [
     "Willkommen in meiner Spielbank. Ja, es ist feucht. Das ist Ambiente.",
     "Man nennt mich das Haus. Also, ich nenne mich das Haus.",
     "Ich habe noch nie verloren. In den Unterlagen steht was anderes. Die Unterlagen sind nass geworden.",
-    "Setz dich, heb ab, und die Karten unter meinem Panzer gehen dich nichts an. Welche Karten?",
     "Drei Karten versteckt? Ich? Herr Wachtmeister, ich bin eine Krabbe.",
-    "Garderobe kostet zwei Perlen. Du hast keine Garderobe? Zwei Perlen.",
-  ],
-  greet: [
-    "Ach, schön. Meine Altersvorsorge ist da.",
-    "Mutti sagt, ich soll netter zu den Gästen sein. Mutti macht aber auch nicht die Buchhaltung.",
-    "Das Kapitel, in dem ich heute gewinne, ist schon beim Verlag.",
-    "Fällt dir was auf? Neuer Hut. Nein? Nichts? Gut. Karten.",
-    "Eigentlich ist heute Ruhetag. Aber du verlierst immer so zuverlässig.",
-    "Eine Schweigeminute für {dead}. … Das reicht. Karten.",
-    "{dead} hätte das hier geliebt. {dead} hat mir immer so gern beim Gewinnen zugesehen.",
-    "Der Hummer hat jetzt eine zweite Filiale. Zwei Filialen, null Freunde.",
   ],
   beaten: [
     "Zum letzten Mal: Das Licht war schlecht, die Strömung war schlecht, und ich war krankgeschrieben.",
-    "Ich habe die ganze Nacht vor dem Spiegel geübt. Der Spiegel hat gewonnen.",
     "Dem Hummer habe ich gesagt, ich hätte dich gewinnen lassen. Falls er fragt: Ich habe dich gewinnen lassen.",
-    "Ich habe gegen das Ergebnis Widerspruch eingelegt. Bei Mutti.",
     "Ich habe wieder von {dead} geträumt. {dead} lässt grüßen. {dead} sagt, du bist eine Zumutung.",
     "Letztes Mal hattest du Glück mit {killer}. {killer} hat jetzt Hausverbot. Innerlich.",
   ],
   beatenAgain: [
     "Wir spielen Best of {best}. Das war immer so abgemacht.",
     "Best of {best}. Steht in der Hausordnung. Ich schreibe sie gerade.",
-    "Hat dir keiner gesagt, dass wir Best of {best} spielen? Unangenehm.",
   ],
   winner: [
     "Ah, meine liebste Kundschaft. Die, die verliert.",
     "Na, den Deckel bezahlen? Da stehen {tab} Perlen drauf.",
-    "Ich habe dir den Stuhl warm gehalten. Mit dem ganzen Körper.",
     "Unsere letzte Partie hängt gerahmt über der Bar. Sonst hängt da nichts.",
-    "Wie immer? Einmal verlieren, ohne Eis?",
-    "Heute mache ich es dir leicht. Das war ein Witz. Ich übe die an Günther.",
   ],
   mirror: [
     "Das ist mein Deck. Das ist GENAU mein Deck. Einer von uns geht sich jetzt umziehen.",
@@ -153,210 +110,114 @@ export const lines = {
     "Tote Matrosen. Zwei von denen haben hier noch einen Deckel offen.",
     "Gespenster also. Die sind durchsichtig und schummeln TROTZDEM.",
   ],
-  first: [
-    "Ich fange an. Mein Tisch, meine Regeln, mein Handtuch.",
-    "Alter vor Schönheit. Ich bin beides. Ich fange an.",
-  ],
-  second: [
-    "Du fängst an. Fehler sehe ich am liebsten früh am Abend.",
-    "Nach dir. Nein, bitte. Ich bestehe darauf. Ich linse nur kurz.",
-  ],
 
-  // ── Its beloved staff ────────────────────────────────────────
-  meet: [
-    "Das ist {unit}. Sei nett.",
-    "{unit}, das ist der Gast. Gast, das ist {unit}. Geduzt wird nach der Probezeit.",
-    "{unit} ist neu hier. Häng dein Herz nicht dran. Meins hängt schon.",
-    "Los, {unit}. Mach Mutti stolz.",
-    "{unit} war im Vorstellungsgespräch grandios. Es gab kein Vorstellungsgespräch.",
-    "{unit} hat Kartoffelsalat mitgebracht. Du kriegst keinen.",
-    "Gerade stehen, {unit}. Wir haben Besuch.",
-    "{unit} macht meine Steuer. Fürchte {unit}.",
-    "Vorsicht, {unit} beißt. MICH hat {unit} auch schon gebissen.",
-    "{unit} wollte zum Theater. Heute spielt {unit} eine Wand.",
-    "{unit} hat um vier Feierabend. Also bitte zügig.",
-    "Fünf Pokale im Kegeln: {unit}!",
-  ],
-  boast: [
-    "Darf ich vorstellen: {unit}, Rechtsabteilung.",
-    "{unit} habe ich vom Ei an großgezogen. Es war kein kleines Ei.",
-    "{unit} hat den letzten Schiedsrichter gegessen.",
-    "Smalltalk kann {unit} nicht. {unit} kann überhaupt nichts in klein.",
-    "Trommelwirbel, bitte. Nicht? Na gut. {unit}!",
-    "{unit} wollte ich mir für den Hummer aufheben. Aber du tust es auch.",
-    "{unit} passt nicht durch die Tür. Wir haben das Haus um {unit} herum gebaut.",
-  ],
-  mourn: [
-    "{unit}! NEIN!",
-    "Du Ungeheuer. {unit} hatte noch zwei Tage bis zur Rente.",
-    "{unit} hatte noch RESTURLAUB!",
-    "{unit} war heute mit Kuchen dran.",
-    "Wer sagt es jetzt den Eiern von {unit}? Ich nicht. Ich weine dann.",
-    "Das kommt in die Memoiren. Kapitel zwölf: {unit}.",
-    "Musste das sein? {unit} stand doch nur da. Bedrohlich.",
-    "{unit} ist von uns gegangen. Seitwärts, wie wir alle.",
-    "Ich habe {unit} nie gesagt, dass ich stolz bin. War ich auch nicht. Aber ich hab’s nie gesagt.",
-    "Durch {killer}? {unit} hätte einen besseren Schurken verdient.",
-    "{killer}. Das merke ich mir. Das kommt auf den Zettel.",
-    "Dein Spind bleibt, wie er ist, {unit}. Mitsamt dem Käsebrot.",
-  ],
-  mournMany: [
-    "Die Betriebsversammlung wird heute sehr kurz.",
-    "{n} Beerdigungen. An einem Abend. Weißt du, was hier unten BLUMEN kosten?",
-    "Mir gehen die Namen aus.",
-    "Der Kegelclub braucht jetzt eine kleinere Bahn.",
-    "Das melde ich der Berufsgenossenschaft.",
+  // ── Its own creatures ────────────────────────────────────────
+  // One that had been around for a while, or had done something, is dead.
+  fall: [
+    "{unit}! {turns} Züge waren wir zusammen! Ich hatte kürzere Ehen.",
+    "{unit} hat {kills} von deinen mitgenommen. Das kommt auf den Stein.",
+    "{killer}. Das ritze ich in die Wand. Direkt unter {unit}.",
+    "{unit} hat den Geburtstag vom Hummer überlebt. Und dann kommt {killer}.",
+    "{unit} sollte Teilhaber werden. Das Türschild war schon fertig.",
+    "Irgendwer muss es der Kegelgruppe sagen. Ich nicht. Ich weine sonst.",
+    "Dein Spind bleibt, wie er ist, {unit}.",
   ],
   avenged: [
-    "Das war für {unit}.",
-    "Ruhe sanft, {unit}. Ist erledigt.",
-    "Schöne Grüße von {unit}.",
-    "{killer} stand auf meinem Zettel. Jetzt ist da ein Haken dran.",
+    "DAS war für {unit}.",
+    "Ruhe sanft, {unit}. {killer} ist Suppe.",
+    "Schöne Grüße von {unit}, {killer}.",
   ],
-  proud: [
-    "Gut gemacht, {unit}!",
-    "DAS ist {unit}! Von mir persönlich eingestellt!",
-    "Hast du {unit} gesehen? Das hat {unit} von mir.",
-    "{unit} kriegt heute den guten Stuhl.",
-    "Schnipp. Herrlich, {unit}. Schnapp.",
-    "{unit} darf morgen ausschlafen. Bis sechs.",
+  // One move of yours killed three or more, or one of its own did.
+  wipeYou: [
+    "{n} von meinen Leuten. Einmal {card}. Die Betriebsversammlung morgen wird kurz.",
+    "{card}. {n} Beerdigungen. Weißt du, was Blumen hier unten KOSTEN?",
   ],
-  veteran: [
-    "Der Präsentkorb des Monats geht an {unit}.",
-    "{unit} ist immer noch da. {unit} will jetzt einen Betriebsrat gründen.",
-    "Schau dir {unit} an. Kein Kratzer. Ein paar Kratzer.",
-  ],
+  wipeCrab: ["{n} auf einmal! Applaus für {card}! Ach so, geht ja nicht. Sind ja alle tot."],
 
-  // ── The fight ────────────────────────────────────────────────
-  impressed: [
-    "Hm. Das war … kompetent.",
-    "Wer hat dir das beigebracht? War es der Hummer?",
-    "Das habe ich kommen sehen. Ich wollte nur mal überrascht gucken.",
-    "Frechheit.",
-    "Glück. Kann das bitte jemand aufschreiben? GLÜCK.",
-    "Ich würde ja klatschen, aber dann schneide ich mich.",
-    "Nee, nee. Das ist verboten. Ist das verboten? Ab morgen ist das verboten.",
-    "Da kann man nicht meckern. Und glaub mir, ich habe es versucht.",
-    "Na gut. Das war gut. Bilde dir nichts darauf ein. Einbildung ist hier meine Abteilung.",
+  // ── Yours ────────────────────────────────────────────────────
+  yourFall: [
+    "{card} kommt an meine Wand. Über den guten Sessel.",
+    "{turns} Züge lang musste ich mir {card} ansehen. Das wird mir fast fehlen. Nein.",
+    "Mach’s gut, {card}. {unit} konnte dich nie leiden.",
   ],
-  amused: [
-    "Oh, bitte gleich noch mal.",
-    "Interessant. Falsch, aber interessant.",
-    "Den Zug rahme ich mir ein. Der kommt neben den anderen.",
-    "Warst du dir sicher? Du hast so sicher geguckt.",
-    "War das der Ellenbogen? Sag mir, dass es der Ellenbogen war.",
-    "Ich lache nicht. Krabben gucken immer so.",
-    "Kann man so machen. Muss man aber nicht.",
+  dreaded: [
+    "{card}. Mein ganzer Plan war: bitte nicht {card}.",
+    "Da ist es ja. {card}. Das habe ich bis hier gerochen.",
+    "Nicht {card}. Alles, nur nicht {card}. Das habe ich laut gesagt, oder?",
   ],
-  comeback: [
-    "Und DAS, meine Damen und Herren, nennt man Schauspielkunst.",
-    "Ich war nie in Sorge. Der Schweiß ist Dekoration.",
+  relief: ["Kein {card}? … Kein {card}. Gut. Ich kann mich entspannen. Da ist viel zu entspannen."],
+  // The card that beat it last time is back.
+  again: ["{card}. Wir kennen uns.", "{card} hat hier HAUSVERBOT. Ich habe einen Brief geschickt."],
+  traitor: [
+    "Eine Krabbe! Für DICH! Nach allem, was ich für Krabben getan habe! Guck mich an, {card}. GUCK mich an.",
+  ],
+  tradeYou: ["{unit} gegen {card}? Das ist Raub. Mit Raub kenne ich mich aus."],
+  tradeCrab: ["Dein {card} gegen {unit}. Das mache ich die ganze Nacht."],
+
+  // ── The match turns ──────────────────────────────────────────
+  swingYou: [
+    "Bis {card} ging es mir gut. Frag, wen du willst. GUT ging es mir.",
+    "{card}, genau da hin. … Wer hat dir das verraten?",
+    "Merk dir den Moment. {card}. So heißt der Schuldige in den Memoiren.",
+  ],
+  swingCrab: ["Und genau DAFÜR ist {card} da.", "{card}. Darauf habe ich die ganze Zeit gesessen. Wörtlich."],
+  turnaroundYou: ["Ich war am Gewinnen. Vor einer Minute war ich am GEWINNEN. Dann kam {card}."],
+  turnaroundCrab: [
+    "Und DAS nennt man Schauspielkunst.",
     "Du dachtest, du hast mich. Ich dachte auch, du hast mich. Was für eine Wendung.",
   ],
-  collapse: [
-    "Keine Panik. ICH HABE GESAGT, KEINE PANIK.",
-    "Ich wollte nur, dass du dich auch mal dazugehörig fühlst.",
-    "In den Memoiren ist das die Stelle, an der alles verloren ist. Danach wird es besser. Es MUSS besser werden.",
-    "Das ist kein Rückstand. Das ist Anlauf.",
+  closeCrab: [
+    "{health} Leben. Das sind {health} mehr, als ich brauche.",
+    "Nicht nachrechnen. Ich sehe doch, dass du rechnest. Es sind {health}. Hör auf zu rechnen.",
+    "Wenn ich untergehe, kriegt Günther den Hut.",
   ],
-  ouch: [
-    "AUA! Das war meine Schokoladenseite!",
-    "Ich bestehe zur Hälfte aus Panzer und zur Hälfte aus GEFÜHLEN.",
-    "Das habe ich in allen zehn Beinen gespürt.",
-    "Nicht ins Gesicht! Das ist alles Gesicht! NICHT INS GESICHT!",
-    "Das ziehe ich dir von der Kaution ab.",
-    "Mutti! MUTTI! Der Gast haut mich!",
+  closeYou: [
+    "Noch {health}. Das runde ich normalerweise ab.",
+    "{health}! Ich habe die Torte schon bestellt.",
   ],
-  tickle: [
-    "Au. Nein. Gar nichts gespürt. Au.",
-    "War das alles? Bitte sag, dass das alles war.",
-    "Nicht den Panzer! Der ist geleast!",
-    "Daneben. Also, getroffen schon. Aber menschlich gesehen daneben.",
+  threat: [
+    "Ich habe hier {damage} Schaden. Du hast {health} Leben. Ich bin ja kein Mathematiker.",
+    "{damage} bei mir. {health} bei dir. Ich denke nur laut.",
   ],
-  smack: [
-    "Knack.",
-    "Hat das wehgetan? Ich frage für eine Freundin. Die Freundin bin ich.",
-    "Da läuft was aus bei dir. Gehört das so?",
-    "Mit den besten Empfehlungen des Hauses.",
-    "Stillhalten. Das ist Feinarbeit.",
-    "Das schreibe ich dir auf den Deckel.",
+  missedWin: [
+    "Du HATTEST mich. Lag alles da. Günther hatte schon den Hut auf.",
+    "Das war’s. Das war der Sieg. Ich hatte schon die Augen zu.",
+    "Du hättest mich gerade erledigen können. Ich sage nicht, wie. {card}. Mit {card}.",
   ],
-  cleared: [
-    "Na bitte. Auf einmal sind Parkplätze da.",
-    "Und wer fegt das jetzt weg? DU hast diese Woche Kehrwoche.",
-    "Alle raus aus dem Becken!",
+  mistake: [
+    "Du hattest {card}. Ich habe mich vor {card} versteckt. Unterm Tisch.",
+    "Nicht {card}? Ich war auf {card} gefasst. Ich bin immer noch gefasst.",
   ],
-  gulp: [
-    "Das ist … groß. Gehört das zu dir?",
-    "{killer}? Haustiere sind hier verboten.",
-    "Beißt das? Das sieht aus, als ob es beißt.",
-    "Ich habe keine Angst. Meine Beine freuen sich nur.",
-    "Hat das eine Nummer gezogen? Hier zieht jeder eine Nummer.",
+  brilliant: [
+    "Ich habe das dreimal durchgerechnet. {card} stimmt einfach. Widerlich.",
+    "{card}. Da. Na gut. Das war gut. Sag’s nicht dem Hummer.",
   ],
-  traitor: [
-    "Eine Krabbe! Auf DEINER Seite! Nach allem, was ich für die Krabben getan habe!",
-    "Ist das eine Krabbe? Guck mich nicht so an, {killer}. Du hast dich entschieden.",
+  // It is not supposed to know what you hold.
+  unspent: [
+    "Noch {mana} Mana, und du behältst {card}? Also. FALLS du {card} hättest. Woher soll ich das wissen.",
+    "Warum nicht {card}? … Rein theoretisch. Ich sehe deine Hand ja nicht. Keiner sieht die.",
   ],
-  spell: [
-    "Und jetzt: Wissenschaft.",
-    "Das war in einer Flasche. Auf der Flasche war Pfand.",
-    "Ich weiß auch nicht, was das macht. AUFREGEND.",
-    "Hokuspokus, und so weiter, und so fort.",
-    "Eine von meinen versteckten K– von meinen ganz NORMALEN Karten.",
-  ],
-  sweating: [
-    "Alles gut. Mir geht’s gut. Ist es hier warm? Dafür, dass es so nass ist, ist es sehr warm.",
-    "Das gehört zum Plan. Der Plan ist neu. Der Plan ist dreißig Sekunden alt.",
-    "Falls ich untergehe: Der Hut geht an Günther.",
-    "Lass uns nichts tun, was wir beide bereuen. Vor allem du. Bereu bitte irgendwas.",
-    "Elf Perlen, wenn du jetzt gehst. Neun. Ich habe neun.",
-    "Können wir das auf Montag verschieben? Montag bin ich in Form.",
-  ],
-  circling: [
-    "Ich höre dein Herz bis hierher. Es fragt nach mir.",
-    "Irgendwelche letzten Karten?",
-    "Möchtest du noch was sagen? Für die Memoiren.",
-    "Die Siegertorte ist bestellt. Schwarzwälder Kirsch. Die kann man nicht umtauschen.",
-    "Letzte Runde! Und damit meine ich DICH.",
-  ],
-  healing: [
-    "Hör auf, gesund zu werden. Das ist unsportlich.",
-    "Medizin. Am Kartentisch. Dass du dich nicht schämst.",
-    "Mach das rückgängig. Da steckte Arbeit drin.",
-  ],
-  wasteful: [
-    "Schon fertig? Da liegt noch Mana. Das nehme ich mal … in Verwahrung.",
-    "Das war der ganze Zug? Dafür habe ich den Hut aufgesetzt.",
-    "Da ging noch was. Ich habe mitgezählt. Also, geschätzt.",
-  ],
-  overfull: [
-    "Zu viele Karten. Das habe ich mit Beinen.",
-    "Oh nein. Deine Karte. So, weiter im Text.",
-    "Und weg. Das wäre auch noch die gute gewesen.",
-  ],
-  empty: ["Keine Karten mehr! Mir gehen die Karten nie aus. Frag nicht, warum."],
+  burn: ["Da geht {card} dahin. Das wäre natürlich die gute gewesen."],
 
-  // ── Waiting for you ──────────────────────────────────────────
-  waiting: [
-    "Lass dir Zeit. Ich werde ja nur älter und schöner.",
-    "Ich habe mich schon schneller gehäutet.",
-    "Erst war Ebbe. Dann war Flut. Die Flut hat nach dir gefragt.",
-    "Blinzel zweimal, wenn du feststeckst. Helfen kann ich nicht. Ich wüsste es nur gern.",
-    "Während du überlegst, ist Kapitel neun fertig geworden. Du kommst nicht drin vor.",
-    "Mutti spielt schneller. Und Mutti ist inzwischen ein Stein.",
-    "Das hier ist eine Spielbank, kein Wartezimmer. Im Wartezimmer gäbe es Zeitschriften.",
+  // ── You and the crab ─────────────────────────────────────────
+  aimed: [
+    "Lass uns darüber reden.",
+    "Nicht ich. Er. Ziel auf ihn. Welcher er? IRGENDEIN er.",
+    "Leg das weg. Wir sind Freunde. Sind wir Freunde?",
+    "Das traust du dich nicht. Oder? Doch, du traust dich.",
   ],
-  peeking: [
-    "Ich dehne mich nur.",
-    "Achte nicht auf mich. Meine Augen machen das von allein.",
-    "Ich bewundere deine Haltung. Und deine Karte ganz links. Deine HALTUNG.",
-  ],
+  spared: ["Ha. Wusste ich’s doch.", "Ich hatte keine Angst. Ich atme so."],
   caught: [
     "Ich habe mir die Tapete angesehen.",
     "Das ist was Medizinisches. Ich habe ein Attest.",
     "Was fällt dir ein, mich anzugucken, während ich dir in die Karten gucke?",
   ],
-  whistling: ["♪ Hm hm hmmm, hier schummelt keiner, hmmm ♪", "♪ La la la, drei ganz normale Karten ♪"],
+  asked: [
+    "Spickst du? Direkt vor meinen Stielaugen? Respekt.",
+    "Trau dem Zettel nicht. Ich war mal mit dem Zettel zusammen.",
+    "Ach, heute mit Unterlagen. Dann hole ich mal meine drei K– vergiss es.",
+    "Was steht da über mich? Steht da, dass ich gut aussehe?",
+  ],
   asleep: [
     "Zzz … schreib’s auf den Deckel … zzz …",
     "Zzz … nein, Hummer, DU wirst überschätzt … zzz …",
@@ -367,17 +228,7 @@ export const lines = {
     "WER IST DA? Ach. Du. Du hast gezogen. Na endlich.",
     "Ich hatte so einen schönen Traum. Da konntest du es auch nicht.",
   ],
-  hasty: ["Du hast mich nicht mal angeguckt.", "So schnell? Ich war mit dem Posieren noch gar nicht fertig."],
-  scheming: [
-    "Moment, das zähle ich an den Beinen ab. Ich brauche alle.",
-    "Pst. Das Haus denkt nach.",
-    "Ich weiß genau, was ich mache. Ich genieße nur die Aufmerksamkeit.",
-    "Was würde Mutti tun? Nein. Zu brutal.",
-    "Ich schlage kurz in der Hausordnung nach. Ach nein. Die habe ich gegessen.",
-  ],
-
-  // ── Being bothered ───────────────────────────────────────────
-  // In this order. A card falls out at the fourth, and the seventh is a scream.
+  // In this order. A card falls out at the fourth.
   poke: [
     "Hey.",
     "Stupst du alle an, mit denen du um Perlen spielst?",
@@ -389,58 +240,20 @@ export const lines = {
     "Das erzähle ich dem Hummer. Wir reden nicht miteinander. Dafür fange ich WIEDER AN.",
     "Na schön. Dann stups halt. Zehn Beine, null Rechte.",
   ],
-  aimed: [
-    "Lass uns darüber reden.",
-    "Nicht ich. Er. Ziel auf ihn. Welcher er? IRGENDEIN er.",
-    "Leg das weg. Wir sind Freunde. Sind wir Freunde?",
-    "Das traust du dich nicht. Oder? Doch, du traust dich.",
-  ],
-  spared: ["Ha. Wusste ich’s doch.", "Ich hatte keine Angst. Ich atme so."],
-
-  // ── The analysis sheet beside the table ──────────────────────
-  asked: [
-    "Spickst du? Direkt vor meinen Stielaugen? Respekt.",
-    "Trau dem Zettel nicht. Ich war mal mit dem Zettel zusammen.",
-    "Ach, heute mit Unterlagen. Dann hole ich mal meine drei K– vergiss es.",
-    "Was steht da über mich? Steht da, dass ich gut aussehe?",
-  ],
-  sheetBad: [
-    "Uh. Sogar der Zettel hat gezuckt.",
-    "Minus {n}! Das hätte ich für dich auch nicht schlechter hinbekommen.",
-    "Guck nicht auf den Zettel. Guck mich an. Guck in mein fröhliches kleines Gesicht.",
-    "Der Zettel ist noch höflich. Ich kenne den ersten Entwurf.",
-  ],
-  sheetGood: [
-    "Dem Zettel hat das gefallen. Der Zettel ist gefeuert.",
-    "Bester Zug, steht da. Streber.",
-    "Du hast ihn gefunden. Ich hatte so gehofft, dass du stolperst.",
-  ],
 
   // ── Getting up ───────────────────────────────────────────────
   won: [
-    "Das Haus gewinnt! Das Haus gewinnt IMMER! Sag das mal einer dem Hummer!",
-    "Gutes Spiel. Für mich. Für dich war es ein Spiel.",
+    "Das Haus gewinnt! Und {unit} bekommt heute den guten Sessel!",
+    "{unit} hat das letzte Wort. Wie immer. Du solltest mal die Sitzungen erleben.",
     "Macht {tab} Perlen auf deinem Deckel. Ich nehme bar, Karte und Komplimente.",
-    "Ich danke Mutti, Günther und deinem dritten Zug.",
-    "Dein Foto kommt an die Wand. An die untere. Beim Abfluss.",
     "Ich habe mich kaum angestrengt. Gelogen. Ich habe mich SO angestrengt. GUCK MICH AN.",
-    "Und alle haben gesagt, eine Krabbe kann das nicht. Hat keiner gesagt? Hätte mal einer sagen sollen.",
   ],
   lost: [
-    "Ich verlange eine Nachzählung. Zähl meine Beine. Zähl alles.",
-    "Die Sonne hat mich geblendet. Wir sind unter Wasser. GEBLENDET hat sie mich.",
-    "Ich hatte was an der Schere. An der anderen Schere.",
-    "Du hast gewonnen. Dieses Mal. In diesem Meer. An diesem Dienstag.",
-    "Na schön. Nimm die Perlen. Aber lass den Hut. LASS DEN HUT.",
+    "Besiegt von {killer}. Meißel DAS mal in meinen Stein.",
+    "Du hast nicht gewonnen. {killer} hat gewonnen. Du warst nur dabei.",
     "In den Memoiren gewinne ich das hier. Und du bist kleiner.",
     "Günther hat gemischt. Günther ist schuld. Einigen wir uns auf Günther.",
-    "Ich habe nicht mal meine guten Karten gespielt. Die sind unter meinem– nirgends.",
-    "Ich habe dich gewinnen lassen. Frag, wen du willst. Frag niemanden.",
-    "Besiegt von {killer}. Meißel DAS mal in meinen Stein.",
-    "Das Ergebnis ist ungültig. Da fehlt der Stempel.",
+    "Ich verlange eine Nachzählung. Zähl meine Beine. Zähl alles.",
   ],
-  even: [
-    "Keiner gewinnt? KEINER? Dafür habe ich gar kein Gesicht.",
-    "Unentschieden. Also haben wir beide verloren. An meiner Hälfte bist du schuld.",
-  ],
+  even: ["Keiner gewinnt? KEINER? Dafür habe ich gar kein Gesicht."],
 };

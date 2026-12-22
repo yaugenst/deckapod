@@ -356,30 +356,78 @@ header {
   background: var(--line);
 }
 
+#sound {
+  display: flex;
+  gap: 2px;
+}
+#sound button {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--cream);
+  border-radius: 10px;
+}
+#sound button:hover {
+  background: #feead120;
+}
+#sound [aria-pressed="false"] {
+  opacity: 0.55;
+}
+#sound [aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(-42deg);
+}
+
 /* The crab, wherever it sits, and what it says */
 .critter {
   display: block;
   width: 100%;
   overflow: visible;
 }
+.held-card {
+  transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.held-card.up {
+  transform: translateY(-84px);
+}
+.worn {
+  transform-origin: 768px 290px;
+  animation: crab-wear 0.4s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+@keyframes crab-wear {
+  from {
+    transform: translateY(-120px) scale(0.5) rotate(-14deg);
+  }
+}
+/* The crab sits in the middle of its row and is --crab wide. The bubble starts
+   at its cheek, and the tail ends at its mouth. */
 .bubble {
   position: absolute;
-  bottom: 52px;
-  left: calc(50% + 122px);
+  bottom: calc(var(--crab) * 0.25);
+  left: calc(50% + var(--crab) * 0.36);
   z-index: 12;
   width: max-content;
-  max-width: min(330px, calc(50% - 130px));
-  padding: 11px 17px 12px;
-  font: 400 18px / 1.22 var(--display);
+  max-width: min(290px, calc(50% - var(--crab) * 0.36 - 70px));
+  padding: 10px 16px 11px;
+  font: 400 17px / 1.24 var(--display);
+  text-wrap: balance;
   color: var(--ink);
   background: #fff8ea;
   border: 3px solid var(--ink);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: 0 4px 0 var(--ink);
   opacity: 0;
   visibility: hidden;
   transform: scale(0.4) rotate(-6deg);
-  transform-origin: -10px 100%;
+  transform-origin: -40px calc(100% - 4px);
   transition:
     opacity 0.2s,
     transform 0.2s,
@@ -389,15 +437,13 @@ header {
 .bubble::after {
   content: "";
   position: absolute;
-  left: -15px;
-  bottom: 10px;
-  width: 22px;
-  height: 18px;
-  background: inherit;
-  border: solid var(--ink);
-  border-width: 0 0 3px 3px;
-  border-radius: 0 0 0 22px;
-  transform: skewX(28deg);
+  left: -45px;
+  bottom: 0;
+  width: 48px;
+  height: 32px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath d='M48 4C32 8 14 18 3 28c16 0 32-2 45-6' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 .bubble.up {
   opacity: 1;
@@ -410,6 +456,39 @@ header {
   from {
     opacity: 0;
     transform: scale(0.3) rotate(-9deg);
+  }
+}
+.dropped {
+  position: absolute;
+  left: 46%;
+  top: 60%;
+  width: 34px;
+  height: 48px;
+  background: #fff6e6;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  animation: crab-drop 1.5s ease-in forwards;
+}
+.dropped::after {
+  content: "♠";
+  display: grid;
+  height: 100%;
+  place-items: center;
+  font-size: 24px;
+  color: var(--ink);
+}
+@keyframes crab-drop {
+  15% {
+    transform: translate(16px, -14px) rotate(30deg);
+  }
+  55%,
+  85% {
+    opacity: 1;
+    transform: translate(60px, 74px) rotate(200deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(60px, 74px) rotate(200deg);
   }
 }
 .crew-claw {
@@ -468,19 +547,21 @@ header {
 #doorman .rig {
   display: block;
 }
+/* Here the bubble hangs over its head. */
 #doorman .bubble {
-  bottom: calc(100% + 4px);
-  left: auto;
-  right: 58%;
-  max-width: 300px;
-  transform-origin: 100% 120%;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  max-width: min(330px, 84vw);
+  translate: -50% 0;
+  transform-origin: 50% calc(100% + 40px);
 }
 #doorman .bubble::after {
-  left: auto;
-  right: -13px;
-  border-width: 0 3px 3px 0;
-  border-radius: 0 0 22px 0;
-  transform: skewX(-28deg);
+  top: calc(100% - 1px);
+  bottom: auto;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M5 0c2 14 3 26 10 37C22 27 26 14 27 0' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 #lobby {
   position: relative;
@@ -1614,10 +1695,29 @@ footer {
     gap: 0;
     padding-top: 10px;
   }
+  /* No room beside the crab, so it speaks over its head. */
+  .bubble {
+    bottom: calc(100% + 2px);
+    left: 50%;
+    width: max-content;
+    max-width: 92%;
+    font-size: 16px;
+    translate: -50% 0;
+    transform-origin: 50% calc(100% + 40px);
+  }
+  .bubble::after {
+    top: calc(100% - 1px);
+    bottom: auto;
+    left: calc(50% - 16px);
+    width: 32px;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M5 0c2 14 3 26 10 37C22 27 26 14 27 0' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  /* Only the icon has room, but the words still name the link. */
   .help {
-    gap: 5px;
+    gap: 0;
     margin-left: auto;
-    font-size: 13px;
+    font-size: 0;
   }
   #languages {
     margin-left: 6px;
@@ -1655,20 +1755,7 @@ footer {
   }
   #doorman {
     width: 240px;
-    margin: 84px auto -24px;
-  }
-  #doorman .bubble {
-    right: 50%;
-    width: max-content;
-    max-width: 330px;
-    translate: 50% 0;
-    transform-origin: 50% 120%;
-  }
-  #doorman .bubble::after {
-    display: none;
-  }
-  #doorman {
-    margin-top: 96px;
+    margin: 104px auto -24px;
   }
   #lobby {
     grid-template-columns: minmax(0, 1fr);

@@ -187,7 +187,7 @@ body[data-scene="duel"] main {
   margin-top: 26px;
   font-size: 15px;
 }
-.deck-list b {
+.deck-list > p b {
   font: 400 16px / 1 var(--display);
 }
 .deck-list summary {
@@ -383,6 +383,7 @@ body[data-scene="duel"] main {
 
 /* The far side, where the crab sits */
 .far {
+  --crab: 248px;
   position: relative;
   z-index: 3;
   display: grid;
@@ -398,7 +399,7 @@ body[data-scene="duel"] main {
 .foe {
   position: relative;
   grid-column: 2;
-  width: 248px;
+  width: var(--crab);
   margin-bottom: -34px;
   border-radius: 40px;
 }
@@ -525,40 +526,6 @@ body[data-scene="duel"] main {
 .mana b {
   margin-left: 5px;
   font: 400 16px / 1 var(--display);
-}
-
-.dropped {
-  position: absolute;
-  left: 46%;
-  top: 60%;
-  width: 34px;
-  height: 48px;
-  background: #fff6e6;
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-  animation: duel-drop 1.5s ease-in forwards;
-}
-.dropped::after {
-  content: "♠";
-  display: grid;
-  height: 100%;
-  place-items: center;
-  font-size: 24px;
-  color: var(--ink);
-}
-@keyframes duel-drop {
-  15% {
-    transform: translate(16px, -14px) rotate(30deg);
-  }
-  55%,
-  85% {
-    opacity: 1;
-    transform: translate(60px, 74px) rotate(200deg);
-  }
-  to {
-    opacity: 0;
-    transform: translate(60px, 74px) rotate(200deg);
-  }
 }
 
 /* Decks */
@@ -1486,6 +1453,22 @@ body[data-scene="duel"] main {
 }
 
 /* ── Smaller windows ────────────────────────────────────────── */
+@media (max-height: 760px) and (min-width: 721px) {
+  .den {
+    --unit: clamp(56px, min(10.4cqw, calc((100dvh - 545px) / 2.6)), 124px);
+  }
+  .far {
+    --crab: 208px;
+    height: 104px;
+  }
+  .den-bar {
+    height: 38px;
+  }
+  .grip {
+    --card: 108px;
+    height: 160px;
+  }
+}
 @media (max-width: 1080px) {
   .den {
     grid-template-columns: minmax(0, 1fr);
@@ -1529,13 +1512,13 @@ body[data-scene="duel"] main {
     display: none;
   }
   .far {
+    --crab: 176px;
     grid-template-columns: auto 1fr;
     height: 120px;
     margin: 0 8px;
   }
   .foe {
     justify-self: center;
-    width: 176px;
     margin-bottom: -22px;
   }
   .theirs {
@@ -1554,17 +1537,6 @@ body[data-scene="duel"] main {
   }
   .heart b {
     font-size: 22px;
-  }
-  .bubble {
-    bottom: 108px;
-    left: 50%;
-    max-width: 92%;
-    font-size: 16px;
-    transform-origin: 60% 100%;
-    translate: -44% 0;
-  }
-  .bubble::after {
-    display: none;
   }
   .mat {
     padding: 20px 9px 16px;
@@ -1678,8 +1650,7 @@ body[data-scene="duel"] main {
     animation-iteration-count: 1;
   }
   .pop,
-  .banner,
-  .dropped {
+  .banner {
     animation: none;
   }
 }

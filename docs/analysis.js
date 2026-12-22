@@ -48,7 +48,7 @@ export function estimates(moves, { label, noise = 0 }) {
  * `flow` is for games where the next decision follows at once. The panel then
  * stays covered between moves instead of turning over after each one. `shown`
  * gets the ranking in view before a move, `peeked` hears that it was asked for,
- * and `judged` what a played move cost.
+ * and `judged` what a played move cost next to the best one.
  */
 export function analysis(
   el,
@@ -104,7 +104,7 @@ export function analysis(
     const mine = ranking?.rows.find((r) => r.id === played);
     if (told || !mine || ranking.rows.length < 2) return;
     d.told = true;
-    judged({ cost: mine.close ? 0 : mine.cost, lead: ranking.rows[1].cost - ranking.rows[0].cost });
+    judged({ cost: mine.close ? 0 : mine.cost, best: ranking.rows[0], mine });
   }
 
   function rowHtml(r, i, d) {

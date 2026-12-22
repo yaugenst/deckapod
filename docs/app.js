@@ -1,7 +1,10 @@
 // The page shell. The address picks the view, so links, reloads and the Back
 // button all work: `#draw` opens a game and `#about/scores` a part of the guide.
+
+import { icon } from "./art.js";
 import { catalog, markTab, renderCatalog } from "./catalog.js";
 import { welcome } from "./home.js";
+import { soundButtons } from "./sound.js";
 import { openStudy } from "./study.js";
 import { language, languages, offered, t } from "./text.js";
 import { $, ask } from "./ui.js";
@@ -81,6 +84,7 @@ function renderLanguages() {
 }
 
 flood();
+$("sound").innerHTML = soundButtons(icon);
 renderLanguages();
 renderCatalog();
 addEventListener("hashchange", open);

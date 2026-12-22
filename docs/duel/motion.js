@@ -19,9 +19,10 @@ const middle = (el) => {
 
 /**
  * `scene` holds the table. `make.card(id)` and `make.unit(unit)` return markup,
- * `rig` is the crab and `lib(id)` looks a card up.
+ * `rig` is the crab, `lib(id)` looks a card up and `cocky()` tells whether the
+ * crab is winning and slams its cards down.
  */
-export function stagehand(scene, { make, rig, lib }) {
+export function stagehand(scene, { make, rig, lib, cocky }) {
   let hurry = 1; // A click during the crab's turn speeds things up.
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms / hurry));
   const mat = scene.querySelector(".mat");
@@ -125,8 +126,7 @@ export function stagehand(scene, { make, rig, lib }) {
   async function reveal(card, seat) {
     const from = seat === YOU ? undefined : spot("h1");
     if (!from) return;
-    rig.gesture("play");
-    play("slide");
+    rig.gesture(cocky() ? "slam" : "play");
     const base = scene.getBoundingClientRect();
     const goal = middle(mat);
     const fly = lift(make.card(card), from, "shown");
@@ -154,7 +154,6 @@ export function stagehand(scene, { make, rig, lib }) {
         if (el) {
           const from = middle(el);
           el.style.visibility = "hidden";
-          play("slide");
           const row = scene.querySelector('.shelf[data-row="0"]');
           const goal = middle(unit ? (row.lastElementChild ?? row) : mat);
           if (unit && row.lastElementChild) goal.x += row.lastElementChild.offsetWidth;
@@ -187,7 +186,6 @@ export function stagehand(scene, { make, rig, lib }) {
         if (next?.event === "summon") next.landing = c.cost || 1;
         return;
       }
-      play("cast");
       const at = held ? middle(held.fly) : middle(mat);
       cause = { at, colors: hue(card) };
       sea.glitter(at.x, at.y, hue(card), 26);
@@ -210,7 +208,6 @@ export function stagehand(scene, { make, rig, lib }) {
         const held = await reveal(card, seat);
         held?.fly.remove();
       }
-      play("cast");
       const at = seat === YOU ? middle(scene.querySelector("[data-power]")) : spot("h1");
       cause = { at, colors: hue(card) };
     },
@@ -227,7 +224,6 @@ export function stagehand(scene, { make, rig, lib }) {
       const [x, y] = [(q.x - p.x) * 0.82, (q.y - p.y) * 0.82];
       const lean = Math.max(-14, Math.min(14, x / 24));
       a.style.zIndex = 6;
-      play("swing");
       await move(
         a,
         [
@@ -258,7 +254,6 @@ export function stagehand(scene, { make, rig, lib }) {
       const at = spot(unit);
       if (!at) return;
       flash(find(unit), "stirred");
-      play("trigger");
       cause = { at, colors: hue(Number(find(unit).dataset.card)) };
       return wait(200);
     },
@@ -300,7 +295,7 @@ export function stagehand(scene, { make, rig, lib }) {
           170,
           "cubic-bezier(.7,0,1,.5)",
         );
-        play("place", landing);
+        play("card", landing);
         sea.dust(at.x, at.y + seatEl.offsetHeight / 2, seatEl.offsetWidth);
         sea.hit(at.x, at.y, 0.3 + landing / 9);
         shake(landing / 9);
@@ -309,7 +304,6 @@ export function stagehand(scene, { make, rig, lib }) {
         cause = { at, colors: hue(id) };
         return wait(140);
       }
-      play("bubble");
       sea.bubbles(at.x, at.y, 7);
       await move(
         seatEl.firstElementChild,
@@ -326,18 +320,15 @@ export function stagehand(scene, { make, rig, lib }) {
       const at = spot(e.to);
       float(e.to, `+${e.n}`, "good");
       adjust(e.to, e.n);
-      play("heal");
       if (at) sea.glitter(at.x, at.y, ["#9df0b9", "#e6ffe9"]);
     },
     armor({ seat, n }) {
       float(`h${seat}`, t`+${n} armor`, "good");
-      play("armor");
       return wait(200);
     },
     shell({ unit }) {
       const at = spot(unit);
       find(unit)?.classList.remove("shell");
-      play("shell");
       if (at) sea.shatter(at.x, at.y, ["#ffe078", "#fff6d0", "#e8b83c"]);
       return wait(160);
     },
@@ -351,24 +342,20 @@ export function stagehand(scene, { make, rig, lib }) {
       const { unit, attack, health } = e;
       if (attack || health) float(unit, health ? `+${attack}/+${health}` : `+${attack}`, "good");
       flash(find(unit), "stirred");
-      play("buff");
     },
     async freeze(e) {
       await impact(e, cause);
       const at = spot(e.unit);
       find(e.unit)?.classList.add("frozen");
-      play("freeze");
       if (at) sea.ice(at.x, at.y);
     },
     silence({ unit }) {
       find(unit)?.classList.add("silent");
-      play("silence");
       return wait(200);
     },
     async return({ unit }) {
       const el = find(unit);
       if (!el) return;
-      play("slide");
       const up = el.closest(".shelf").dataset.row === "1" ? -1 : 1;
       await move(
         el,
@@ -384,7 +371,6 @@ export function stagehand(scene, { make, rig, lib }) {
       const el = find(unit);
       const at = spot(unit);
       if (!el || !at) return;
-      play("pop");
       await move(
         el,
         [
@@ -412,13 +398,10 @@ export function stagehand(scene, { make, rig, lib }) {
       await wait(650);
       const { x, y } = middle(fly);
       fly.remove();
-      play("pop");
       sea.shatter(x, y, ["#ff8a4a", "#3a2a20", "#feead1"]);
       await wait(250);
     },
-    draw({ seat }) {
-      if (seat !== YOU) play("slide");
-    },
+    draw() {},
     async turn({ seat }) {
       cause = undefined;
       if (seat !== YOU) return;
@@ -509,7 +492,6 @@ export function glide(scene, draw) {
         ],
         { duration: 480, delay: fresh * 90, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" },
       );
-      setTimeout(play, fresh * 90, "slide");
       fresh++;
     }
   }

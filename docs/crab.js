@@ -270,6 +270,16 @@ const HATS = {
   storm: `<path ${line} fill="#34539e" d="M640 262C690 190 706 70 800-34 812 70 846 190 896 262 820 240 716 240 640 262Z"/><path ${line} fill="#27407e" d="M580 276C680 226 856 226 956 276 880 300 656 300 580 276Z"/><path fill="#ffd35a" d="M792 74 742 158h34l-18 62 62-88h-36Z"/>`,
   deep: `<path ${line} fill="#1b8a78" d="M640 268C640 170 700 128 768 128S896 170 896 268C850 250 686 250 640 268Z"/><g ${line} stroke-width="14" fill="#8fd8c3"><circle cx="706" cy="206" r="24"/><circle cx="800" cy="176" r="32"/><circle cx="852" cy="226" r="20"/></g><g fill="${INK}"><circle cx="706" cy="206" r="8"/><circle cx="800" cy="176" r="12"/><circle cx="852" cy="226" r="6"/></g><path ${line} stroke-width="18" fill="none" stroke="#f49a6b" d="M742 126V60M742 92l-30-30M742 84l26-34"/>`,
   ghost: `<path ${line} fill="#5b4a86" d="M600 262C640 236 660 200 664 92H872C876 200 896 236 936 262 850 236 686 236 600 262Z"/><path d="M664 200C730 184 806 184 872 200" fill="none" stroke="#c7f3df" stroke-width="22"/><g ${line} stroke-width="12"><rect x="744" y="168" width="48" height="44" rx="6" fill="#f3b545"/></g><path d="M700 120q20 14 40 0" stroke="#fff" stroke-width="8" fill="none" opacity=".35"/>`,
+  cat: `<path ${line} fill="#f3a23c" d="M352 372 356 150Q360 124 384 138L548 306Z"/><path fill="#ff9d86" d="M394 312 396 206 476 292Z"/><path ${line} fill="#f3a23c" d="M1184 372 1180 150Q1176 124 1152 138L988 306Z"/><path fill="#ff9d86" d="M1142 312 1140 206 1060 292Z"/>`,
+  cowboy: `<path ${line} fill="#b9763d" d="M632 262C650 130 646 -10 698 -36 732 -50 746 -10 768 -10S804 -50 838 -36C890 -10 886 130 904 262Z"/><path d="M640 206C720 232 816 232 896 206" fill="none" stroke="#5e2f1b" stroke-width="34"/><path fill="#ffd35a" stroke="${INK}" stroke-width="8" d="m768 150 13 26 29 4-21 20 5 29-26-14-26 14 5-29-21-20 29-4Z"/><path ${line} fill="#a5632f" d="M352 150C420 236 560 262 768 262S1116 236 1184 150C1196 270 980 318 768 318S340 270 352 150Z"/>`,
+  cousin: `<path ${line} fill="#0f5c47" d="M612 262C640 190 700 164 768 164S896 190 924 262Z"/><path ${line} fill="#3fbf82" d="M560 262C660 214 876 214 976 262 960 330 576 330 560 262Z"/><path d="M620 262C700 238 836 238 916 262" fill="none" stroke="#c8f7dc" stroke-width="12" stroke-linecap="round" opacity=".7"/>`,
+  knit: `<path ${line} fill="#7d5fc7" d="M628 268C628 140 690 84 768 84S908 140 908 268Z"/><g fill="none" stroke="#feead1" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M646 190l26-24 26 24 26-24 26 24 26-24 26 24 26-24 26 24 26-24"/></g><rect ${line} x="606" y="226" width="324" height="64" rx="30" fill="#feead1"/><path d="M660 240v36M714 240v36M768 240v36M822 240v36M876 240v36" stroke="#d9b98f" stroke-width="10" stroke-linecap="round"/><circle ${line} cx="768" cy="66" r="44" fill="#feead1"/>`,
+};
+
+// What goes with some hats, worn on the face.
+const MASKS = {
+  cat: `<g fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"><path d="M590 372 470 348M588 398 462 402M592 424 476 454M946 372l120-24M948 398l126 4M944 424l116 30"/></g><path fill="${INK}" d="M744 306h48q8 0 3 7l-21 26q-6 7-12 0l-21-26q-5-7 3-7Z"/>`,
+  cousin: `<path fill="#4a2413" stroke="${INK}" stroke-width="12" stroke-linejoin="round" d="M768 322C742 288 690 292 660 322 640 342 616 344 594 330 604 382 700 392 768 344 836 392 932 382 942 330 920 344 896 342 876 322 846 292 794 288 768 322Z"/><g ${line} stroke-width="14" fill="#c52c19"><path d="M768 560 690 516V604ZM768 560 846 516V604Z"/><circle cx="768" cy="560" r="18"/></g>`,
 };
 
 const LEG = [
@@ -278,11 +288,11 @@ const LEG = [
   ["M352 752 298 812Q290 838 330 848L432 770Z", "M289 842C250 882 238 926 246 972 280 930 312 902 323 858Z"],
   ["M474 772 424 836Q420 862 460 872L536 800Z", "M420 870C393 902 391 942 403 982 430 942 456 922 465 882Z"],
 ];
-const eye = (side, x) => `<g data-p="eye${side}">
+const eye = (id, side, x) => `<g data-p="eye${side}">
   <path d="M${x === 576 ? 598 : 932} 300V206" stroke="${INK}" stroke-width="72" data-p="stem${side}"/>
   <path d="M${x === 576 ? 598 : 932} 300V206" stroke="${CORAL}" stroke-width="34" data-p="stalk${side}"/>
   <g data-p="ball${side}"><circle cx="${x}" cy="133" r="104" fill="${INK}"/><circle cx="${x}" cy="133" r="84" fill="${CREAM}"/>
-    <g clip-path="url(#eye-${side})"><g data-p="look${side}"><circle cx="${x}" cy="133" r="44" fill="${INK}"/><circle cx="${x + 15}" cy="117" r="13" fill="#fff"/></g>
+    <g clip-path="url(#${id}-eye${side})"><g data-p="look${side}"><circle cx="${x}" cy="133" r="44" fill="${INK}"/><circle cx="${x + 15}" cy="117" r="13" fill="#fff"/></g>
       <g data-p="lid${side}"><rect x="${x - 170}" y="-160" width="340" height="210" fill="${CORAL}"/><rect x="${x - 170}" y="40" width="340" height="19" fill="${INK}"/></g>
       <g data-p="low${side}"><rect x="${x - 170}" y="222" width="340" height="180" fill="${CORAL}"/><rect x="${x - 170}" y="212" width="340" height="17" fill="${INK}"/></g></g></g></g>`;
 const claw = (
@@ -290,6 +300,8 @@ const claw = (
 ) => `<g data-p="claw${side}"><path data-p="jaw${side}" fill="${CORAL}" ${line} stroke-width="24"/>
   <path data-p="shine${side}" fill="none" stroke="#ff8a70" stroke-width="16" stroke-linecap="round"/></g>`;
 
+// A clip that sits in a hidden part of the page clips nothing, so every crab
+// needs its own.
 let drawn = 0;
 function drawing() {
   const id = `crab${drawn++}`;
@@ -298,18 +310,19 @@ function drawing() {
       `<g data-leg="${i}"><path d="${a}" fill="${SHADE}" ${line}/><path d="${b}" fill="${CORAL}" ${line}/></g>`,
   ).join("");
   return `<svg viewBox="0 0 1536 1024" aria-hidden="true" class="critter"><defs>
-      <clipPath id="eye-L"><circle cx="576" cy="133" r="84"/></clipPath><clipPath id="eye-R"><circle cx="954" cy="133" r="84"/></clipPath></defs>
+      <clipPath id="${id}-eyeL"><circle cx="576" cy="133" r="84"/></clipPath><clipPath id="${id}-eyeR"><circle cx="954" cy="133" r="84"/></clipPath></defs>
     <g data-p="legsL">${legs}</g><g transform="translate(1536 0) scale(-1 1)"><g data-p="legsR">${legs}</g></g>
     <g data-p="all"><path data-p="armL" fill="none" stroke="${INK}" stroke-width="86" stroke-linecap="round"/><path data-p="armR" fill="none" stroke="${INK}" stroke-width="86" stroke-linecap="round"/>
       <path data-p="fleshL" fill="none" stroke="${CORAL}" stroke-width="44" stroke-linecap="round"/><path data-p="fleshR" fill="none" stroke="${CORAL}" stroke-width="44" stroke-linecap="round"/>
       <g data-p="hat" transform="translate(0 -14)"></g>
-      ${eye("L", 576)}${eye("R", 954)}
+      ${eye(id, "L", 576)}${eye(id, "R", 954)}
       <path fill="${CORAL}" ${line} stroke-width="24" d="M315 364C370 346 410 315 455 298 560 280 680 281 768 268 856 281 976 280 1081 298 1126 315 1166 346 1221 364 1206 384 1190 388 1165 388 1180 404 1195 414 1220 424 1206 440 1192 442 1174 440 1196 454 1212 470 1212 500 1212 700 1010 828 768 828S324 700 324 500C324 470 340 454 362 440 344 442 330 440 316 424 341 414 356 404 371 388 346 388 330 384 315 364Z"/>
       <path fill="none" stroke="#ff8a70" stroke-width="16" stroke-linecap="round" d="M470 330C560 312 640 312 700 304"/>
       <g fill="${INK}"><circle cx="461" cy="375" r="11"/><circle cx="509" cy="352" r="11"/><circle cx="1022" cy="352" r="11"/><circle cx="1069" cy="375" r="11"/></g>
       <g data-p="blush" fill="#ff9d86" opacity="0"><ellipse cx="545" cy="420" rx="58" ry="26"/><ellipse cx="991" cy="420" rx="58" ry="26"/></g>
       <g data-p="mouth"><clipPath id="${id}-mouth"><path data-p="lips"/></clipPath><path data-p="hole" fill="${INK}" stroke="${INK}" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
         <g clip-path="url(#${id}-mouth)"><ellipse data-p="tongue" cx="768" rx="62" ry="36" fill="#ff8f7c"/></g></g>
+      <g data-p="mask"></g>
       <path data-p="sweat" fill="#9fe3ef" stroke="${INK}" stroke-width="12" stroke-linejoin="round" d="M1130 232c26 36 36 52 36 68a36 36 0 0 1-72 0c0-16 10-32 36-68Z" opacity="0"/>
       <g data-p="cards"></g>
       <path fill="${CREAM}" ${line} stroke-width="24" d="M525 775C600 730 690 714 768 714S936 730 1011 775C936 815 850 828 768 828S600 815 525 775Z"/>
@@ -320,8 +333,8 @@ function drawing() {
 const backCard = (i, n) => {
   const spread = Math.min(9, 36 / n);
   const angle = (i - (n - 1) / 2) * spread;
-  return `<g transform="rotate(${angle} 768 1500)"><rect x="668" y="452" width="200" height="300" rx="26" fill="${CREAM}" ${line} stroke-width="20"/>
-    <rect x="694" y="478" width="148" height="248" rx="12" fill="#12605e"/><path d="M768 536 806 602 768 668 730 602Z" fill="${CREAM}"/></g>`;
+  return `<g transform="rotate(${angle} 768 1500)"><g class="held-card"><rect x="668" y="452" width="200" height="300" rx="26" fill="${CREAM}" ${line} stroke-width="20"/>
+    <rect x="694" y="478" width="148" height="248" rx="12" fill="#12605e"/><path d="M768 536 806 602 768 668 730 602Z" fill="${CREAM}"/></g></g>`;
 };
 
 /** Put a living crab into `el`. It looks at the pointer unless told otherwise. */
@@ -475,7 +488,15 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
   });
   eyeball.observe(el);
   cardsHeld(cards);
-  if (hat) parts.hat.innerHTML = HATS[hat] ?? "";
+  // Hats pop on, and some come with something for the face.
+  function wear(name) {
+    for (const [part, wardrobe] of [
+      ["hat", HATS],
+      ["mask", MASKS],
+    ])
+      parts[part].innerHTML = Object.hasOwn(wardrobe, name) ? `<g class="worn">${wardrobe[name]}</g>` : "";
+  }
+  wear(hat);
   settle();
   if (!calm.matches) frame = requestAnimationFrame(tick);
 
@@ -502,9 +523,12 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
       target = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : at;
     },
     hold: cardsHeld,
-    wear(name) {
-      parts.hat.innerHTML = HATS[name] ?? "";
+    /** Reach for one of the cards it holds, or for none. */
+    finger(i) {
+      for (const [n, card] of [...parts.cards.children].entries())
+        card.firstElementChild.classList.toggle("up", n === i);
     },
+    wear,
     remove() {
       cancelAnimationFrame(frame);
       eyeball.disconnect();

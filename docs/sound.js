@@ -1,5 +1,7 @@
-// Every sound is made on the spot from oscillators and noise, so there is
-// nothing to download. Browsers allow sound only after a click or a key.
+// A handful of soft sounds for the things that matter: a card lands, a blow
+// lands, your turn, the end. The rest of the table is silent. They are made on
+// the spot, so there is nothing to download. Browsers allow sound only after a
+// click or a key.
 import { t } from "./text.js";
 
 const store = "deckapod.sound";
@@ -22,7 +24,7 @@ function build(context) {
   out.threshold.value = -16;
   out.ratio.value = 5;
   const master = ctx.createGain();
-  master.gain.value = 1.7;
+  master.gain.value = 0.9;
   out.connect(master).connect(ctx.destination);
   dry = ctx.createGain();
   dry.connect(out);
@@ -114,146 +116,41 @@ function noise({
   source.stop(t + attack + length + 0.05);
 }
 const jitter = (x, by = 0.06) => x * (1 + (Math.random() * 2 - 1) * by);
-const bell = (f, at, gain = 0.09, length = 0.5) => {
-  tone(f, { at, gain, length, echo: 0.5 });
-  tone(f * 2.76, { at, gain: gain * 0.25, length: length * 0.4, echo: 0.5 });
-};
 const mallet = (f, at, gain = 0.14, into) => {
   tone(f, { at, gain, length: 0.34, echo: 0.35, into });
   tone(f * 3.93, { at, gain: gain * 0.3, length: 0.06, into });
 };
 
 const effects = {
-  lift: () => noise({ f: jitter(3200), q: 2, length: 0.035, gain: 0.05 }),
-  slide: () => noise({ f: jitter(1400), to: jitter(3600), q: 0.8, length: 0.11, gain: 0.16, attack: 0.03 }),
-  place(weight = 1) {
-    tone(jitter(170 - weight * 6), {
-      to: 46,
-      length: 0.2 + weight * 0.02,
-      gain: Math.min(0.55, 0.26 + weight * 0.035),
-    });
-    noise({ f: 900, type: "lowpass", length: 0.1, gain: 0.26 });
-    if (weight > 5) tone(62, { to: 34, length: 0.7, gain: 0.4 });
+  card(weight = 1) {
+    tone(jitter(150 - weight * 5), { to: 70, length: 0.07, gain: 0.13 });
+    noise({ f: 700, type: "lowpass", length: 0.045, gain: 0.07 });
   },
-  swing: () => noise({ f: 380, to: 2400, q: 1.1, length: 0.2, gain: 0.2, attack: 0.08 }),
   hit(n = 1) {
     const force = Math.min(1, n / 9);
-    tone(jitter(230 - force * 90), {
-      to: 44,
-      type: "triangle",
-      length: 0.14 + force * 0.16,
-      gain: 0.34 + force * 0.2,
-    });
-    noise({ f: 2100 - force * 1100, q: 0.6, length: 0.06 + force * 0.09, gain: 0.3 + force * 0.2 });
-    if (force > 0.5) tone(58, { to: 30, length: 0.5, gain: 0.5 });
-  },
-  shell() {
-    for (const [i, f] of [1240, 1870, 2630, 3490].entries()) bell(jitter(f, 0.02), i * 0.018, 0.07, 0.35);
-    noise({ f: 5200, type: "highpass", length: 0.12, gain: 0.14 });
-  },
-  heal() {
-    for (const [i, f] of [523, 659, 784, 1047].entries()) bell(f, i * 0.055, 0.07, 0.4);
-  },
-  buff() {
-    tone(320, { to: 760, type: "triangle", length: 0.2, gain: 0.14, attack: 0.03 });
-    bell(1320, 0.12, 0.05, 0.3);
-  },
-  armor() {
-    bell(740, 0, 0.09, 0.3);
-    noise({ f: 2600, q: 5, length: 0.08, gain: 0.2 });
-  },
-  freeze() {
-    for (let i = 0; i < 6; i++) bell(jitter(2400, 0.4), i * 0.028, 0.035, 0.3);
-    noise({ f: 6200, type: "highpass", length: 0.3, gain: 0.07, attack: 0.05 });
-  },
-  silence: () => tone(420, { to: 90, type: "sawtooth", low: 700, length: 0.35, gain: 0.14 }),
-  cast() {
-    tone(260, { to: 1100, type: "sawtooth", low: 1500, length: 0.26, gain: 0.1, attack: 0.05, echo: 0.5 });
-    noise({ f: 900, to: 4200, q: 2, length: 0.28, gain: 0.1, attack: 0.1 });
-  },
-  trigger: () => bell(990, 0, 0.12, 0.25),
-  pop() {
-    tone(jitter(520), { to: 90, length: 0.12, gain: 0.26 });
-    noise({ f: 1500, q: 0.7, length: 0.08, gain: 0.22 });
-    for (let i = 0; i < 3; i++) effects.bubble(0.08 + i * 0.07);
-  },
-  bubble: (at = 0) => tone(jitter(330, 0.3), { to: jitter(980, 0.3), at, length: 0.07, gain: 0.16 }),
-  mana: (n = 1) => {
-    for (let i = 0; i < Math.min(n, 10); i++) bell(700 + i * 70, i * 0.035, 0.07, 0.2);
+    tone(jitter(120 - force * 30), { to: 48, length: 0.1 + force * 0.06, gain: 0.15 + force * 0.12 });
+    noise({ f: 520, type: "lowpass", length: 0.05, gain: 0.07 + force * 0.05 });
   },
   turn() {
-    mallet(392, 0, 0.13);
-    mallet(587, 0.11, 0.13);
+    mallet(392, 0, 0.05);
+    mallet(523, 0.1, 0.05);
   },
-  press() {
-    tone(210, { to: 120, type: "triangle", length: 0.07, gain: 0.34 });
-    noise({ f: 1900, q: 1.5, length: 0.03, gain: 0.16 });
-  },
-  clack() {
-    noise({ f: jitter(2300), q: 7, length: 0.03, gain: 0.5 });
-    noise({ f: jitter(1900), q: 7, at: 0.09, length: 0.03, gain: 0.4 });
-  },
-  poke: () => tone(jitter(300), { to: 640, type: "triangle", length: 0.09, gain: 0.2 }),
-  heartbeat() {
-    tone(66, { to: 40, length: 0.13, gain: 0.26 });
-    tone(60, { to: 36, at: 0.2, length: 0.16, gain: 0.2 });
-  },
-  no: () => tone(170, { to: 130, type: "square", low: 600, length: 0.12, gain: 0.1 }),
   win() {
-    const notes = [392, 494, 587, 784, 740, 784, 988];
-    const times = [0, 0.13, 0.26, 0.39, 0.62, 0.75, 0.88];
-    for (const [i, f] of notes.entries()) {
-      mallet(f, times[i], 0.14);
-      tone(f / 2, {
-        type: "sawtooth",
-        low: 1100,
-        at: times[i],
-        length: i === 6 ? 0.9 : 0.2,
-        gain: 0.07,
-        echo: 0.5,
-      });
-    }
+    for (const [i, f] of [392, 494, 587, 784].entries()) mallet(f, i * 0.13, 0.07);
   },
   lose() {
-    for (const [i, f] of [330, 311, 294, 220].entries())
-      tone(f, {
-        to: i === 3 ? f * 0.86 : f,
-        type: "sawtooth",
-        low: 900,
-        at: i * 0.3,
-        length: i === 3 ? 0.9 : 0.26,
-        gain: 0.15,
-        attack: 0.03,
-        echo: 0.5,
-      });
+    for (const [i, f] of [392, 349, 294].entries()) mallet(f, i * 0.2, 0.06);
   },
 };
 
+const heard = {};
 /** Play an effect by name. Before the first click there is nothing to hear. */
 export function play(name, ...args) {
   if (!ctx || !wants.effects || document.hidden) return;
+  // Several blows at once make one sound.
+  if (ctx.currentTime - (heard[name] ?? -1) < 0.15) return;
+  heard[name] = ctx.currentTime;
   effects[name](...args);
-}
-/** The crab's voice: one clicky syllable for every few letters. */
-export function speak(text, pitch = 1) {
-  if (!ctx || !wants.effects || document.hidden) return;
-  const syllables = Math.min(16, Math.ceil(text.length / 3.2));
-  const asks = text.trim().endsWith("?");
-  for (let i = 0; i < syllables; i++) {
-    const code = text.charCodeAt((i * 3) % text.length);
-    const rise = asks && i > syllables - 4 ? 1.12 ** (i - syllables + 4) : 1;
-    const f = pitch * rise * (190 + (code % 13) * 13);
-    tone(f, {
-      to: f * (code % 2 ? 1.22 : 0.84),
-      type: "square",
-      low: 1500,
-      at: i * 0.068,
-      length: 0.05,
-      gain: 0.13,
-      echo: 0.3,
-    });
-    if (i % 3 === 0) noise({ f: 1900 + (code % 9) * 120, q: 9, at: i * 0.068, length: 0.018, gain: 0.12 });
-  }
 }
 
 // ── A shanty that never ends ────────────────────────────────────
@@ -318,7 +215,7 @@ function score(length = 0.25) {
 function band() {
   const on = wants.music && playing && !document.hidden;
   if (!ctx) return;
-  tunes.gain.setTargetAtTime(on ? 0.4 : 0, ctx.currentTime, 0.25);
+  tunes.gain.setTargetAtTime(on ? 0.3 : 0, ctx.currentTime, 0.25);
   if (on && !loop) {
     next = Math.max(next, ctx.currentTime + 0.1);
     loop = setInterval(score, 90);
@@ -335,12 +232,15 @@ export function music(on, level = heat) {
   band();
 }
 
-/** Buttons for a table's top bar. */
+/** The switches in the page header. */
 export function soundButtons(icon) {
-  return ["effects", "music"]
+  return [
+    ["effects", "sound", t`Sound`],
+    ["music", "note", t`Music`],
+  ]
     .map(
-      (k) =>
-        `<button type="button" class="chip" data-sound="${k}" aria-pressed="${wants[k]}">${icon(k === "effects" ? "sound" : "note")}<span>${k === "effects" ? t`Sound` : t`Music`}</span></button>`,
+      ([key, sign, name]) =>
+        `<button type="button" data-sound="${key}" aria-pressed="${wants[key]}" aria-label="${name}" title="${name}">${icon(sign)}</button>`,
     )
     .join("");
 }
@@ -349,15 +249,14 @@ document.addEventListener("click", (e) => {
   if (!button) return;
   const { sound } = button.dataset;
   wants[sound] = !wants[sound];
-  for (const twin of document.querySelectorAll(`[data-sound="${sound}"]`))
-    twin.setAttribute("aria-pressed", wants[sound]);
+  button.setAttribute("aria-pressed", wants[sound]);
   try {
     localStorage.setItem(store, JSON.stringify(wants));
   } catch {
     // See above.
   }
   band();
-  play("press");
+  play("turn");
 });
 for (const type of ["pointerdown", "keydown"])
   addEventListener(
@@ -377,11 +276,10 @@ export async function render(what, seconds = 2) {
   const offline = new OfflineAudioContext(1, 44100 * seconds, 44100);
   build(offline);
   if (what === "music") {
-    tunes.gain.value = 0.4;
+    tunes.gain.value = 0.3;
     next = bar = 0;
     score(seconds);
-  } else if (what === "speech") speak("You call that a hand, my friend?");
-  else effects[what]();
+  } else effects[what]();
   const buffer = await offline.startRendering();
   [ctx, out, dry, wet, hiss, tunes, next, bar] = live;
   return buffer.getChannelData(0);
