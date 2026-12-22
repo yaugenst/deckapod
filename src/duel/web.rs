@@ -1,7 +1,9 @@
 //! The browser boundary. Strings in, strings out, like the other games.
 use super::{
     import::{Imported, import},
-    moments, table,
+    moments,
+    style::Lean,
+    table,
 };
 use serde_json::Value;
 use wasm_bindgen::prelude::*;
@@ -64,7 +66,7 @@ impl Match {
     /// `lean` is JSON, or empty to play its best move.
     pub fn respond(&mut self, lean: &str) -> Result<String, JsError> {
         let lean = match lean {
-            "" => table::Lean::default(),
+            "" => Lean::default(),
             lean => serde_json::from_str(lean).map_err(error)?,
         };
         let step = self.0.respond(&lean);

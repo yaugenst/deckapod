@@ -76,6 +76,7 @@ async function duel(page, fits) {
     assert.deepEqual(tight, [], "Card text overflows");
   }
   await page.locator("[name=level]").first().check({ force: true });
+  await page.locator("[name=style][value=brawler]").check({ force: true });
   await page.locator(".duel-setup [type=submit]").click();
   await page.locator("[data-swap='0']").click();
   await page.locator("[data-do=keep]", { hasText: "Replace 1" }).click();

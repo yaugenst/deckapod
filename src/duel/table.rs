@@ -5,9 +5,10 @@ use super::{
     import::{self, Imported},
     moments::{Recap, Story, odds},
     rules::Event,
+    style::{Lean, Style},
     *,
 };
-use crate::search::{Game, Line, Search, Settings};
+use crate::search::{Game, Search, Settings};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -40,6 +41,9 @@ pub struct Setup {
     /// The `index` of every step so far, to resume a saved match.
     #[serde(default)]
     pub moves: Vec<i32>,
+    /// How the computer likes to play.
+    #[serde(default)]
+    pub style: Style,
 }
 
 struct Step {
@@ -55,59 +59,10 @@ pub struct Match {
     g: Duel,
     decks: [Value; 2],
     seed: u64,
+    style: Style,
     steps: Vec<Step>,
     search: Option<Search<Duel>>,
     story: Story,
-}
-
-/// What the computer favors among moves that are about as good. This gives it a
-/// temper or a style of play without making it blind.
-#[derive(Default, Deserialize)]
-#[serde(deny_unknown_fields, default)]
-pub struct Lean {
-    /// How much of its chance to win it would give up, from 0 to 1.
-    slack: f64,
-    /// Going for your hero.
-    face: f64,
-    /// Fighting your units.
-    trade: f64,
-    /// Expensive cards.
-    show: f64,
-    /// Protecting itself.
-    guard: f64,
-    /// A unit it wants to see gone, by the view's id.
-    grudge: Option<String>,
-}
-impl Lean {
-    /// From 0 to 1.
-    fn appeal(&self, g: &Duel, action: Action) -> f64 {
-        let foe = Who::Hero(1 - g.side);
-        let target = match action {
-            Action::Attack(_, to) => Some(to),
-            Action::Play(_, to, _) | Action::Power(to) => to,
-            _ => None,
-        };
-        let mut sum = 0.;
-        if target == Some(foe) {
-            sum += self.face;
-        }
-        match action {
-            Action::Attack(_, Who::Unit(_)) => sum += self.trade,
-            Action::Play(i, ..) => {
-                let card = &g.lib[g.player(g.side).hand[usize::from(i)].def];
-                sum += self.show * f64::from(card.cost) / 10.;
-                if card.keys.contains(Keys::GUARD) || target == Some(Who::Hero(g.side)) {
-                    sum += self.guard;
-                }
-            }
-            _ => {}
-        }
-        let grudge = self.grudge.as_deref();
-        if grudge.is_some() && target.map(|t| json!(t)).as_ref().and_then(Value::as_str) == grudge {
-            sum += 1.;
-        }
-        sum.clamp(0., 1.)
-    }
 }
 
 /// Every legal move at one of your decisions, each searched equally long on the
@@ -354,6 +309,7 @@ impl Match {
                 json!({"index": index, "name": deck.name, "hero": import::hero(deck.class)})
             }),
             seed: setup.seed,
+            style: setup.style,
             steps: vec![],
             search: None,
         };
@@ -491,7 +447,11 @@ impl Match {
         let seat = self.g.actor().context("The match is over")?;
         let seed = self.seed.wrapping_add(self.steps.len() as u64 * 7919);
         let search = self.search.get_or_insert_with(|| {
-            Search::new(self.g, usize::from(seat), seed, Settings::default())
+            let mut g = self.g;
+            if seat == CRAB {
+                g.tastes[usize::from(CRAB)] = self.style.into();
+            }
+            Search::new(g, usize::from(seat), seed, Settings::default())
         });
         search.run(iterations);
         Ok(search.iterations())
@@ -505,24 +465,7 @@ impl Match {
             self.think(1)?;
         }
         let search = self.search.as_ref().context("Think first")?;
-        // A move that was barely tried has no value to go by.
-        let mut lines = search.lines();
-        let enough = lines[0].visits.div_ceil(20);
-        lines.retain(|l| l.visits >= enough);
-        let top = lines[0].value;
-        let suits = |l: &Line<Action>| {
-            let loss = (top - l.value).max(0.);
-            if loss > lean.slack {
-                return f64::MIN;
-            }
-            lean.slack * lean.appeal(&self.g, l.action) - loss
-        };
-        // The first of equals is the most trusted.
-        let chosen = (0..lines.len()).rev().max_by(|&a, &b| {
-            let (a, b) = (suits(&lines[a]), suits(&lines[b]));
-            a.total_cmp(&b)
-        });
-        let chosen = lines.remove(chosen.context("The crab has no move")?);
+        let (chosen, lines) = lean.pick(&self.g, search.lines());
         let rival = lines.iter().max_by(|a, b| a.value.total_cmp(&b.value));
         let thought = json!({"gap": rival.map(|l| chosen.value - l.value), "rival": rival.map(|l| self.gesture(l.action))});
         // What it expects knowing its own hand, so its mood can be a tell.
@@ -705,6 +648,7 @@ mod tests {
             decks: [Choice::Listed(3), Choice::Listed(1)],
             seed: 77,
             moves,
+            style: Style::Even,
         };
         let mut game = Match::new(setup(vec![]))?;
         let moves = game.finish(40)?;
@@ -728,6 +672,7 @@ mod tests {
             decks: [Choice::Listed(1), Choice::Listed(2)],
             seed: 8,
             moves: vec![],
+            style: Style::Even,
         })?;
         game.finish(20)?;
         for step in game.decisions() {
@@ -761,6 +706,7 @@ mod tests {
             decks: [Choice::Listed(0), Choice::Listed(3)],
             seed: 5,
             moves: vec![],
+            style: Style::Even,
         })?;
         while game.g.actor() != Some(YOU) || game.g.phase == Phase::Opening {
             game.play(0)?;
@@ -792,6 +738,7 @@ mod tests {
                 decks: [Choice::Listed(0), Choice::Listed(1)],
                 seed,
                 moves: vec![],
+                style: Style::Even,
             })?;
             while let Some(seat) = game.g.actor() {
                 game.think(4)?;
@@ -833,6 +780,7 @@ mod tests {
             ],
             seed: 4,
             moves: vec![],
+            style: Style::Even,
         };
         let mut game = Match::with(file, setup)?;
         assert_eq!(game.view()["you"]["hero"], "HUNTER");
@@ -869,6 +817,7 @@ mod tests {
             decks: [Choice::Listed(0), Choice::Listed(1)],
             seed: 6,
             moves,
+            style: Style::Even,
         };
         let mut game = Match::new(setup(vec![]))?;
         let mut moves = vec![];
@@ -906,6 +855,7 @@ mod tests {
                     decks,
                     seed,
                     moves: vec![],
+                    style: Style::Even,
                 })?;
                 while let Some(seat) = game.g.actor() {
                     game.think(120)?;
@@ -946,6 +896,7 @@ mod tests {
                 decks: [seed as usize % 4, (seed as usize / 4 + 1) % 4].map(Choice::Listed),
                 seed,
                 moves: vec![],
+                style: Style::Even,
             })?;
             while let Some(seat) = game.g.actor() {
                 let step = if seat == YOU {
