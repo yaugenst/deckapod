@@ -1,8 +1,9 @@
 //! The browser boundary. Strings in, strings out, like the other games.
 use super::{
     import::{Imported, import},
-    table,
+    moments, table,
 };
+use serde_json::Value;
 use wasm_bindgen::prelude::*;
 
 fn error(e: impl std::fmt::Display) -> JsError {
@@ -54,8 +55,23 @@ impl Match {
     pub fn think(&mut self, iterations: usize) -> Result<u32, JsError> {
         self.0.think(iterations).map_err(error)
     }
-    pub fn respond(&mut self) -> Result<String, JsError> {
-        self.0.respond().map(|v| v.to_string()).map_err(error)
+    pub fn cheat(&mut self) -> Result<String, JsError> {
+        self.0.cheat().map(|v| v.to_string()).map_err(error)
+    }
+    pub fn caught(&mut self) -> Result<String, JsError> {
+        self.0.caught().map(|v| v.to_string()).map_err(error)
+    }
+    /// `lean` is JSON, or empty to play its best move.
+    pub fn respond(&mut self, lean: &str) -> Result<String, JsError> {
+        let lean = match lean {
+            "" => table::Lean::default(),
+            lean => serde_json::from_str(lean).map_err(error)?,
+        };
+        let step = self.0.respond(&lean);
+        step.map(|v| v.to_string()).map_err(error)
+    }
+    pub fn recap(&self) -> Result<Recap, JsError> {
+        self.0.recap().map(Recap).map_err(error)
     }
     pub fn hint(&self) -> Result<String, JsError> {
         self.0.hint().map(|v| v.to_string()).map_err(error)
@@ -73,6 +89,23 @@ impl Match {
     pub fn review(&self, step: usize, iterations: usize) -> Result<String, JsError> {
         let review = self.0.review(step, iterations);
         review.map(|v| v.to_string()).map_err(error)
+    }
+}
+
+#[wasm_bindgen]
+pub struct Recap(moments::Recap);
+
+#[wasm_bindgen]
+impl Recap {
+    pub fn run(&mut self, iterations: usize) {
+        self.0.run(iterations);
+    }
+    /// Compare the decisions that stood out so far. Call it once, then run on.
+    pub fn focus(&mut self) {
+        self.0.focus();
+    }
+    pub fn moments(&self) -> String {
+        Value::from(self.0.moments(&table::describe)).to_string()
     }
 }
 
