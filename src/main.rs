@@ -1,7 +1,7 @@
 //! Small JSON CLI. Native filesystem access lives here and in the two optional
 //! benchmark adapters. The web worker shares exactly the same Study API.
 use anyhow::{Context, Result, bail, ensure};
-use deckapod::{Study, classic, import};
+use deckapod::{Study, classic, duel, import};
 use serde_json::{Value, json};
 use std::{
     env,
@@ -15,6 +15,7 @@ const USAGE: &str = "deckapod demo | info | run [REQUEST.json] | selfplay [OPTIO
 deckapod import BUILD cards.collectible.json > pool.json
 deckapod replay GAME FRAME --data DIR
 deckapod bench --data DIR
+deckapod duel match | arena | tune
 
 Source options
   --data DIR                       Local benchmark (or DECKAPOD_DATA)
@@ -48,6 +49,11 @@ fn main() -> Result<()> {
             File::open(&path).with_context(|| format!("Reading {path}"))?,
             io::stdout().lock(),
         )?;
+        return Ok(());
+    }
+    if command == "duel" {
+        let result = duel::lab::run(&args.collect::<Vec<_>>())?;
+        println!("{result}");
         return Ok(());
     }
     let mut data = env::var_os("DECKAPOD_DATA").map(PathBuf::from);

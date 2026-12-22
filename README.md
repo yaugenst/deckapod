@@ -6,7 +6,7 @@
 <p align="center"><em>Two claws. Five cards. A statistically significant problem.</em></p>
 <p align="center"><strong><a href="https://yaugenst.github.io/deckapod/">Play in your browser</a></strong> · <a href="https://yaugenst.github.io/deckapod/Deckapod.zip">Download offline</a> · <a href="LICENSE">MIT license</a></p>
 
-**Deckapod is an offline card simulator written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
+**Deckapod is an offline card simulator, and a card game you can lose to a crab, written in Rust.** Give it a hand and a few possible moves. It deals the same hidden cards to each move, plays out the consequences and shows how often your choice actually mattered.
 
 You can misplay a hand once. The crab can misplay it 8,192 times and put error bars on it.
 
@@ -21,7 +21,22 @@ Open [Deckapod](https://yaugenst.github.io/deckapod/) and pick a game. Tick **Hi
 | [Cribbage](https://yaugenst.github.io/deckapod/#cribbage) | All 15 pairs you could send to either crib | Hand, signed crib and heels. Uniform opponent discards. No opponent hand score or pegging. |
 | [Hearthstone](https://yaugenst.github.io/deckapod/#hearthstone) | Candidate plays from a position, or strategy matchups from the opening draw | Bring a local card file. Experimental rules and heuristic policies. Special effects have partial coverage. |
 
-The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears the study. Exported JSON stays wherever you save it.
+## Duel the crab
+
+[The duel](https://yaugenst.github.io/deckapod/#duel) is a full game against the computer. Build a board, protect your hero and take theirs from 30 health to zero. *Low Tide*, its original set, has four 30-card decks to choose from.
+
+* **Red Claw** floods the shore with crabs.
+* **Storm Callers** chain spells and burn.
+* **Deep Wardens** hide behind walls until the whales arrive.
+* **Ghost Fleet** profits from its own losses.
+
+Drag cards or click them. **Ask the crab** shows what it would do in your seat. After the match, **Review my moves** lists the decisions that cost you the most. The crab never looks at your hand or at either deck's order. It guesses them, thousands of times, from what it could have seen.
+
+An unfinished match stays in your browser's storage so you can resume it. It never leaves your machine.
+
+## Behind the curtain
+
+The browser runs the engine in a WebAssembly worker. The site has no backend, telemetry, browser extension or live game connection. The app reads your files in the current tab. Reloading clears a study. Exported JSON stays wherever you save it.
 
 ## Run it offline
 
@@ -77,9 +92,21 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 
 * [Classic cards](src/classic/) share a deck and parsing. Each game has its own typed decisions and evaluator.
 * [The combat model](src/engine/) resolves actions and effects. [Policies](src/policy.rs) choose from a [visible view](src/view.rs) that excludes hidden cards.
+* [The duel](src/duel/) is driven by data. [A card](cards/low-tide.json) lists its effects, and the same list runs the rules and writes the text on the card.
+* [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
-To add a different deckbuilder, start with `paired::compare` or `paired::visit`. Write the game's own deal and play functions. Reuse the classic deck only if the rules call for it. Register its browser entry in [the game library](docs/catalog.js) and supply its own controls.
+To add a card to the duel, add an entry to the set. The engine checks it when it loads. New mechanics go in the [card language](src/duel/cards.rs), the [resolver](src/duel/rules.rs) and the [text writer](src/duel/text.rs). Then see what the crab makes of it.
+
+```sh
+target/release/deckapod duel arena 1500 instinct 100   # Think for 1,500 iterations a move, or play on instinct
+target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 2
+target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
+```
+
+`arena` reports the score of the first player with a 95% margin, how each deck fared and whether the crab's forecasts came true.
+
+To add a different kind of study, start with `paired::compare` or `paired::visit`. Write the game's own deal and play functions. Reuse the classic deck only if the rules call for it. Register its browser entry in [the game library](docs/catalog.js) and supply its own controls.
 
 A game you play rather than study brings its own screen. Give its library entry a `load` function that imports a module exporting `mount(root, { ask })`. It draws inside `root`, starts with its own `h1` and returns `{ unmount() }`, which the page calls when you leave. `ask` sends a message to the worker. Everything happens on the page, so there are no dialogs. Link its stylesheet from `index.html` and the offline build will pick it up.
 
@@ -103,7 +130,7 @@ npm test
 
 `npm run format` applies Rust and web formatting and safe lint fixes. Biome checks the JavaScript, HTML and CSS sources. The generated bindings in `docs/engine/` belong to wasm-bindgen.
 
-`npm test` compares full native and WebAssembly reports, builds the single-file app and tests both browser entry points. All public checks run on classic hands and synthetic inputs. Private regression data is optional and stays outside the repository.
+`npm test` compares full native and WebAssembly reports and a complete duel, builds the single-file app and tests both browser entry points. All public checks run on classic hands and synthetic inputs. Private regression data is optional and stays outside the repository.
 
 Open a pull request against `main`. Resolve review threads, keep the branch up to date and wait for **Rust checks** and **Web checks** before merging. Squash and rebase are both available.
 

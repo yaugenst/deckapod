@@ -1,0 +1,893 @@
+/* The duel table. Everything is scoped to its own root element. */
+.duel {
+  --tone: #8d7a4b;
+  --gold: #f3b545;
+  padding-bottom: 24px;
+}
+.duel .crew-claw {
+  --tone: #c9492f;
+}
+.duel .crew-storm {
+  --tone: #3a68a8;
+}
+.duel .crew-deep {
+  --tone: #1a7466;
+}
+.duel .crew-ghost {
+  --tone: #6b5796;
+}
+.duel .crew-neutral {
+  --tone: #85714a;
+}
+.duel .glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.duel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+}
+.duel-top h1 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+/* Choosing decks */
+.duel-setup {
+  display: grid;
+  gap: 24px;
+}
+.duel-setup legend {
+  font: 700 20px / 1.2 var(--serif);
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.decks,
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.decks.slim {
+  grid-template-columns: repeat(5, 1fr);
+}
+.levels {
+  grid-template-columns: repeat(3, 1fr);
+}
+.deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.deck:hover {
+  border-color: var(--tone);
+}
+.deck:has(:checked) {
+  border-color: var(--tone);
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+.deck:has(:focus-visible) {
+  outline: 3px solid #efa340;
+  outline-offset: 2px;
+}
+.deck input {
+  position: absolute;
+  opacity: 0;
+}
+.deck b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.deck small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.deck-art {
+  width: 58px;
+  height: 58px;
+  color: var(--tone);
+}
+.decks.slim .deck-art {
+  width: 38px;
+  height: 38px;
+}
+.decks.slim small {
+  display: none;
+}
+.deck-list {
+  font-size: 14px;
+}
+.deck-list summary {
+  margin-top: 8px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.spread-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 10px;
+  margin-top: 14px;
+}
+.copy {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  color: var(--muted);
+}
+.duel-setup .primary {
+  justify-self: start;
+  padding: 0 28px;
+}
+
+/* A full card. Everything inside scales with its font size. */
+.dcard {
+  position: relative;
+  display: grid;
+  grid-template-rows: 4.7em auto 1fr auto;
+  width: 9.6em;
+  height: 13.4em;
+  padding: 0.5em 0.6em 0.55em;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  color: #2b3a38;
+  background: linear-gradient(color-mix(in srgb, var(--tone) 26%, #fffaf0) 5.4em, #fffaf0 5.4em);
+  border: 0.17em solid var(--tone);
+  border-radius: 0.8em;
+  box-shadow: 0 0.2em 0.6em #0a262940;
+}
+.dcard .art {
+  justify-self: center;
+  width: 4.5em;
+  height: 4.5em;
+  color: var(--tone);
+}
+.dcard .name {
+  margin: 0.35em -0.3em 0;
+  font: 700 1em / 1.1 var(--serif);
+  letter-spacing: -0.02em;
+}
+.dcard .text {
+  align-self: center;
+  font-size: 0.82em;
+  font-weight: 400;
+}
+.dcard .tribe {
+  height: 1.3em;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #7b817b;
+}
+.dcard .cost,
+.duel .stat {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  border-radius: 50%;
+}
+.dcard .cost {
+  top: -0.5em;
+  left: -0.5em;
+  background: #2a63b8;
+  box-shadow: 0 0 0 0.16em #fffaf0;
+}
+.piece .stat {
+  bottom: -4px;
+  width: 1.75em;
+  height: 1.75em;
+}
+.piece .attack {
+  left: -4px;
+}
+.piece .health {
+  right: -4px;
+}
+.dcard .cost.less {
+  background: #1c8a5b;
+}
+.dcard .cost.more {
+  background: #b03a2e;
+}
+.duel .stat {
+  bottom: -0.45em;
+  box-shadow: 0 0 0 0.14em #fffaf0;
+}
+.duel .attack {
+  left: -0.45em;
+  color: #30230a;
+  background: var(--gold);
+}
+.duel .health {
+  right: -0.45em;
+  background: #c03a35;
+}
+.duel .piece .health.hurt {
+  color: #ffd9d2;
+  background: #7d1f1d;
+}
+
+/* The table */
+.duel-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 18px;
+  align-items: stretch;
+}
+.mat {
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 0;
+  padding: 16px 20px 12px;
+  user-select: none;
+}
+.mat::after {
+  display: none;
+}
+.duel-table > .mat {
+  container-type: inline-size;
+}
+.edge {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 60px;
+}
+.hero-badge {
+  position: relative;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  color: #fff9eb;
+  background: #06292b80;
+  border-radius: 40px;
+}
+.portrait {
+  width: 50px;
+  height: 50px;
+  padding: 7px;
+  color: #fffaf0;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.life,
+.armor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.life .i {
+  color: #f0705f;
+}
+.armor {
+  padding: 1px 9px;
+  font-size: 16px;
+  color: #17363a;
+  background: #cfdadb;
+  border-radius: 5px 5px 14px 14px;
+}
+.who {
+  text-align: left;
+  font-size: 13px;
+}
+.who small,
+.power small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.mana {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.mana i {
+  width: 11px;
+  height: 15px;
+  background: #0b3036;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.mana i.full {
+  background: #6fb5ff;
+}
+.mana b {
+  margin-left: 6px;
+  font-size: 14px;
+}
+.left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.backs {
+  display: flex;
+  padding-left: 12px;
+}
+.backs i {
+  width: 24px;
+  height: 34px;
+  margin-left: -10px;
+  background: #d9623f;
+  border: 2px solid #fff3dc;
+  border-radius: 4px;
+}
+.backs i.seen {
+  background: var(--gold);
+}
+.shelf {
+  --unit: clamp(38px, calc((100cqw - 124px) / 7), 92px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: calc(var(--unit) * 1.18 + 14px);
+  background: #ffffff08;
+  border-radius: 14px;
+}
+.middle {
+  display: grid;
+  min-height: 48px;
+  align-items: center;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 6px;
+}
+.end.ready {
+  background: var(--gold);
+}
+.thinking i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: duel-think 1s infinite alternate;
+}
+.thinking i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.thinking i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes duel-think {
+  from {
+    opacity: 0.2;
+  }
+}
+.power {
+  gap: 9px;
+  max-width: 270px;
+  padding: 5px 12px 5px 7px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.2;
+  color: #fff9eb;
+  background: #06292b80;
+  border-radius: 12px;
+}
+.power .glyph {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.power b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #fff;
+  background: #2a63b8;
+  border-radius: 50%;
+}
+.power[data-used] {
+  opacity: 0.45;
+}
+
+/* Units in play */
+.piece {
+  position: relative;
+  width: var(--unit);
+  height: calc(var(--unit) * 1.18);
+  font-size: calc(var(--unit) * 0.17);
+  overflow: visible;
+}
+.piece .body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 4px 3px 12px;
+  background: color-mix(in srgb, var(--tone) 24%, #fffaf0);
+  border: 3px solid var(--tone);
+  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
+}
+.piece .art {
+  width: 62%;
+  aspect-ratio: 1;
+  color: var(--tone);
+}
+.piece .name {
+  max-width: 100%;
+  font-size: 0.72em;
+  font-weight: 650;
+  line-height: 1.05;
+  white-space: normal;
+  text-align: center;
+  color: #2b3a38;
+}
+.piece.guard .body {
+  border-width: 5px;
+  border-color: #d5dcda;
+  border-radius: 8px 8px 42% 42% / 8px 8px 24% 24%;
+  outline: 2px solid var(--tone);
+}
+.piece.shell::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 1;
+  background: #ffe07838;
+  border: 2px solid #ffe078;
+  border-radius: 50%;
+}
+.piece.stealth .art,
+.piece.stealth .name {
+  opacity: 0.5;
+}
+.piece.frozen .body {
+  background: #cfeaff;
+  box-shadow: inset 0 0 0 4px #82c3f2;
+}
+.piece.silent .art {
+  filter: grayscale(1);
+}
+.piece.asleep .body {
+  filter: saturate(0.6) brightness(0.88);
+}
+.badges {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+}
+.badges i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  font: 700 10px / 1 sans-serif;
+  color: #fffaf0;
+  background: #17363a;
+  border-radius: 50%;
+}
+
+/* What can act, what can be hit */
+.piece.can .body,
+.power.can,
+.grip-card.can .dcard {
+  box-shadow:
+    0 0 0 2.5px #7be0a2,
+    0 0 16px #7be0a2b0;
+}
+.duel .selected .body,
+.power.selected,
+.grip-card.selected .dcard {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 20px #fff;
+}
+.duel .aim .body,
+.hero-badge.aim {
+  box-shadow:
+    0 0 0 3px #ff7a56,
+    0 0 20px #ff7a56;
+}
+.duel .hinted .body,
+.power.hinted,
+.hero-badge.hinted,
+.grip-card.hinted .dcard {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 22px var(--gold);
+}
+.arrow {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.arrow path {
+  fill: none;
+  stroke: #ff7a56;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+}
+
+/* Your hand */
+.grip {
+  --card: 118px;
+  display: flex;
+  justify-content: center;
+  min-height: 178px;
+  padding: 10px 8px 0;
+}
+.grip-card {
+  position: relative;
+  flex: none;
+  width: var(--card);
+  overflow: visible;
+  touch-action: manipulation;
+}
+.grip-card .dcard {
+  width: 100%;
+  font-size: 12.2px;
+}
+.grip-card + .grip-card {
+  margin-left: min(8px, calc((100% - var(--n) * var(--card)) / (var(--n) - 1)));
+}
+.grip-card:not(.can, .selected, .hinted) .dcard {
+  filter: brightness(0.84) saturate(0.75);
+}
+.grip-card:hover,
+.grip-card:focus-visible,
+.grip-card.selected {
+  z-index: 4;
+  transform: translateY(-14px);
+}
+
+/* Decisions made on the table */
+.talk {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 8px 0;
+  text-align: center;
+}
+.offer,
+.talk .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.offer button {
+  overflow: visible;
+}
+.offer .mode {
+  display: grid;
+  gap: 2px;
+  max-width: 220px;
+}
+.mode small {
+  font-weight: 400;
+}
+.offer .dcard {
+  transition: transform 0.15s;
+}
+.offer button:hover .dcard {
+  transform: translateY(-5px);
+}
+.offer [aria-pressed="true"] .dcard {
+  opacity: 0.4;
+  transform: translateY(8px) rotate(-3deg);
+}
+.reveal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 9;
+  pointer-events: none;
+  translate: -50% -62%;
+  animation: duel-deal 0.25s ease-out;
+}
+.reveal .dcard {
+  font-size: 19px;
+  box-shadow: 0 14px 40px #001a1ca0;
+}
+@keyframes duel-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.7);
+  }
+}
+
+/* Motion */
+.pop {
+  position: absolute;
+  z-index: 10;
+  font: 800 27px / 1 var(--serif);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% -50%;
+  text-shadow:
+    0 0 3px #0a2c2e,
+    0 1px 7px #0a2c2e;
+  animation: duel-pop 0.9s ease-out forwards;
+}
+.pop.bad {
+  color: #ff9079;
+}
+.pop.good {
+  color: #9df0b9;
+}
+@keyframes duel-pop {
+  from {
+    transform: scale(0.6);
+  }
+  25% {
+    transform: scale(1.2);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+.entering {
+  animation: duel-enter 0.25s ease-out;
+}
+@keyframes duel-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.struck {
+  animation: duel-struck 0.25s;
+}
+@keyframes duel-struck {
+  30% {
+    transform: translateX(-5px);
+  }
+  70% {
+    transform: translateX(5px);
+  }
+}
+.stirred {
+  animation: duel-stir 0.35s;
+}
+@keyframes duel-stir {
+  50% {
+    transform: scale(1.12);
+  }
+}
+.piece.dying {
+  opacity: 0;
+  transform: scale(0.6) rotate(8deg);
+  transition: 0.3s;
+}
+.piece.leaving {
+  opacity: 0;
+  transform: translateY(-40px);
+  transition: 0.25s;
+}
+
+/* Beside the table */
+.duel-table aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  /* The table sets the height. A long log scrolls instead of stretching it. */
+  contain: size;
+}
+.duel aside h3 {
+  margin: 0 0 6px;
+}
+.duel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inspect {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: start;
+}
+.inspect .dcard {
+  font-size: 17.5px;
+  margin-top: 8px;
+}
+.inspect dl {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.inspect dt,
+.inspect dd {
+  display: inline;
+  margin: 0;
+}
+.inspect dt {
+  margin-right: 5px;
+  font-weight: 700;
+}
+.log {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 13px;
+}
+.log ol {
+  overflow: auto;
+}
+.log li {
+  padding: 3px 0 3px 9px;
+  border-left: 3px solid #d9623f;
+}
+.log li.ours {
+  border-color: var(--win);
+}
+.log li.turn {
+  margin-top: 6px;
+  padding-left: 0;
+  font-weight: 700;
+  color: var(--muted);
+  border: 0;
+}
+.advice {
+  padding: 12px 14px;
+  background: #fdf1d5;
+  border-radius: 12px;
+}
+.advice li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+.review {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 22px 24px;
+}
+.review progress {
+  width: 100%;
+  accent-color: var(--teal);
+}
+.review li {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.review .when {
+  color: var(--muted);
+}
+.cost-of {
+  text-align: right;
+  font-weight: 700;
+  color: #b5432b;
+}
+.cost-of small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+@media (max-height: 820px) and (min-width: 721px) {
+  .mat {
+    padding-block: 10px;
+  }
+  .shelf {
+    --unit: clamp(38px, calc((100cqw - 124px) / 7), 76px);
+  }
+  .edge {
+    min-height: 54px;
+  }
+  .grip {
+    --card: 104px;
+    min-height: 158px;
+  }
+  .grip-card .dcard {
+    font-size: 10.8px;
+  }
+}
+@media (max-width: 1080px) {
+  .duel-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-table aside {
+    contain: none;
+    flex-flow: row wrap;
+    align-items: flex-start;
+  }
+  .duel-table aside > * {
+    flex: 1 1 260px;
+  }
+  .log ol {
+    max-height: 260px;
+    overflow: auto;
+  }
+}
+@media (max-width: 720px) {
+  .decks,
+  .decks.slim,
+  .levels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mat {
+    padding: 10px 8px;
+  }
+  .shelf {
+    --unit: clamp(38px, calc((100cqw - 50px) / 7), 92px);
+    gap: 5px;
+  }
+  .edge {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .who,
+  .mana i,
+  .left,
+  .power small {
+    display: none;
+  }
+  .grip {
+    --card: 92px;
+    min-height: 146px;
+  }
+  .grip-card .dcard {
+    font-size: 9.6px;
+  }
+  .offer .dcard {
+    font-size: 11px;
+  }
+  .review li {
+    grid-template-columns: 1fr auto;
+  }
+  .review .when {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel * {
+    animation-duration: 0.01s;
+    transition: none;
+  }
+}
