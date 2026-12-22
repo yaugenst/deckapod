@@ -117,7 +117,7 @@ export const lines = {
   ],
   yourHunter: [
     "Jäger also. Alles, was du hast, hat Zähne. Hast du die VORHER gefüttert?",
-    "Keine Haustiere. Steht an der Tür. …WIE viele Haustiere?",
+    "Keine Haustiere. Steht an der Tür. … WIE viele Haustiere?",
   ],
   yourWarrior: [
     "Krieger. So viel Rüstung. Ich bin mit meiner GEBOREN.",
@@ -338,7 +338,7 @@ export const lines = {
   // ── Tricks of real cards ─────────────────────────────────────
   // Someone hides a secret. The crab must not say what its own is.
   yourSecret: [
-    "Was liegt da drunter? …Ist das für mich?",
+    "Was liegt da drunter? … Ist das für mich?",
     "Du hast was versteckt. Ich hab’s GESEHEN. Ich mache das beruflich.",
     "Ein Fragezeichen. Auf MEINEM Tisch. Ich tippe auf Bombe. Oder Nudelsalat.",
   ],
@@ -361,7 +361,7 @@ export const lines = {
   poached: [
     "{unit}? {unit}! Komm zurück! Du MAGST die doch gar nicht!",
     "Du kannst {unit} nicht einfach MITNEHMEN! {unit} hat hier einen Spind!",
-    "Schön. Geh, {unit}. Aber die Stempelkarte bleibt hier. …Und der Hut.",
+    "Schön. Geh, {unit}. Aber die Stempelkarte bleibt hier. … Und der Hut.",
   ],
   betrayed: [
     "{unit}! {n} Schaden! Ich war beim SCHLÜPFEN dabei!",
@@ -381,7 +381,7 @@ export const lines = {
   sheep: [
     "{unit}?! Was haben die mit dir GEMACHT?",
     "{unit} ist jetzt: {card}. Wir unterstützen das. Keiner glotzt.",
-    "Das ist immer noch {unit}. Die Augen erkenne ich überall. …Sind das Augen?",
+    "Das ist immer noch {unit}. Die Augen erkenne ich überall. … Sind das Augen?",
   ],
   yourSheep: ["So. {into}. Schon viel besser als {card}.", "{card}? Nie gehört. Ich sehe nur {into}."],
   sentBack: [
@@ -394,7 +394,7 @@ export const lines = {
   ],
   chilled: [
     "Du hast {unit} eingefroren! {unit} ist ein SOMMERTYP!",
-    "Holt mal jemand {unit} eine Decke? Eine trockene. …Wir haben keine trockene.",
+    "Holt mal jemand {unit} eine Decke? Eine trockene. … Wir haben keine trockene.",
   ],
   // Weapons, and heroes who do their own hitting.
   yourWeapon: ["{card} kommt bitte in den Schirmständer.", "{card}? Ist das echt? Ist das VERSICHERT?"],

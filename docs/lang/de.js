@@ -554,9 +554,9 @@ export const words = {
   "Study a single board or a matchup": "Einzelnes Spielfeld oder Deckvergleich untersuchen",
   "Spells and hero powers cannot aim at it.": "Zauber und Heldenfähigkeiten können nicht darauf zielen.",
   Immune: "Immun",
-  "Takes no damage.": "Nimmt keinen Schaden.",
+  "Takes no damage.": "Erleidet keinen Schaden.",
   Freezing: "Frostig",
-  "Freezes whatever it damages.": "Friert alles ein, was Schaden von ihr nimmt.",
+  "Freezes whatever it damages.": "Friert jeden Charakter ein, den sie verletzt.",
   Keen: "Geschärft",
   "Loses attack instead of durability when it hits a unit.":
     "Verliert beim Angriff auf Einheiten Angriff statt Haltbarkeit.",
