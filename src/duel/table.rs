@@ -211,8 +211,16 @@ impl Match {
             Phase::Choice => "choice",
             Phase::Over => "over",
         };
-        json!({"turn": g.turn, "phase": phase, "side": g.side, "actor": g.actor(), "outcome": g.outcome,
+        json!({"odds": self.odds(), "turn": g.turn, "phase": phase, "side": g.side, "actor": g.actor(), "outcome": g.outcome,
             "you": side(YOU), "crab": side(CRAB), "actions": actions, "moves": self.steps.len()})
+    }
+
+    /// Your chance to win at a glance, from what both players can see. Good for
+    /// noticing a swing. `rank` judges much better, but takes its time.
+    fn odds(&self) -> f32 {
+        let mut scores = vec![];
+        self.g.scores(&mut scores);
+        scores[usize::from(YOU)]
     }
 
     fn play(&mut self, index: usize) -> Result<Value> {
@@ -260,7 +268,11 @@ impl Match {
         }
         let best = self.search.as_ref().and_then(Search::best);
         let index = self.legal().iter().position(|&a| Some(a) == best);
-        self.play(index.context("The crab has no move")?)
+        // What it expects knowing its own hand, so its mood can be a tell.
+        let confidence = self.search.as_ref().map(Search::value);
+        let mut step = self.play(index.context("The crab has no move")?)?;
+        step["confidence"] = json!(confidence);
+        Ok(step)
     }
 
     /// The moves the computer would consider in your place, best first.
@@ -405,6 +417,8 @@ mod tests {
         let mut game = Match::new(setup(vec![]))?;
         let moves = game.finish(40)?;
         assert_eq!(game.view()["phase"], "over");
+        let won = game.view()["outcome"]["won"] == json!(YOU);
+        assert_eq!(game.view()["odds"], json!(f32::from(u8::from(won))));
         let (half, rest) = moves.split_at(moves.len() / 2);
         let mut resumed = Match::new(setup(half.to_vec()))?;
         assert_eq!(resumed.finish(40)?, rest);
