@@ -39,6 +39,8 @@ for _ in range(1000):
 
 [examples/ppo.py](examples/ppo.py) is a complete learner in one file. After 10 million moves of Mau-Mau, or two and a half minutes on four cores, it wins 97% of its games against random play and 55% against `"instinct"`. The crab at full strength wins about 61% of those, so luck leaves little room above that.
 
+The duel is a much harder problem. After 4 million moves, or fifteen minutes, the same learner wins 97% against random play but only 22% against `"instinct"`, and 8% against the crab at 100 iterations. That gap is yours to close.
+
 ## Play every seat
 
 Without an opponent you make all the moves, which is what self-play needs. `Games` is the batch itself, with nothing in between.

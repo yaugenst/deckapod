@@ -24,7 +24,7 @@ impl Learn for Table {
             // Sets of cards are in the order 7 8 9 T J Q K A, first all clubs,
             // then diamonds, hearts and spades.
             numbers: vec![
-                ("hand", 32),
+                ("my_hand", 32),
                 ("top", 32),
                 // The suit to follow, which a Jack may have changed.
                 ("suit", 4),
@@ -34,10 +34,10 @@ impl Learn for Table {
                 ("drawn", 32),
                 // Whether anyone is making that choice.
                 ("choosing", 1),
-                ("turn", 1),
+                ("my_turn", 1),
                 // In eighths, as is the size of the other hand.
                 ("owed", 1),
-                ("foe_hand", 1),
+                ("their_hand", 1),
                 // In 32nds.
                 ("stock", 1),
             ],

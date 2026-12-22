@@ -24,6 +24,7 @@ dev = ["pettingzoo>=1.25", "pytest", "ruff"]
 [tool.maturin]
 module-name = "deckapod._core"
 python-source = "."
+exclude = ["**/__pycache__/**"]
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]
