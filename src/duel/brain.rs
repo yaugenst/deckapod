@@ -686,7 +686,9 @@ impl search::Game for Duel {
         let mut ahead = *self;
         let me = ahead.player_mut(self.side);
         (me.played, me.spells) = (me.played + 1, me.spells + 1);
-        out.extend(actions.iter().map(|&a| self.instinct_for(&ahead, a, reach)));
+        let taste = self.tastes[usize::from(self.side)];
+        let tempts = |&a: &Action| self.instinct_for(&ahead, a, reach) + taste.urge(self, a);
+        out.extend(actions.iter().map(tempts));
     }
 
     fn clock(&self) -> u32 {

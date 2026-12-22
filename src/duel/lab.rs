@@ -5,6 +5,7 @@ use super::{
     brain::FEATURES,
     cards::Library,
     import::{Cover, import},
+    style::{Style, Taste},
     table::{Choice, Match, Setup},
     text::describe,
     *,
@@ -30,8 +31,19 @@ fn library(cards: Option<&str>, weights: Option<&str>) -> Result<&'static Librar
 }
 
 /// "random", "instinct" or an iteration count, optionally
-/// "N/explore/horizon/focus" and "@FILE" with other weights.
+/// "N/explore/horizon/focus", "@FILE" with other weights and "~STYLE:HOW-MUCH".
 fn bot(name: &str, cards: Option<&str>) -> Result<Bot> {
+    let (name, taste) = match name.split_once('~') {
+        Some((name, style)) => {
+            let (style, much) = match style.split_once(':') {
+                Some((style, much)) => (style, Some(much.parse()?)),
+                None => (style, None),
+            };
+            let taste = Taste::from(serde_json::from_value::<Style>(json!(style))?);
+            (name, Taste(taste.0, much.unwrap_or(taste.1)))
+        }
+        None => (name, Taste::default()),
+    };
     let (name, weights) = match name.split_once('@') {
         Some((name, path)) => (name, Some(path)),
         None => (name, None),
@@ -57,7 +69,7 @@ fn bot(name: &str, cards: Option<&str>) -> Result<Bot> {
             if let Some(x) = parts.next() {
                 settings.focus = x.parse()?;
             }
-            Bot::Search(n, settings, library(cards, weights)?)
+            Bot::Search(n, settings, library(cards, weights)?, taste)
         }
     })
 }
@@ -102,6 +114,19 @@ fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result
             }
         }
     }
+    let habits = [0, 1].map(|bot| {
+        let (mut attacks, mut face, mut plays, mut cost) = (0, 0, 0, 0);
+        for (_, _, a, b) in &rows {
+            for h in [a.habits[bot], b.habits[1 - bot]] {
+                attacks += h.attacks;
+                face += h.face;
+                plays += h.plays;
+                cost += h.cost;
+            }
+        }
+        let share = |x: u32, n: u32| f64::from(x) / f64::from(n.max(1));
+        json!({"face": share(face, attacks), "cost": share(cost, plays)})
+    });
     // How often players won when they expected a given chance.
     let mut bins = [(0., 0., 0u32); 5];
     for r in rows.iter().flat_map(|(_, _, a, b)| [a, b]) {
@@ -147,7 +172,7 @@ fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result
         "turns": turns as f64 / played,
         "decisions": actions as f64 / played,
         "seconds": start.elapsed().as_secs_f64(), "decks": decks,
-        "forecasts": forecasts,
+        "forecasts": forecasts, "habits": habits,
     }))
 }
 
@@ -306,6 +331,7 @@ pub fn run(args: &[String]) -> Result<Value> {
                 decks: decks.map(Choice::Listed),
                 seed: number(3, 1967)?,
                 moves: vec![],
+                style: Style::Even,
             })?;
             let moves = game.finish(number(4, 200)?.max(1) as usize)?;
             let last = game.decisions().pop().context("You never had a choice")?;

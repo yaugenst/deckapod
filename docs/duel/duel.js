@@ -30,6 +30,30 @@ const levels = [
     mood: "angry",
   },
 ];
+// How it plays, whatever its mood. The engine knows them by these keys.
+const styles = [
+  {
+    key: "even",
+    name: t`Whatever wins`,
+    blurb: t`Plays what it thinks is best.`,
+    art: "coin",
+    crew: "neutral",
+  },
+  {
+    key: "brawler",
+    name: t`Brawler`,
+    blurb: t`Goes for you and hopes you fall first.`,
+    art: "claw",
+    crew: "warrior",
+  },
+  {
+    key: "bouncer",
+    name: t`Bouncer`,
+    blurb: t`Throws your creatures out before they settle in.`,
+    art: "helmet",
+    crew: "rogue",
+  },
+];
 const EFFORT = { iterations: 1000, within: 800 };
 const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
 const title = (s) => s[0].toUpperCase() + s.slice(1);
@@ -267,6 +291,9 @@ export function mount(root, { ask, house = tide }) {
           .join("")}</div>
           <label class="inline cheats"><input type="checkbox" name="cheats"${last.cheats === false ? "" : " checked"}>
             ${t`It may cheat once, when it is losing. Click the card to catch it.`}</label></fieldset>
+        <fieldset><legend>${t`The crab’s style`}</legend><div class="levels styles">${styles
+          .map((s) => tile("style", s, s.key, s.key === (last.style ?? "even")))
+          .join("")}</div></fieldset>
         <button type="submit" class="primary huge"${decks.some((d) => !d.past) ? "" : " disabled"}>${t`Deal the cards`}</button>
       </form>`;
     house.bench?.($("form"), lib, setup);
@@ -287,7 +314,11 @@ export function mount(root, { ask, house = tide }) {
       const d = lib.decks[form.elements.mine?.value];
       if (!d) return;
       $("#duel-list").innerHTML =
-        `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(say(power(d), power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
+        `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(say(power(d), power(d).text))} ${
+          house.real
+            ? t`${power(d).cost} mana, once a turn.`
+            : t`Hero power, ${power(d).cost} mana, once a turn.`
+        }</p>
         <details><summary>${t`All ${d.cards.reduce((sum, [, n]) => sum + n, 0)} cards`}</summary><div class="spread-cards">${d.cards
           .map(
             ([id, n]) =>
@@ -312,6 +343,7 @@ export function mount(root, { ask, house = tide }) {
         decks: [Number(form.elements.mine.value), theirs < 0 ? random : theirs],
         level: Number(form.elements.level.value),
         cheats: form.elements.cheats.checked,
+        style: form.elements.style.value,
         seed: Math.floor(Math.random() * 2 ** 32),
         moves: [],
       });
@@ -323,9 +355,9 @@ export function mount(root, { ask, house = tide }) {
   async function begin(next) {
     const now = ++round;
     try {
-      const { seed, moves } = next;
+      const { seed, moves, style } = next;
       const decks = next.decks.map((i) => (lib.decks[i].own ? { ...lib.decks[i].own, index: i } : i));
-      const start = await ask("duel.start", { setup: { decks, seed, moves }, cards: house.real });
+      const start = await ask("duel.start", { setup: { decks, seed, moves, style }, cards: house.real });
       if (now !== round) return;
       leaveTable();
       view = start;
@@ -392,6 +424,7 @@ export function mount(root, { ask, house = tide }) {
       lib,
       hat: its,
       diary: match.diary,
+      style: match.style,
       find: (id) => scene.querySelector(`[data-id="${id}"]`),
     });
     stage = stagehand(scene, {

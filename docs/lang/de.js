@@ -273,6 +273,14 @@ export const words = {
   "Surprise me": "Überrasch mich",
   "The crab picks in secret.": "Die Krabbe wählt heimlich.",
   "The crab’s mood": "Laune der Krabbe",
+  "The crab’s style": "Stil der Krabbe",
+  "Whatever wins": "Was eben gewinnt",
+  "Plays what it thinks is best.": "Spielt, was sie für das Beste hält.",
+  Brawler: "Schläger",
+  "Goes for you and hopes you fall first.": "Geht auf dich los und hofft, dass du zuerst umfällst.",
+  Bouncer: "Türsteher",
+  "Throws your creatures out before they settle in.":
+    "Wirft deine Kreaturen raus, bevor sie es sich gemütlich machen.",
   Relaxed: "Entspannt",
   "Plays on instinct. A good way to learn the cards.":
     "Spielt aus dem Bauch heraus. Gut, um die Karten kennenzulernen.",
@@ -282,6 +290,7 @@ export const words = {
   "Thinks as long as it can. Expect to lose some.":
     "Denkt nach, so lange es geht. Du wirst auch mal verlieren.",
   "Hero power, {0} mana, once a turn.": "Heldenfähigkeit, {0} Mana, einmal pro Zug.",
+  "{0} mana, once a turn.": "{0} Mana, einmal pro Zug.",
   "All {0} cards": "Alle {0} Karten",
   "One copy": "Einmal",
   "{0} copies": "{0}-mal",

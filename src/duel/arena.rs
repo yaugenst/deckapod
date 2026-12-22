@@ -2,9 +2,10 @@
 use super::{
     brain::{FEATURES, features},
     cards::Library,
+    style::Taste,
     *,
 };
-use crate::search::{self, Search, Settings};
+use crate::search::{self, Line, Search, Settings};
 use rand::{Rng, SeedableRng, rngs::StdRng};
 
 #[derive(Clone, Copy, Debug)]
@@ -13,8 +14,9 @@ pub enum Bot {
     Random,
     /// The fast rules of thumb that guide the search, without any search.
     Instinct,
-    /// Iterations a move, and a copy of the library to judge positions by.
-    Search(usize, Settings, &'static Library),
+    /// Iterations a move, a copy of the library to judge positions by, and a
+    /// style of play.
+    Search(usize, Settings, &'static Library, Taste),
 }
 
 impl Bot {
@@ -33,24 +35,23 @@ impl Bot {
                     .unwrap();
                 (actions[best], None)
             }
-            Self::Search(n, settings, judge) => {
+            Self::Search(n, settings, judge, taste) => {
                 let mut g = *g;
                 g.lib = judge;
-                let (action, value) = think(&g, n, rng.random(), settings);
-                (action, Some(value))
+                g.tastes[usize::from(g.side)] = taste;
+                let best = think(&g, n, rng.random(), settings)[0];
+                (best.action, Some(best.value))
             }
         }
     }
 }
 
-/// The most trusted action after a number of iterations, and its value.
-pub fn think(g: &Duel, iterations: usize, seed: u64, settings: Settings) -> (Action, f64) {
+/// The actions it tried, the most trusted first.
+pub fn think(g: &Duel, iterations: usize, seed: u64, settings: Settings) -> Vec<Line<Action>> {
     let seat = g.actor().expect("a match in progress");
     let mut search = Search::new(*g, usize::from(seat), seed, settings);
     search.run(iterations);
-    let lines = search.lines();
-    let best = lines.first().expect("a legal action");
-    (best.action, best.value)
+    search.lines()
 }
 
 pub struct Record {
@@ -61,6 +62,17 @@ pub struct Record {
     pub samples: Vec<[f32; FEATURES]>,
     /// Expected chance to win and who expected it, once per turn.
     pub forecasts: Vec<(u8, f64)>,
+    pub habits: [Habits; 2],
+}
+
+/// What a player did with its turns, to see whether a style shows.
+#[derive(Clone, Copy, Default)]
+pub struct Habits {
+    pub attacks: u32,
+    /// Attacks that went for the hero.
+    pub face: u32,
+    pub plays: u32,
+    pub cost: u32,
 }
 
 pub fn play(
@@ -74,6 +86,7 @@ pub fn play(
     let mut rng = StdRng::seed_from_u64(seed ^ 0x5eed);
     let (mut turn, mut actions, mut samples) = (0, 0, vec![]);
     let (mut asked, mut forecasts) = (0, vec![]);
+    let mut habits = [Habits::default(); 2];
     while let Some(seat) = g.actor() {
         if g.turn != turn {
             turn = g.turn;
@@ -84,6 +97,19 @@ pub fn play(
             asked = g.turn;
             forecasts.push((seat, value));
         }
+        let habit = &mut habits[usize::from(seat)];
+        match action {
+            Action::Attack(_, to) => {
+                habit.attacks += 1;
+                habit.face += u32::from(matches!(to, Who::Hero(_)));
+            }
+            Action::Play(i, ..) => {
+                habit.plays += 1;
+                let card = g.player(seat).hand[usize::from(i)].def;
+                habit.cost += u32::from(g.lib[card].cost);
+            }
+            _ => {}
+        }
         g.apply(action, &mut ());
         actions += 1;
     }
@@ -93,5 +119,6 @@ pub fn play(
         actions,
         samples,
         forecasts,
+        habits,
     }
 }
