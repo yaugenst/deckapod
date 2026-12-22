@@ -5,12 +5,12 @@
 // some of them.
 import { back, face } from "./art.js";
 import { games } from "./classic.js";
-import { glyph } from "./duel/art.js";
+import { glyph } from "./riptide/art.js";
 import { t } from "./text.js";
 import { shellArt } from "./tide/art.js";
 import { $, escapeHtml } from "./ui.js";
 
-// The first three get the big tables on the front page.
+// The first four get the big tables on the front page.
 export const catalog = {
   duel: {
     title: t`Duel`,
@@ -26,6 +26,11 @@ export const catalog = {
     title: t`High Tide`,
     description: t`Pile up poker hands against the sea and collect shells that bend the rules.`,
     load: () => import("./tide/tide.js"),
+  },
+  riptide: {
+    title: t`Riptide`,
+    description: t`Cast, block and answer. Nothing happens until both of you let it.`,
+    load: () => import("./riptide/riptide.js"),
   },
   maumau: {
     title: t`Mau-Mau`,
@@ -58,6 +63,7 @@ const emblems = {
     face("KS"),
     washed("fan", "#d8567c", "#ffc2cf"),
   ],
+  riptide: [emblem("rt-l", "gull"), emblem("rt-d", "maw"), emblem("rt-w", "skull"), emblem("rt-e", "drake")],
 };
 
 function tile([id, { title, description, cards = ["", "", ""], raised = [] }]) {

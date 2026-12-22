@@ -7,7 +7,16 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCard } from "../docs/cardtext.js";
 import { readDeck } from "../docs/deckcode.js";
-import { classic, initSync, Match, project, Rival, Simulator, Voyage } from "../docs/engine/deckapod.js";
+import {
+  classic,
+  initSync,
+  Match,
+  project,
+  RiptideMatch,
+  Rival,
+  Simulator,
+  Voyage,
+} from "../docs/engine/deckapod.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { DECKAPOD_DATA: data, ...env } = process.env;
@@ -110,6 +119,26 @@ for (let over = false; !over; ) {
   assert.equal(web.view.phase, "over");
   assert.deepEqual(web, JSON.parse(native), "duel native/WASM mismatch");
   match.free();
+}
+
+// The same for Riptide, where a move can be an answer to the other side.
+{
+  const setup = { decks: [0, 2], seed: 1967, moves: [] };
+  const start = performance.now();
+  const native = cli(["riptide", "match", ...setup.decks, setup.seed, 60].map(String));
+  const split = performance.now();
+  const match = new RiptideMatch(JSON.stringify(setup));
+  const moves = JSON.parse(match.finish(60));
+  const ranking = match.rank(match.decisions().at(-1));
+  ranking.run(200);
+  const web = { moves, view: JSON.parse(match.view()), ranking: JSON.parse(ranking.view()) };
+  times.riptide = { native: +(split - start).toFixed(2), wasm: +(performance.now() - split).toFixed(2) };
+  capacity.riptide = memory.buffer.byteLength / 2 ** 20;
+  assert.equal(web.view.phase, "over");
+  assert.deepEqual(web, JSON.parse(native), "Riptide native/WASM mismatch");
+  const again = new RiptideMatch(JSON.stringify({ ...setup, moves }));
+  assert.deepEqual(JSON.parse(again.view()), web.view, "A saved match resumes differently");
+  for (const it of [again, ranking, match]) it.free();
 }
 
 // The crab plays a run of High Tide, and its last decision is compared.

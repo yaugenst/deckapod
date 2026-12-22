@@ -317,8 +317,14 @@ header {
   font-size: 14px;
   font-weight: 550;
 }
+/* Only the icon has room, but the words still name the link. */
+.help {
+  gap: 0;
+  margin-left: auto;
+  font-size: 0;
+}
 #tabs a {
-  padding: 3px 12px 0;
+  padding: 3px 11px 0;
   border-bottom: 3px solid transparent;
 }
 #tabs a:focus-visible {
@@ -690,10 +696,7 @@ header {
   display: block;
   margin: 0 4px;
 }
-.tile:nth-child(-n + 3) {
-  grid-column: span 4;
-}
-.tile:nth-child(n + 4) .fan {
+.tile:nth-child(n + 5) .fan {
   --size: 78px;
   height: 172px;
 }
@@ -726,6 +729,9 @@ header {
 }
 .table-tide .fan {
   --felt: #2f7fa8;
+}
+.table-riptide .fan {
+  --felt: #177a6b;
 }
 .table-blackjack .fan {
   --felt: #22527f;
@@ -1765,19 +1771,8 @@ footer {
   background: #239875;
 }
 
-@media (max-width: 1280px) {
-  /* Only the icon has room, but the words still name the link. */
-  .help {
-    gap: 0;
-    margin-left: auto;
-    font-size: 0;
-  }
-  #tabs a {
-    padding-inline: 8px;
-  }
-}
 /* The games get a line of their own. */
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .top {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1798,7 +1793,7 @@ footer {
     --size: 70px;
     height: 164px;
   }
-  .tile:nth-child(n + 4) {
+  .tile {
     grid-column: span 6;
   }
   .workbench {
@@ -1898,23 +1893,23 @@ footer {
   #lobby {
     gap: 24px 16px;
   }
-  .tile:nth-child(-n + 3) {
+  .tile:nth-child(-n + 2) {
     grid-column: 1 / -1;
   }
-  .tile:nth-child(-n + 3) .fan {
+  .tile:nth-child(-n + 2) .fan {
     --size: 84px;
     height: 180px;
   }
-  .tile:nth-child(n + 4) .fan {
+  .tile:nth-child(n + 3) .fan {
     --size: min(58px, 15vw);
     height: 128px;
     border-radius: 26px;
   }
-  .tile:nth-child(n + 4) b {
+  .tile:nth-child(n + 3) b {
     margin-top: 16px;
     font-size: 20px;
   }
-  .tile:nth-child(n + 4) {
+  .tile:nth-child(n + 3) {
     font-size: 14px;
   }
   .felt {

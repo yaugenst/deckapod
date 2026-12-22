@@ -1,7 +1,7 @@
 //! Small JSON CLI. Native filesystem access lives here and in the two optional
 //! benchmark adapters. The web worker shares exactly the same Study API.
 use anyhow::{Context, Result, bail, ensure};
-use deckapod::{Study, classic, duel, import, tide};
+use deckapod::{Study, classic, duel, import, riptide, tide};
 use serde_json::{Value, json};
 use std::{
     env,
@@ -17,6 +17,7 @@ deckapod replay GAME FRAME --data DIR
 deckapod bench --data DIR
 deckapod duel match | arena | tune
 deckapod tide runs | watch | tune
+deckapod riptide match | arena | tune | watch
 
 Source options
   --data DIR                       Local benchmark (or DECKAPOD_DATA)
@@ -55,6 +56,7 @@ fn main() -> Result<()> {
     let lab = match command.as_str() {
         "duel" => Some(duel::lab::run as fn(&[String]) -> Result<Value>),
         "tide" => Some(tide::lab::run as _),
+        "riptide" => Some(riptide::lab::run as _),
         _ => None,
     };
     if let Some(lab) = lab {

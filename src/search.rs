@@ -74,8 +74,8 @@ pub struct Search<G: Game> {
     root: G,
     seat: usize,
     settings: Settings,
-    /// Commit to this first move and learn only what it is worth.
-    only: Option<u64>,
+    /// Commit to these first moves and learn only what they are worth.
+    plan: Vec<u64>,
     nodes: Vec<Node>,
     rng: StdRng,
     /// Separate from `rng`, so searches with one seed meet the same deals.
@@ -129,7 +129,7 @@ impl<G: Game> Search<G> {
             root,
             seat,
             settings,
-            only: None,
+            plan: vec![],
             nodes: vec![Node {
                 key: 0,
                 child: NONE,
@@ -159,9 +159,14 @@ impl<G: Game> Search<G> {
         settings: Settings,
         first: G::Action,
     ) -> Self {
-        let only = Some(root.key(first));
+        let plan = vec![root.key(first)];
+        Self::planned(root, seat, seed, settings, plan)
+    }
+    /// The same for several moves in a row, by their keys. Nothing hidden may
+    /// come out between them, or they might not be legal in every deal.
+    pub fn planned(root: G, seat: usize, seed: u64, settings: Settings, plan: Vec<u64>) -> Self {
         Self {
-            only,
+            plan,
             ..Self::new(root, seat, seed, settings)
         }
     }
@@ -189,9 +194,7 @@ impl<G: Game> Search<G> {
         while let Some(seat) = game.actor() {
             self.actions.clear();
             game.actions(&mut self.actions);
-            if at == 0
-                && let Some(only) = self.only
-            {
+            if let Some(&only) = self.plan.get(self.path.len() - 1) {
                 self.actions.retain(|&a| game.key(a) == only);
             }
             let (choice, key, fresh) = self.select(&game, at);
@@ -213,7 +216,7 @@ impl<G: Game> Search<G> {
             }
             at = next;
             self.path.push(at);
-            if fresh {
+            if fresh && self.path.len() > self.plan.len() {
                 break;
             }
         }
@@ -324,6 +327,31 @@ impl<G: Game> Search<G> {
 
     pub fn best(&self) -> Option<G::Action> {
         self.lines().first().map(|l| l.action)
+    }
+
+    /// The most trusted moves in a row, for as long as `follow` agrees with the
+    /// position and they were tried often enough to be trusted. At least one.
+    pub fn line(&self, follow: impl Fn(&G) -> bool) -> Vec<G::Action> {
+        let mut game = self.root.clone();
+        let (mut at, mut line, mut actions) = (0, vec![], vec![]);
+        loop {
+            actions.clear();
+            game.actions(&mut actions);
+            let tried = actions.iter().map(|&a| (self.find(at, game.key(a)), a));
+            let best = (tried.filter(|&(child, _)| child != NONE))
+                .max_by_key(|&(child, _)| self.nodes[child as usize].visits);
+            let Some((child, action)) = best else { break };
+            if !line.is_empty() && self.nodes[child as usize].visits < self.nodes[0].visits / 8 {
+                break;
+            }
+            line.push(action);
+            game.apply(action);
+            at = child;
+            if game.actor() != Some(self.seat) || !follow(&game) {
+                break;
+            }
+        }
+        line
     }
 }
 

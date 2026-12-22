@@ -1,9 +1,10 @@
 //! The card language. A card is data: stats, keywords and lists of effects.
 //! The resolver, the printed text and the AI all read this one definition, so
 //! adding a card means editing JSON and nothing else.
+use crate::flags::flags;
 use anyhow::{Context, Result, bail, ensure};
-use bitflags::{Flags, bitflags};
-use serde::{Deserialize, Deserializer, Serialize, de};
+use bitflags::bitflags;
+use serde::{Deserialize, Deserializer, Serialize};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::OnceLock,
@@ -60,27 +61,6 @@ bitflags! {
     }
 }
 
-/// One name or a list of names.
-#[derive(Deserialize)]
-#[serde(untagged)]
-enum Names {
-    One(String),
-    Many(Vec<String>),
-}
-fn flags<'de, D: Deserializer<'de>, F: Flags>(d: D) -> Result<F, D::Error> {
-    let names = match Names::deserialize(d)? {
-        Names::One(name) => vec![name],
-        Names::Many(names) => names,
-    };
-    let mut out = F::empty();
-    for name in names {
-        out.insert(
-            F::from_name(&name.to_ascii_uppercase())
-                .ok_or_else(|| de::Error::custom(format!("unknown keyword {name}")))?,
-        );
-    }
-    Ok(out)
-}
 impl<'de> Deserialize<'de> for Keys {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         flags(d)

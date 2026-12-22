@@ -24,7 +24,7 @@ export const hues = {
   warrior: ["#e0564a", "#ffd9cf", "#96281f"],
 };
 const signed = (n) => (n < 0 ? `−${-n}` : `+${n}`);
-const middle = (el) => {
+export const middle = (el) => {
   const box = el.getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
@@ -32,9 +32,10 @@ const middle = (el) => {
 /**
  * `scene` holds the table. `make.card(id)` and `make.unit(unit)` return markup,
  * `rig` is the crab, `lib(id)` looks a card up and `cocky()` tells whether the
- * crab is winning and slams its cards down.
+ * crab is winning and slams its cards down. `palette` has the colors of each
+ * crew. A game with events of its own brings the `more` it takes to show them.
  */
-export function stagehand(scene, { make, rig, lib, cocky }) {
+export function stagehand(scene, { make, rig, lib, cocky, palette = hues, more }) {
   let hurry = 1; // A click during the crab's turn speeds things up.
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms / hurry));
   const mat = scene.querySelector(".mat");
@@ -43,7 +44,7 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
     const el = find(id);
     return el && middle(id === "h1" ? (el.querySelector(".critter") ?? el) : el);
   };
-  const hue = (id) => hues[(id !== undefined && id !== null && lib(id).crew) || "neutral"];
+  const hue = (id) => (id !== undefined && id !== null && palette[lib(id).crew]) || hues.neutral;
 
   function shake(power) {
     if (calm.matches || power < 0.15) return;
@@ -135,7 +136,7 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
     else flash(find(to), "struck");
   }
 
-  async function reveal(card, seat) {
+  async function reveal(card, seat, ms = 1000) {
     const from = seat === YOU ? undefined : spot("h1");
     if (!from) return;
     rig.gesture(cocky() ? "slam" : "play");
@@ -152,7 +153,7 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
       420,
     );
     fly.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-    await wait(calm.matches ? 900 : 1000);
+    await wait(calm.matches ? ms * 0.9 : ms);
     return { fly, x, y };
   }
 
@@ -509,7 +510,18 @@ export function stagehand(scene, { make, rig, lib, cocky }) {
   };
 
   // Effects of one kind that follow each other happen together.
-  const together = new Set(["damage", "heal", "buff", "freeze", "death", "summon"]);
+  const together = new Set(["damage", "heal", "buff", "freeze", "death", "summon", "tap", "exile"]);
+  const tools = { find, spot, middle, wait, move, lift, flash, float, shake, hurt, hue, reveal, mat };
+  Object.assign(
+    steps,
+    more?.({
+      ...tools,
+      steps: { ...steps },
+      set cause(from) {
+        cause = from;
+      },
+    }),
+  );
 
   return {
     hasten() {
