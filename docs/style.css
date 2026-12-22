@@ -267,6 +267,29 @@ header {
   font-weight: 650;
 }
 
+#languages {
+  display: flex;
+  gap: 2px;
+}
+#languages[hidden] {
+  display: none;
+}
+#languages a {
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: #48615e;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+#languages a:hover {
+  color: var(--ink);
+}
+#languages a[aria-current] {
+  background: var(--line);
+  color: var(--ink);
+}
+
 /* Front page */
 .hero {
   display: flex;
@@ -1290,6 +1313,17 @@ footer {
     height: auto;
     gap: 0;
     padding-top: 10px;
+  }
+  .help {
+    gap: 5px;
+    margin-left: auto;
+    font-size: 13px;
+  }
+  #languages {
+    margin-left: 6px;
+  }
+  #languages a {
+    padding: 4px 5px;
   }
   #tabs {
     order: 1;

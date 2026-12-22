@@ -34,7 +34,7 @@ const worker = bundle(
 );
 const url = `URL.createObjectURL(new Blob([${JSON.stringify(worker)}],{type:"text/javascript"}))`;
 let app = embed(
-  bundle(read("app.js"), "esm"),
+  bundle(read("start.js"), "esm"),
   'new Worker(new URL("./worker.js", import.meta.url), { type: "module" })',
   `new Worker(${url})`,
 );
@@ -60,7 +60,11 @@ html = html.replace(
   /<link rel="stylesheet" href="\.\/([^"]+)">/g,
   (_, file) => `<style>${read(file)}</style>`,
 );
-html = embed(html, '<script type="module" src="./app.js"></script>', `<script type="module">${app}</script>`);
+html = embed(
+  html,
+  '<script type="module" src="./start.js"></script>',
+  `<script type="module">${app}</script>`,
+);
 mkdirSync(output, { recursive: true });
 writeFileSync(new URL("Deckapod.html", output), html);
 console.log("Wrote output/Deckapod.html (%d bytes)", Buffer.byteLength(html));

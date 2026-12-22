@@ -6,10 +6,12 @@
     "format": "cargo fmt --all && biome check --write",
     "lint": "biome ci --error-on-warnings",
     "offline": "node scripts/build-offline.mjs",
-    "test": "node scripts/check-web.mjs && npm run offline && node scripts/check-browser.mjs"
+    "test": "node scripts/check-web.mjs && npm run words && npm run offline && node scripts/check-browser.mjs",
+    "words": "node scripts/check-text.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "acorn": "8.19.2",
     "esbuild": "0.28.2",
     "playwright-core": "1.66.1"
   }

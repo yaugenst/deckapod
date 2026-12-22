@@ -1,0 +1,157 @@
+// Compare each language in docs/lang with every text the site can show: the t``
+// texts in the scripts, index.html, and what the engine writes. Name languages
+// to check only those. A draft lists what it lacks without failing the check.
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parse } from "acorn";
+import { chromium } from "playwright-core";
+import { classic, duel_library, initSync } from "../docs/engine/deckapod.js";
+
+const docs = new URL("../docs/", import.meta.url);
+const read = (file) => readFileSync(new URL(file, docs), "utf8");
+const holes = (parts) => parts.reduce((text, part, i) => `${text}{${i - 1}}${part}`);
+
+// Texts in the scripts. Errors raised in the worker are translated on arrival.
+const written = new Set();
+const sent = new Set();
+function visit(node, worker) {
+  if (!node || typeof node !== "object") return;
+  const cooked = (quasi) => holes(quasi.quasis.map((part) => part.value.cooked));
+  if (node.type === "TaggedTemplateExpression" && node.tag.name === "t") written.add(cooked(node.quasi));
+  if (worker && node.type === "CallExpression" && node.callee.name === "Error") {
+    const [text] = node.arguments;
+    if (text.type === "Literal") sent.add(text.value);
+    if (text.type === "TemplateLiteral") sent.add(cooked(text));
+  }
+  for (const child of Object.values(node)) visit(child, worker);
+}
+for (const file of readdirSync(docs, { recursive: true })) {
+  if (!file.endsWith(".js") || /^(engine|lang)\b/.test(file)) continue;
+  const tree = parse(read(file), { ecmaVersion: "latest", sourceType: "module" });
+  visit(tree, ["worker.js", "duel/engine.js"].includes(file));
+}
+
+// What the engine says: the duel's cards, and a spread of classic hands.
+initSync({ module: readFileSync(new URL("engine/deckapod_bg.wasm", docs)) });
+const { cards, decks } = JSON.parse(duel_library());
+const printed = new Set([
+  ...cards.flatMap((c) => [c.name, c.text]),
+  ...decks.flatMap((d) => [d.name, d.blurb]),
+]);
+JSON.parse(readFileSync(new URL("../cards/low-tide.json", import.meta.url)), (key, value) => {
+  if (key === "choose") for (const { name } of value) printed.add(name);
+  return value;
+});
+printed.delete("");
+const rare = ["TS JS QS KS AS", "5H 6H 7H 8H 9H", "9C 9D 9H 9S 2D", "9C 9D 9H 2S 2D", "2H 6H 7H 8H 9H"];
+const hands = rare.map((hand) => ({ game: "draw", hand: hand.split(" ") }));
+for (let seed = 0; seed < 120; seed++)
+  hands.push({ game: "draw", seed }, { game: "blackjack", seed }, { game: "cribbage", seed });
+for (const hand of hands) {
+  const { rows, category } = JSON.parse(classic(JSON.stringify({ ...hand, trials: 8, trace: true })));
+  if (category) sent.add(category);
+  for (const { label, trace, deal } of rows)
+    for (const text of [label, deal.result, ...trace, ...deal.piles.map(({ note }) => note)]) sent.add(text);
+}
+
+const base = "https://example.test/";
+const browser = await chromium.launch({ channel: "chrome" });
+let failed = false;
+try {
+  const page = await browser.newPage();
+  await page.route(`${base}**`, (route) =>
+    route.fulfill({ path: fileURLToPath(new URL(`.${new URL(route.request().url()).pathname}`, docs)) }),
+  );
+  await page.goto(`${base}index.html`);
+  const known = await page.evaluate(async () => {
+    const { languages } = await import("./text.js");
+    return Object.entries(languages).map(([code, { name, draft, load }]) => ({
+      code,
+      name,
+      draft,
+      translated: Boolean(load),
+    }));
+  });
+  const asked = process.argv.slice(2);
+  for (const { code, name, draft, translated } of known) {
+    if (!translated || (asked.length && !asked.includes(code))) continue;
+    await page.goto(`${base}index.html?lang=${code}`);
+    await page.locator("#home").waitFor();
+    const { missing, words, entries, pieces } = await page.evaluate(
+      async ([code, engine]) => {
+        const { languages, missing, pattern, translate } = await import("./text.js");
+        const { words, engine: sentences, cards } = await languages[code].load();
+        for (const text of engine) translate(text);
+        const squeeze = (text) => text.replace(/\s+/g, " ").trim();
+        const texts = (root) => {
+          const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          const found = [];
+          while (walk.nextNode()) found.push(squeeze(walk.currentNode.data));
+          return found;
+        };
+        // Every piece of the page a translation can stand for.
+        const html = await (await fetch("./index.html")).text();
+        const raw = new DOMParser().parseFromString(html, "text/html");
+        const pieces = new Set(texts(raw));
+        for (const el of raw.querySelectorAll("*"))
+          for (const text of [el.innerHTML, ...[...el.attributes].map((a) => a.value)])
+            pieces.add(squeeze(text));
+        // What other languages translate as one piece is listed as one piece: an
+        // engine sentence by its pattern, a paragraph with its markup.
+        const lacks = new Set(missing);
+        for (const { load } of Object.values(languages)) {
+          if (!load) continue;
+          const other = await load();
+          for (const text of Object.keys({ ...other.engine, ...other.cards })) {
+            if (text in sentences || text in cards) continue;
+            const shape = pattern(text);
+            for (const said of lacks) if (shape.test(said)) lacks.delete(said);
+            lacks.add(text);
+          }
+          for (const text of Object.keys(other.words)) {
+            if (text in words || !/<\w/.test(text) || !pieces.has(text)) continue;
+            for (const part of texts(new DOMParser().parseFromString(text, "text/html"))) lacks.delete(part);
+            lacks.add(text);
+          }
+        }
+        return {
+          missing: [...lacks],
+          words: Object.keys(words),
+          // Plural forms count together. A function is free to use what it needs.
+          entries: Object.entries({ ...sentences, ...cards, ...words })
+            .filter(([, value]) => typeof value !== "function")
+            .map(([key, value]) => [key, typeof value === "string" ? value : Object.values(value).join(" ")]),
+          pieces: [...pieces],
+        };
+      },
+      [code, [...sent, ...printed]],
+    );
+    const have = new Set(words);
+    const lacks = new Set([...missing, ...[...written].filter((text) => !have.has(text))]);
+    const shown = new Set(pieces);
+    const stale = words.filter((text) => !written.has(text) && !shown.has(text));
+    const slots = (text) => [...new Set(text.match(/\{\d+\}/g))].sort().join();
+    const uneven = entries.filter(([key, value]) => slots(key) !== slots(value));
+    const problems = lacks.size + stale.length + uneven.length;
+    console.log(`${name}${draft ? " (draft)" : ""}: ${problems ? `${problems} to fix` : "complete"}`);
+    const list = (title, texts) => {
+      if (texts.length) console.log(`\n${title}\n${texts.map((text) => `  ${text}`).join("\n")}`);
+    };
+    list(
+      `Without a translation in docs/lang/${code}.js`,
+      [...lacks].map((text) => `${JSON.stringify(text)}: "",`),
+    );
+    list(
+      "No longer on the site",
+      stale.map((text) => JSON.stringify(text)),
+    );
+    list(
+      "Other values than the English",
+      uneven.map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`),
+    );
+    failed ||= problems && !draft;
+  }
+} finally {
+  await browser.close();
+}
+process.exitCode = failed ? 1 : 0;
