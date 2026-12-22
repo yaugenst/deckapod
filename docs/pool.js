@@ -1,20 +1,25 @@
 // The card file in use, for every Hearthstone screen: looking up cards by name,
 // sample decks, and keeping the file on this device between visits.
+import { t } from "./text.js";
 import { escapeHtml } from "./ui.js";
 
-export const classes = [
-  "Death Knight",
-  "Demon Hunter",
-  "Druid",
-  "Hunter",
-  "Mage",
-  "Paladin",
-  "Priest",
-  "Rogue",
-  "Shaman",
-  "Warlock",
-  "Warrior",
-];
+// The engine knows the classes by their English names.
+const heroes = {
+  "Death Knight": t`Death Knight`,
+  "Demon Hunter": t`Demon Hunter`,
+  Druid: t`Druid`,
+  Hunter: t`Hunter`,
+  Mage: t`Mage`,
+  Paladin: t`Paladin`,
+  Priest: t`Priest`,
+  Rogue: t`Rogue`,
+  Shaman: t`Shaman`,
+  Warlock: t`Warlock`,
+  Warrior: t`Warrior`,
+};
+export const classes = Object.keys(heroes);
+/** What to call a class on the page. Decks without a name of their own use it too. */
+export const heroName = (hero) => heroes[hero] || hero;
 export const classKey = (hero) => hero.toUpperCase().replaceAll(" ", "");
 export const className = (key) => classes.find((c) => classKey(c) === key);
 
@@ -27,8 +32,8 @@ const fold = (text) =>
     .toLowerCase();
 
 const extra = [
-  { id: "_token", name: "Token", type: "MINION" },
-  { id: "_coin", name: "The Coin", type: "SPELL", cost: 0, text: "One more mana this turn." },
+  { id: "_token", name: t`Token`, type: "MINION" },
+  { id: "_coin", name: t`The Coin`, type: "SPELL", cost: 0, text: t`One more mana this turn.` },
 ];
 
 export function createPool({ cards, heroes, build }) {
@@ -97,19 +102,31 @@ export function createPool({ cards, heroes, build }) {
 }
 
 export const covers = {
-  full: "Plays as printed",
-  rough: "Plays roughly: part of the text is simplified",
-  none: "Only its cost, stats and keywords count",
+  full: t`Plays as printed`,
+  rough: t`Plays roughly: part of the text is simplified`,
+  none: t`Only its cost, stats and keywords count`,
 };
 export const coverDot = ({ cover }) =>
   cover
     ? `<i class="cover ${cover}" role="img" aria-label="${covers[cover]}" title="${covers[cover]}"></i>`
     : "";
-const keyword = (tag) => tag.toLowerCase().replaceAll("_", " ");
+export const keywords = {
+  TAUNT: t`Taunt`,
+  DIVINE_SHIELD: t`Divine Shield`,
+  STEALTH: t`Stealth`,
+  POISONOUS: t`Poisonous`,
+  LIFESTEAL: t`Lifesteal`,
+  WINDFURY: t`Windfury`,
+  REBORN: t`Reborn`,
+  RUSH: t`Rush`,
+  CHARGE: t`Charge`,
+  ELUSIVE: t`Elusive`,
+  CANT_ATTACK: t`Can’t attack`,
+};
 export const describe = (card) =>
   [
     card.type === "MINION" || card.type === "WEAPON" ? `${card.attack}/${card.health}` : "",
-    card.text || card.tags?.map(keyword).join(", "),
+    card.text || card.tags?.map((tag) => keywords[tag] || tag).join(", "),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -123,7 +140,7 @@ export function cardSearch(pool, { label, placeholder, options, pick, paste }) {
   el.className = "search";
   el.innerHTML = `<input type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false"
     aria-autocomplete="list" aria-label="${escapeHtml(label)}" placeholder="${escapeHtml(placeholder)}">
-    <ul role="listbox" aria-label="Matching cards" hidden></ul>`;
+    <ul role="listbox" aria-label="${t`Matching cards`}" hidden></ul>`;
   const [input, list] = el.children;
   let found = [];
   let at = 0;
@@ -140,7 +157,8 @@ export function cardSearch(pool, { label, placeholder, options, pick, paste }) {
         <span><b>${escapeHtml(card.name)}</b><small>${escapeHtml(describe(card))}</small></span>${coverDot(card)}</li>`,
       )
       .join("");
-    if (!found.length && input.value.trim()) list.innerHTML = "<li class=none>No card with that name.</li>";
+    if (!found.length && input.value.trim())
+      list.innerHTML = `<li class=none>${t`No card with that name.`}</li>`;
     list.hidden = !list.children.length;
     input.ariaExpanded = String(!list.hidden);
     mark();

@@ -1,4 +1,5 @@
 // Read the deck codes and deck lists that the game and deck sites copy out.
+import { t } from "./text.js";
 
 // A code holds card numbers in groups: single copies, pairs, then any count.
 export function decode(code) {
@@ -6,19 +7,19 @@ export function decode(code) {
   try {
     bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
   } catch {
-    throw Error("That deck code is incomplete. Copy it again.");
+    throw Error(t`That deck code is incomplete. Copy it again.`);
   }
   let at = 0;
   const next = () => {
     let value = 0;
     for (let shift = 1; ; shift *= 128) {
       const byte = bytes[at++];
-      if (byte === undefined || shift > 2 ** 35) throw Error("That deck code is incomplete. Copy it again.");
+      if (byte === undefined || shift > 2 ** 35) throw Error(t`That deck code is incomplete. Copy it again.`);
       value += (byte & 127) * shift;
       if (byte < 128) return value;
     }
   };
-  if (next() !== 0 || next() !== 1) throw Error("That is not a deck code this page can read.");
+  if (next() !== 0 || next() !== 1) throw Error(t`That is not a deck code this page can read.`);
   next(); // Format, such as Standard or Wild.
   const heroes = Array.from({ length: next() }, next);
   const cards = [];

@@ -1,21 +1,22 @@
 // Set up a board by hand, with cards picked by name. The engine's compact
 // notation for a minion, `ID@3/2t`, stays inside this file.
-import { cardSearch } from "./pool.js";
+import { cardSearch, keywords as names } from "./pool.js";
+import { t } from "./text.js";
 import { $, escapeHtml, message } from "./ui.js";
 
 const flags = {
-  t: "Taunt",
-  d: "Divine Shield",
-  s: "Stealth",
-  p: "Poisonous",
-  l: "Lifesteal",
-  w: "Windfury",
-  b: "Reborn",
-  r: "Rush",
-  c: "Charge",
-  e: "Elusive",
-  n: "Can’t attack",
-  x: "Already attacked",
+  t: names.TAUNT,
+  d: names.DIVINE_SHIELD,
+  s: names.STEALTH,
+  p: names.POISONOUS,
+  l: names.LIFESTEAL,
+  w: names.WINDFURY,
+  b: names.REBORN,
+  r: names.RUSH,
+  c: names.CHARGE,
+  e: names.ELUSIVE,
+  n: names.CANT_ATTACK,
+  x: t`Already attacked`,
 };
 const tagFlags = { TAUNT: "t", DIVINE_SHIELD: "d", STEALTH: "s", POISONOUS: "p", LIFESTEAL: "l" };
 Object.assign(tagFlags, { WINDFURY: "w", REBORN: "b", ELUSIVE: "e" });
@@ -39,7 +40,7 @@ function parse(pool, spec) {
 const write = ({ id, attack, health, flags: on }) =>
   `${id === "_token" ? "" : `${id}@`}${attack}/${health}${[...on].join("")}`;
 
-const keywords = (item) => [...item.flags].map((flag) => flags[flag]).join(", ") || "Add keywords";
+const keywords = (item) => [...item.flags].map((flag) => flags[flag]).join(", ") || t`Add keywords`;
 
 // Minions or a weapon in play: numbers to type over and keywords to switch.
 function field(pool, { title, label, items, limit, kinds, hero, mine }) {
@@ -62,9 +63,9 @@ function field(pool, { title, label, items, limit, kinds, hero, mine }) {
       .map((item, i) => {
         const shown = Object.entries(flags).filter(([flag]) => (mine && !weapon) || flag !== "x");
         return `<li data-i="${i}"><div class="spread"><b>${escapeHtml(pool.get(item.id).name)}</b>
-          <span class="stats"><input type="number" data-stat="attack" min="0" max="1000" required value="${item.attack}" aria-label="Attack">/<input
-            type="number" data-stat="health" min="1" max="1000" required value="${item.health}" aria-label="${weapon ? "Durability" : "Health"}">
-          <button type="button" class="link" data-remove>Remove</button></span></div>
+          <span class="stats"><input type="number" data-stat="attack" min="0" max="1000" required value="${item.attack}" aria-label="${t`Attack`}">/<input
+            type="number" data-stat="health" min="1" max="1000" required value="${item.health}" aria-label="${weapon ? t`Durability` : t`Health`}">
+          <button type="button" class="link" data-remove>${t`Remove`}</button></span></div>
           ${
             weapon
               ? ""
@@ -118,7 +119,7 @@ function pile(pool, { title, label, items, limit, hero }) {
     list.innerHTML = items
       .map((spec, i) => {
         const name = escapeHtml(pool.get(parse(pool, spec).id).name);
-        return `<button type="button" data-i="${i}" aria-label="Remove ${name}">${name} ✕</button>`;
+        return `<button type="button" data-i="${i}" aria-label="${t`Remove ${name}`}">${name} ✕</button>`;
       })
       .join("");
     search.hidden = items.length >= limit;
@@ -164,16 +165,16 @@ export function editor(study, position, submit) {
   const minion = ["MINION"];
   $("their-side").replaceChildren(
     field(pool, {
-      title: "Their minions",
-      label: "Add a minion to their side",
+      title: t`Their minions`,
+      label: t`Add a minion to their side`,
       items: them.board,
       limit: 7,
       kinds: minion,
       hero: foe,
     }),
     field(pool, {
-      title: "Their weapon",
-      label: "Give them a weapon",
+      title: t`Their weapon`,
+      label: t`Give them a weapon`,
       items: them.weapon,
       limit: 1,
       kinds: ["WEAPON"],
@@ -182,8 +183,8 @@ export function editor(study, position, submit) {
   );
   $("our-side").replaceChildren(
     field(pool, {
-      title: "Your minions",
-      label: "Add a minion to your side",
+      title: t`Your minions`,
+      label: t`Add a minion to your side`,
       items: us.mine,
       limit: 7,
       kinds: minion,
@@ -191,19 +192,19 @@ export function editor(study, position, submit) {
       mine: true,
     }),
     field(pool, {
-      title: "Your weapon",
-      label: "Give yourself a weapon",
+      title: t`Your weapon`,
+      label: t`Give yourself a weapon`,
       items: us.weapon,
       limit: 1,
       kinds: ["WEAPON"],
       hero,
     }),
-    pile(pool, { title: "Your hand", label: "Add a card to your hand", items: us.hand, limit: 10, hero }),
+    pile(pool, { title: t`Your hand`, label: t`Add a card to your hand`, items: us.hand, limit: 10, hero }),
   );
   $("gone").replaceChildren(
     pile(pool, {
-      title: "Your cards already used",
-      label: "Add a card you played or lost earlier",
+      title: t`Your cards already used`,
+      label: t`Add a card you played or lost earlier`,
       items: us.used,
       limit: 40,
       hero,
@@ -220,7 +221,7 @@ export function editor(study, position, submit) {
     try {
       const more = JSON.parse($("rest").value || "{}");
       if (!more || typeof more !== "object" || Array.isArray(more) || "game" in more || "selfplay" in more)
-        throw Error("Write the other fields as a JSON object.");
+        throw Error(t`Write the other fields as a JSON object.`);
       // A card beyond the copies in our deck must have come from somewhere else.
       const left = [...lists.us.cards];
       const own = (id, spec) => {
