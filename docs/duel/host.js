@@ -40,11 +40,14 @@ function remember(changes) {
 
 /**
  * `el` holds the crab, `find` gets the element of a unit by its id. The `diary`
- * is saved with the match, so nobody loses their name over a break.
+ * is saved with the match, so nobody loses their name over a break. `style` is
+ * how it plays: "brawler", "bouncer" or "even".
  */
-export function host(el, rig, bubble, { lib, find, hat, diary }) {
+export function host(el, rig, bubble, { lib, find, hat, diary, style = "even" }) {
   const crab = croupier(el, rig, bubble);
   const { feel, wake } = crab;
+  rig.temper(style);
+  const manner = style[0].toUpperCase() + style.slice(1);
   const name = (card) => {
     const c = lib.cards[card];
     // A card file's names stay in its language.
@@ -278,6 +281,7 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
           add("yourCrowd", { n: view.you.board.length }, 0.4, "worried", "clack");
         if (c.keys.includes("guard")) add("yourWall", { card }, 0.3, "angry", "roll");
         if (c.kind === "unit" && c.cost === 1) add("yourTiny", { card }, 0.25, "smug", "shrug");
+        if (c.kind === "unit" && style === "bouncer") add("turnedAway", { card }, 0.36, "suspicious", "roll");
         if (c.kind === "unit") add("yourUnit", { card }, 0.2, "suspicious", "nod");
         else if (c.kind === "weapon") add("yourWeapon", { card }, 0.5, "worried", "cover");
         else add("yourSpell", { card, unit: staff[action.to?.id] }, 0.3, "suspicious", "roll");
@@ -317,6 +321,12 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
         add("swung", { n, card: name(before.crab.weapon?.card) }, 0.5, "gloating", "dance");
       else if (n >= 3) add("bite", { unit, n, health: view.you.health }, 0.35, "gloating", "clack");
       const prey = died.find((e) => e.unit === action.to?.id);
+      const [rival] = before.you.board.toSorted((a, b) => b.attack - a.attack);
+      if (style === "brawler" && n && rival)
+        add("brawl", { unit, n, card: name(rival.card) }, 0.45, "gloating", "slam");
+      if (style === "brawler" && action.to?.id !== "h0")
+        add("brawlTrade", { unit, card: name(action.to?.card) }, 0.4, "angry", "clack");
+      if (style === "bouncer" && prey) add("bounce", { unit, card: name(prey.card) }, 0.45, "smug", "clack");
       if (prey && served) add("kill", { unit, card: name(prey.card) }, 0.35, "happy", "clack");
     }
     return list;
@@ -334,6 +344,7 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
     if (["gloating", "smug"].includes(crab.base)) list.push(["pokeWinning", { health: seen.you.health }]);
     if (crab.base === "worried") list.push(["pokeLosing", { health }]);
     if (friend) list.push(["pokeStaff", { unit: friend }]);
+    if (style !== "even") list.push([`poke${manner}`, {}]);
     return list;
   };
 
@@ -359,6 +370,7 @@ export function host(el, rig, bubble, { lib, find, hat, diary }) {
       if (view.you.deck === view.crab.deck) openings.push("mirror", "mirror");
       else openings.push(`your${yourDeck}`);
       if (script[`as${itsDeck}`]) openings.push(`as${itsDeck}`);
+      if (style !== "even") openings.push(`style${manner}`, `style${manner}`);
       if (you + its) {
         if (last === "you") openings.push("beaten", "beaten", ...(streak > 1 ? ["beatenAgain"] : []));
         if (last === "crab") openings.push("winner", "winner");

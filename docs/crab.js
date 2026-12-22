@@ -311,6 +311,23 @@ const MASKS = {
   cousin: `<path fill="#4a2413" stroke="${INK}" stroke-width="12" stroke-linejoin="round" d="M768 322C742 288 690 292 660 322 640 342 616 344 594 330 604 382 700 392 768 344 836 392 932 382 942 330 920 344 896 342 876 322 846 292 794 288 768 322Z"/><g ${line} stroke-width="14" fill="#c52c19"><path d="M768 560 690 516V604ZM768 560 846 516V604Z"/><circle cx="768" cy="560" r="18"/></g>`,
 };
 
+// How it plays shows on its face: on each eyeball, and beside the mouth.
+const lens = (
+  x,
+) => `<path ${line} stroke-width="16" fill="#0b2f35" fill-opacity="0.84" d="M${x - 98} 112Q${x} 92 ${x + 98} 112C${x + 100} 196 ${x + 50} 232 ${x} 232S${x - 100} 196 ${x - 98} 112Z"/>
+  <path d="M${x - 62} 132 ${x - 20} 126 ${x - 50} 186Z" fill="#fff" opacity="0.5"/>`;
+const TEMPERS = {
+  brawler: {
+    right: `<path ${line} stroke-width="14" fill="#7a55b8" d="M858 158C890 214 1018 214 1050 158 1056 226 1012 262 954 262S852 226 858 158Z"/><path d="M892 214q24 22 56 24" fill="none" stroke="#b695e6" stroke-width="10" stroke-linecap="round"/>`,
+    trim: `<g ${line} stroke-width="12" fill="#f0c493"><rect x="386" y="374" width="150" height="50" rx="24" transform="rotate(-38 461 399)"/><rect x="386" y="374" width="150" height="50" rx="24" transform="rotate(34 461 399)"/></g><g fill="#b5804d"><circle cx="452" cy="390" r="5"/><circle cx="472" cy="392" r="5"/><circle cx="450" cy="410" r="5"/><circle cx="471" cy="411" r="5"/></g>`,
+  },
+  bouncer: {
+    left: lens(576),
+    right: lens(954),
+    trim: `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="${INK}" stroke-width="30" d="M1010 300C1060 306 1084 322 1078 340S1110 352 1098 368 1130 380 1118 396 1148 408 1136 426"/><path stroke="${CREAM}" stroke-width="12" d="M1010 300C1060 306 1084 322 1078 340S1110 352 1098 368 1130 380 1118 396 1148 408 1136 426"/></g>`,
+  },
+};
+
 const LEG = [
   ["M243 652 120 692Q104 712 138 736L266 704Z", "M108 704C60 747 34 800 34 852 70 802 110 772 138 738Z"],
   ["M286 712 192 765Q176 792 212 804L342 744Z", "M178 795C135 842 112 892 114 943 150 892 190 862 211 822Z"],
@@ -323,7 +340,7 @@ const eye = (id, side, x) => `<g data-p="eye${side}">
   <g data-p="ball${side}"><circle cx="${x}" cy="133" r="104" fill="${INK}"/><circle cx="${x}" cy="133" r="84" fill="${CREAM}"/>
     <g clip-path="url(#${id}-eye${side})"><g data-p="look${side}"><circle cx="${x}" cy="133" r="44" fill="${INK}"/><circle cx="${x + 15}" cy="117" r="13" fill="#fff"/></g>
       <g data-p="lid${side}"><rect x="${x - 170}" y="-160" width="340" height="210" fill="${CORAL}"/><rect x="${x - 170}" y="40" width="340" height="19" fill="${INK}"/></g>
-      <g data-p="low${side}"><rect x="${x - 170}" y="222" width="340" height="180" fill="${CORAL}"/><rect x="${x - 170}" y="212" width="340" height="17" fill="${INK}"/></g></g></g></g>`;
+      <g data-p="low${side}"><rect x="${x - 170}" y="222" width="340" height="180" fill="${CORAL}"/><rect x="${x - 170}" y="212" width="340" height="17" fill="${INK}"/></g></g><g data-p="over${side}"></g></g></g>`;
 const claw = (
   side,
 ) => `<g data-p="claw${side}"><path data-p="jaw${side}" fill="${CORAL}" ${line} stroke-width="24"/>
@@ -351,7 +368,7 @@ function drawing() {
       <g data-p="blush" fill="#ff9d86" opacity="0"><ellipse cx="545" cy="420" rx="58" ry="26"/><ellipse cx="991" cy="420" rx="58" ry="26"/></g>
       <g data-p="mouth"><clipPath id="${id}-mouth"><path data-p="lips"/></clipPath><path data-p="hole" fill="${INK}" stroke="${INK}" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
         <g clip-path="url(#${id}-mouth)"><ellipse data-p="tongue" cx="768" rx="62" ry="36" fill="#ff8f7c"/></g></g>
-      <g data-p="mask"></g>
+      <g data-p="trim"></g><g data-p="mask"></g>
       <path data-p="sweat" fill="#9fe3ef" stroke="${INK}" stroke-width="12" stroke-linejoin="round" d="M1130 232c26 36 36 52 36 68a36 36 0 0 1-72 0c0-16 10-32 36-68Z" opacity="0"/>
       <g data-p="cards"></g>
       <path fill="${CREAM}" ${line} stroke-width="24" d="M525 775C600 730 690 714 768 714S936 730 1011 775C936 815 850 828 768 828S600 815 525 775Z"/>
@@ -558,6 +575,13 @@ export function critter(el, { cards = 3, hat, mood = "smug" } = {}) {
         card.firstElementChild.classList.toggle("up", n === i);
     },
     wear,
+    /** Show how it plays: a brawler, a bouncer or neither. */
+    temper(name) {
+      const { left = "", right = "", trim = "" } = TEMPERS[name] ?? {};
+      parts.overL.innerHTML = left;
+      parts.overR.innerHTML = right;
+      parts.trim.innerHTML = trim;
+    },
     /** Its usual hat. */
     dress: () => wear(hat),
     /** Everything it could wear. */

@@ -32,27 +32,9 @@ const levels = [
 ];
 // How it plays, whatever its mood. The engine knows them by these keys.
 const styles = [
-  {
-    key: "even",
-    name: t`Whatever wins`,
-    blurb: t`Plays what it thinks is best.`,
-    art: "coin",
-    crew: "neutral",
-  },
-  {
-    key: "brawler",
-    name: t`Brawler`,
-    blurb: t`Goes for you and hopes you fall first.`,
-    art: "claw",
-    crew: "warrior",
-  },
-  {
-    key: "bouncer",
-    name: t`Bouncer`,
-    blurb: t`Throws your creatures out before they settle in.`,
-    art: "helmet",
-    crew: "rogue",
-  },
+  { key: "even", name: t`Whatever wins`, note: t`Plays what it thinks is best.` },
+  { key: "brawler", name: t`Brawler`, note: t`Goes for you and hopes you fall first.` },
+  { key: "bouncer", name: t`Bouncer`, note: t`Throws your creatures out before they settle in.` },
 ];
 const EFFORT = { iterations: 1000, within: 800 };
 const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
@@ -269,6 +251,8 @@ export function mount(root, { ask, house = tide }) {
       art: "chest",
     };
     const { you, crab: its } = memory();
+    const posing = (group, { name, note, mood = "smug", key = "" }, value, checked) =>
+      `<label class="deck level"><input type="radio" name="${group}" value="${value}"${checked ? " checked" : ""}><span class="level-crab" data-mood="${mood}" data-style="${key}"></span><b>${name}</b><small>${note}</small></label>`;
     root.innerHTML = `
       <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${house.title}</h1>
         <p>${house.lead}</p>
@@ -284,30 +268,30 @@ export function mount(root, { ask, house = tide }) {
           .map(([d, i]) => tile("theirs", d, i, i === last.decks[1]))
           .join("")}</div></fieldset>
         <fieldset><legend>${t`The crab’s mood`}</legend><div class="levels">${levels
-          .map(
-            (l, i) =>
-              `<label class="deck level"><input type="radio" name="level" value="${i}"${i === last.level ? " checked" : ""}><span class="level-crab" data-mood="${l.mood}"></span><b>${l.name}</b><small>${l.note}</small></label>`,
-          )
+          .map((l, i) => posing("level", l, i, i === last.level))
           .join("")}</div>
           <label class="inline cheats"><input type="checkbox" name="cheats"${last.cheats === false ? "" : " checked"}>
             ${t`It may cheat once, when it is losing. Click the card to catch it.`}</label></fieldset>
-        <fieldset><legend>${t`The crab’s style`}</legend><div class="levels styles">${styles
-          .map((s) => tile("style", s, s.key, s.key === (last.style ?? "even")))
+        <fieldset><legend>${t`The crab’s style`}</legend><div class="levels">${styles
+          .map((s) => posing("style", s, s.key, s.key === (last.style ?? "even")))
           .join("")}</div></fieldset>
         <button type="submit" class="primary huge"${decks.some((d) => !d.past) ? "" : " disabled"}>${t`Deal the cards`}</button>
       </form>`;
     house.bench?.($("form"), lib, setup);
     small = [
       critter($(".lounge-crab"), { cards: 3 }),
-      ...[...root.querySelectorAll(".level-crab")].map((el) =>
-        critter(el, { cards: 0, mood: el.dataset.mood }),
-      ),
+      ...[...root.querySelectorAll(".level-crab")].map((el) => {
+        const crab = critter(el, { cards: 0, mood: el.dataset.mood });
+        crab.temper(el.dataset.style);
+        return crab;
+      }),
     ];
     const form = $("form");
     const dress = () => {
       const theirs = lib.decks[form.elements.theirs.value];
       const its = theirs?.crew ?? theirs?.id;
       small[0].wear(its);
+      small[0].temper(form.elements.style.value);
       sea.tint(its ?? "sea");
     };
     const list = () => {
@@ -328,11 +312,12 @@ export function mount(root, { ask, house = tide }) {
     };
     form.onchange = (e) => {
       if (e.target.name === "mine") list();
-      if (e.target.name === "theirs") {
+      if (e.target.name === "theirs" || e.target.name === "style") {
         dress();
         small[0].gesture("nod");
       }
-      if (e.target.name === "level") small[Number(e.target.value) + 1].gesture("jump");
+      const poses = [...form.querySelectorAll(".level input")];
+      if (poses.includes(e.target)) small[poses.indexOf(e.target) + 1].gesture("jump");
     };
     form.onsubmit = (e) => {
       e.preventDefault();

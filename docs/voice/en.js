@@ -388,6 +388,38 @@ export const lines = {
     "{card} is in the bin now. I’ll be checking the bin later.",
   ],
 
+  // ── Ways to play: a brawler with a black eye, a bouncer in shades
+  styleBrawler: [
+    "I’m in a mood tonight. I’m not here for your little friends. I’m here for YOU.",
+    "You should see the other crab. There was no other crab. It was a door.",
+  ],
+  styleBouncer: [
+    "Evening. You’re on the list. Your cards are NOT on the list.",
+    "I’m on the door tonight. Nobody gets in. It’s empty in there. It’s lovely.",
+  ],
+  // The brawler runs past a unit it should have hit, or stops for one after all.
+  brawl: [
+    "{unit}! Straight past {card}! THAT’S my {unit}!",
+    "Don’t talk to {card}, {unit}. We’re here for the FACE.",
+    "{n} on the chin! {card} can watch.",
+  ],
+  brawlTrade: ["Fine. {card} first. THEN the face.", "{unit}, that’s not a face. That’s {card}. …It’ll do."],
+  // A unit of yours meets the bouncer, and leaves.
+  turnedAway: [
+    "{card}? Not in those shoes.",
+    "Name? {card}? Hm. Hmmm. No.",
+    "{card} doesn’t look old enough to be in here.",
+    "{card} can wait outside. There’s a bench. It’s a rock.",
+    "Is {card} with anybody? Didn’t think so.",
+  ],
+  bounce: [
+    "{card}’s not on the list.",
+    "OUT, {card}! And don’t come back in that coat!",
+    "{unit} walked {card} to the door. There is no door. That was a cliff.",
+  ],
+  pokeBrawler: ["That eye’s taken. Poke the other one.", "I’ve been hit by doors HARDER than you."],
+  pokeBouncer: ["Step AWAY from the crab.", "I can’t see a thing in these. WHO’S THERE?"],
+
   // ── The extra card ───────────────────────────────────────────
   cheat: [
     "That’s not mine. I’ve never seen that card. I’ve never seen CARDS.",
