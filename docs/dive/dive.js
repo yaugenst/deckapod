@@ -967,7 +967,11 @@ export function mount(root, { ask }) {
       mark();
       return;
     }
-    if (touch) peek(el.closest("[data-id], [data-find], [data-face], [data-site]"));
+    // A card you hold goes to the creature you point at. Otherwise a tap tells about it.
+    const foe = el.closest(".dd-foe");
+    const raised = lifted !== undefined && aimed(view.fight.hand[lifted]) ? lifted : undefined;
+    const card = foe ? (selected ?? raised) : undefined;
+    if (touch && card === undefined) peek(el.closest("[data-id], [data-find], [data-face], [data-site]"));
     if (busy) return;
     if (action) {
       // What a card becomes shows on the first tap.
@@ -980,8 +984,7 @@ export function mount(root, { ask }) {
     }
     if (!yours()) return;
     if (hand) return choose(Number(hand));
-    const foe = el.closest(".dd-foe");
-    if (foe && selected !== undefined) act({ play: { card: selected, at: Number(foe.dataset.at) } });
+    if (card !== undefined) act({ play: { card, at: Number(foe.dataset.at) } });
   };
   const PEEKS = "[data-find], [data-face], [data-site], .dd-foe, .dd-you";
   let under;
