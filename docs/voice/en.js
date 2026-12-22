@@ -831,6 +831,263 @@ export const lines = {
     "I’m sending these back to the kitchen.",
   ],
 
+  // ── Deep Dive: the wreck is its property, and so is everybody in it ──
+  // {foe} is one of its creatures, {card} a card, {find} something you found and
+  // {thing} something you bought. {n} is a number of the kind the occasion names.
+  diveHello: [
+    "Welcome aboard! She’s only a LITTLE sunk. Mind the ocean.",
+    "Tickets, please. No ticket? Then we’ll have to kill you. Company policy.",
+    "This is my ship. I sank her myself. Parking is terrible up there.",
+    "Going down? Everybody’s going down. It’s that kind of ship.",
+  ],
+  diveBack: [
+    "You’re back! Room {n}. I kept your puddle warm.",
+    "Room {n}, right where you left it. We didn’t dust. We’re underwater.",
+  ],
+  diveCabins: [
+    "Second deck! Cabins! Quiet hours are from nine. The screaming is included.",
+    "The cabins. Breakfast is at eight. YOU’RE breakfast at eight.",
+  ],
+  diveHold: [
+    "The hold. We keep the cargo here. And the things that ate the cargo.",
+    "Third deck. Down here even the fish bring a torch. Some ARE the torch.",
+  ],
+  diveMe: [
+    "So. It’s me. It was me the whole time! …You knew? The hat gave it away?",
+    "Everyone else is on their break. That leaves management.",
+    "You came all the way down to complain? I AM the complaints desk!",
+  ],
+  diveBrute: [
+    "{foe} skipped lunch. For YOU. Isn’t that sweet?",
+    "Meet {foe}. We don’t talk about its last performance review. Or the reviewer.",
+  ],
+  diveCrowd: [
+    "{n} of them, one of you. I’ve checked it twice. That’s maths.",
+    "I sent {n}. It’s a team-building day. You’re the building.",
+  ],
+  diveFight: [
+    "{foe}, there’s someone at the door. Bite it, please.",
+    "I told {foe} you’re a chew toy. No pressure. Well. SOME pressure.",
+  ],
+  meetHermit: ["That’s my cousin. He rents. If you win, he’s three months behind and it’s YOUR problem."],
+  meetPuffer: ["Don’t upset him. He takes everything personally. Then he takes it OUTWARDS."],
+  meetSiren: [
+    "She sings one song. It’s been in my head since 1987. Now it’s your turn.",
+    "Cover your ears. Not because it’s deadly. Because it’s the EXTENDED version.",
+  ],
+  meetMimic: [
+    "Ooh, a chest! Lucky you! Put your whole arm in. Go on. The whole arm.",
+    "A chest. An honest one. It says so on the lid. In drool.",
+  ],
+  meetCaptain: [
+    "The captain went down with the ship. Nobody told him he could stop.",
+    "He was captain before me. We have a system. I have the hat, he has the feelings.",
+  ],
+  meetBosun: ["He’s late. He’s been late since 1911. In BOTH senses. I’m docking his pay."],
+  meetBarnacles: ["The choir! They only know one note, but there are forty of them on it."],
+  meetFigurehead: ["She’s the front of the ship. She came inside. We don’t know how. We don’t ASK."],
+  meetAngler: ["Follow the little light! It’s an exit! It’s a VERY narrow exit! With teeth!"],
+  meetSwordfish: [
+    "He insists on saying ‘en garde’. It’s his face. He can’t put it down. Dinner’s a nightmare.",
+  ],
+  meetGrouper: ["Old Grouper’s seen it all. Mostly from the inside. After swallowing it."],
+  meetHammerhead: ["He isn’t angry. He’s got a nail between the eyes and nobody will look."],
+  meetGulper: ["It’s a mouth with a tail. We tried giving it a job. It ate the job."],
+  meetIsopod: ["That’s my cleaner. She’s a giant woodlouse. She does EVERYTHING. She’s doing you now."],
+  meetVampire: ["He says he’s from Transylvania. He’s from the shelf off Hull."],
+  meetGoblinShark: ["Don’t mention the nose. His mother says it’s a lovely nose. It’s her nose as well."],
+  meetColossalSquid: [
+    "Largest eye in the sea, that one. And it still didn’t see the ‘no diving’ sign. YOU neither.",
+  ],
+  meetLobster: [
+    "THE LOBSTER?! On MY ship?! Fine. Hit it. Hit it HARD. I’m not helping, I’m just not stopping you.",
+    "It’s the Lobster. It says it works here. I never hired it! It has its own KEY!",
+  ],
+  meetOctopus: [
+    "The Octopus runs the cabins. Eight arms, eight keys, no refunds.",
+    "Shake its hand. And the next one. And the next. While it goes through your pockets.",
+  ],
+  diveLobsterGone: [
+    "You beat the LOBSTER? I mean. Oh no. My guardian. Boo hoo. Which claw did it cry with?",
+    "The Lobster’s down! Best day of my LIFE! …Officially I’m furious.",
+  ],
+  diveOctopusGone: [
+    "You beat the Octopus. Now who’s going to open eight doors at once?",
+    "It waved goodbye. It waved goodbye EIGHT TIMES. I’m not crying. This is the sea.",
+  ],
+  // What it has told them to do next. {n} is damage.
+  diveOrder: [
+    "{foe}! Position four! That’s the one with the {n} damage!",
+    "See that {n} over {foe}? I wrote that. With my own claw.",
+    "I asked {foe} for {n}. It said ‘with pleasure’. That’s the trouble with {foe}.",
+    "{n} from {foe}. You could duck. There’s a card for that. Do you HAVE the card?",
+  ],
+  diveMyTurn: [
+    "{n}. From ME. Personally. I don’t do this for everyone.",
+    "I’ve been stretching. That’s {n} worth of stretching.",
+  ],
+  diveDeadly: [
+    "{n}. And you’ve got… oh. Oh, that’s awkward. Do you want to sit down?",
+    "Do you see the {n}? Now look at your own number. Now back at the {n}. Lovely.",
+  ],
+  divePause: [
+    "Nobody’s biting this turn. It’s in their contract. Fifteen minutes.",
+    "I’ve told them to pose for a bit. Look at them. PROFESSIONALS.",
+  ],
+  diveLong: [
+    "Turn {n}. I’ve seen barnacles commit faster.",
+    "{n} turns. The water’s getting heavy. It’s embarrassed for you.",
+  ],
+  // Your cards.
+  diveKill: [
+    "{foe}! NO! It had a dentist appointment!",
+    "That was {foe}. It was going to retire. To a different corner.",
+    "{foe}’s gone. I’ll have to tell its mother. It ATE its mother. Never mind.",
+    "You’ve broken {foe}. Those don’t grow on trees. They grow on ROCKS.",
+  ],
+  diveSwarm: [
+    "{n} at ONCE? With {card}? I’d put them in alphabetical order!",
+    "{n} gone. That was the entire night shift!",
+  ],
+  diveHuge: [
+    "{n}?! With {card}?! I felt that through the SHIP!",
+    "{n} damage. Is that card even LEGAL? I ask because I make the laws.",
+    "{card} for {n}. I’d like to see its papers.",
+  ],
+  diveMany: [
+    "{n} cards. In one turn. Are you building a raft?",
+    "Card number {n}! Breathe! No, wait. DON’T breathe. That’s how I win.",
+  ],
+  diveOuch: [
+    "OW! {n}! That was my GOOD side! They’re both my good side!",
+    "{n}! With {card}! I bruise SIDEWAYS, you know!",
+  ],
+  diveHalf: [
+    "That was half of me. HALF! I was using that half!",
+    "Time out! TIME OUT! I dropped my… my dignity. It’s here somewhere.",
+  ],
+  diveLast: [
+    "Listen. LISTEN. We can talk about this. I have PEARLS. I have your pearls!",
+    "I’d like to swap places with the Octopus now. Is it too late? OCTOPUS?!",
+  ],
+  // The creatures have done their work.
+  diveHurt: [
+    "{n}! Did you see that? I taught them that! Well. I taught them to COUNT it.",
+    "{n} health. That’s a dent. You’re collectible now.",
+    "That’s {n}. Write it on the helmet. There’s room. For now.",
+  ],
+  diveBlocked: [
+    "All {n} of it blocked?! They practised that ALL MORNING!",
+    "You hid behind {n} guard. That’s not brave. That’s FURNITURE.",
+  ],
+  diveLeft: [
+    "You had {n} air left and you just… held it. I respect that. It’s stupid. I respect it.",
+    "{n} air, unused. Can I have it? I don’t need it. I just like having things.",
+  ],
+  divePressure: [
+    "Feel that? That’s the whole ocean sitting on your hat.",
+    "Pop! That was a rivet. You’ve got forty. Thirty-nine.",
+  ],
+  diveRescue: [
+    "A LIFEBUOY?! That’s SHIP’S PROPERTY! Put it back and drown properly!",
+    "You were dead! I’d filled in the FORM!",
+  ],
+  diveClean: [
+    "Not a scratch? NOT ONE SCRATCH? What am I paying them for? …I’m not paying them.",
+    "You didn’t even get wet. We’re UNDERWATER.",
+  ],
+  diveBarely: [
+    "{n} health. I’ve had sandwiches with more left in them.",
+    "You won. With {n} health. That’s not winning, that’s being late for losing.",
+  ],
+  diveSheet: [
+    "The sheet says that cost you about {n} health. I didn’t say anything. The SHEET said it.",
+    "There was a better one. The sheet found it. I’m not allowed to laugh. I’m laughing.",
+  ],
+  // The rooms between the fights.
+  diveTake: [
+    "{card}? I was going to throw that at somebody.",
+    "{card}. Bold. The last diver took that as well. You’re wearing his boots.",
+  ],
+  diveSkip: [
+    "None of them? They heard that, you know.",
+    "Three cards, and you take NOTHING. My ex-wife had that kind of taste.",
+  ],
+  diveGrand: [
+    "{find}. That was in my OFFICE. Behind a guardian. For a REASON.",
+    "Take {find}. Fine. I’ll just write ‘stolen’ again. I’ve got a stamp.",
+  ],
+  diveFind: [
+    "{find}! I’ve been looking for that! It was in the chest marked ‘don’t look’.",
+    "You found {find}. It’s haunted. It isn’t. But now you’ll wonder.",
+  ],
+  diveSharpen: [
+    "You’re SHARPENING {card}? In a room full of AIR? There’s a rule about that. I’ll invent it later.",
+    "{card}, only pointier. Wonderful. I’ll tell everyone to stand further back.",
+  ],
+  diveDrop: [
+    "Goodbye, {card}! It’s in the sea now. We’re ALL in the sea. It’s about there.",
+    "You’re throwing away {card}? It has FEELINGS! It doesn’t. It’s cardboard. It’s wet cardboard.",
+  ],
+  diveTwin: ["Two of {card}. Now they’ll argue about which one’s real. I know I would."],
+  divePocket: [
+    "That’s my air. I keep it there for the plants. The plants are plastic. It’s still MY air.",
+    "An air pocket. No smoking, no running, no breathing. You’ve read the sign.",
+  ],
+  diveRest: [
+    "Take your time. We’ll all just wait outside. With our teeth.",
+    "Having a rest? In a SHIPWRECK? You people can relax anywhere.",
+  ],
+  diveNap: ["You weren’t even tired! That was a nap out of SPITE!"],
+  diveShop: [
+    "Welcome to the gift shop! Every exit leads through it. Including the holes.",
+    "{n} pearls! Come in, come in! Don’t touch anything! Buy everything!",
+  ],
+  divePoor: [
+    "{n} pearls. For that you can LOOK at the counter. Not the whole counter.",
+    "{n} pearls? I’ll sell you the sentence ‘no’.",
+  ],
+  diveBuy: [
+    "{thing}, {n} pearls. No returns. No receipts. No witnesses.",
+    "Sold! {thing}! One careful owner. One careless owner. You’re the third.",
+  ],
+  diveNothing: [
+    "You came in, you dripped on the carpet, and you’re LEAVING?",
+    "Nothing at all? I put on the CLEAN hat for this!",
+  ],
+  diveDeal: [
+    "Pleasure doing business! Don’t read the back. There’s nothing on the back. Don’t READ it.",
+    "Shake on it! Ow. Mind the claw. No, YOU mind the claw.",
+  ],
+  diveNoDeal: [
+    "No? You’re saying no to THIS face? It took me years to grow this face.",
+    "Suit yourself. I’ll offer it to the next diver. I’ll offer him YOU.",
+  ],
+  // The end. {n} is the room you got to.
+  diveBeaten: [
+    "I’m not beaten. I’m lying down in a TACTICAL way. Take the hat. Don’t take the hat!",
+    "You win. The ship’s yours. There’s some damp. There’s ONLY damp.",
+  ],
+  diveEarly: [
+    "Room {n}! That’s the LOBBY! You drowned in the LOBBY!",
+    "Already? I hadn’t even finished the welcome speech. There was a SONG.",
+  ],
+  diveWon: [
+    "Room {n}. I’ll put up a little plaque. ‘Mind the step.’",
+    "You’re staff now. You start tomorrow. You’re the ghost in cabin {n}.",
+    "The sea keeps what it gets. I keep what the sea keeps. That’s called a lease.",
+  ],
+  pokeCaptain: [
+    "Don’t touch the hat. The hat’s in charge. I just carry it.",
+    "You can’t poke a captain! It’s mutiny! It’s TICKLISH mutiny!",
+  ],
+  pokeOrders: [
+    "I’m giving ORDERS here. {foe}, bite whoever’s poking me.",
+    "Poke {foe}. Go on. {foe} LOVES it. {foe} doesn’t love it.",
+  ],
+  pokeDeck: ["{n} cards in that deck and not one of them says ‘leave the crab alone’?"],
+  pokeLow: ["{n} health, and this is how you spend your time? I’m touched. LITERALLY."],
+
   // ── High Tide: it runs the stall, in a rain hat ──────────────
   // {n} is a number of points, pearls, hands or tides. {kind} is a poker hand and
   // {shell} one of the shells it sells.

@@ -1,0 +1,1405 @@
+/* Deep Dive. It borrows the frame, the cards and the hand of the duel, and has
+   a stage of its own. Every class of its own starts with dd-. */
+.crew-dd-attack {
+  --tone: #d8492c;
+  --light: #ffcfa8;
+}
+.crew-dd-skill {
+  --tone: #2487a8;
+  --light: #b9ecf5;
+}
+.crew-dd-power {
+  --tone: #b8801c;
+  --light: #ffe59a;
+}
+.crew-dd-junk {
+  --tone: #6d766f;
+  --light: #cfd5cc;
+}
+.dd-lessons .glyph {
+  width: 64px;
+  height: 64px;
+  color: var(--gold);
+}
+
+/* ── What is written on the cards ───────────────────────────── */
+.dd-term {
+  font-weight: 700;
+}
+.dcard .dd-more {
+  color: #0b7a3c;
+}
+.dcard .dd-less {
+  color: #b3261a;
+}
+.dd-sum {
+  display: block;
+  margin-top: 0.2em;
+  font: 400 1em / 1.2 var(--display);
+  color: #b3261a;
+}
+.dd-plus {
+  margin-left: 0.06em;
+  font-style: normal;
+  color: #0b7a3c;
+}
+.dd-sharp {
+  background: #f3ffe4;
+}
+.dcard.dd-rank-uncommon {
+  box-shadow:
+    inset 0 0 0 0.16em #7fc7dc,
+    0 0.28em 0 #00282a80;
+}
+.dcard.dd-rank-rare {
+  box-shadow:
+    inset 0 0 0 0.16em var(--gold),
+    0 0.28em 0 #00282a80;
+}
+.dd-called {
+  font-weight: 700;
+}
+.dd-called .dd-plus {
+  color: inherit;
+}
+
+/* ── The bar on top ─────────────────────────────────────────── */
+.dive .den {
+  --crab: clamp(112px, calc((100dvh - 430px) * 0.36), 168px);
+}
+.dd-top {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 44px;
+  margin: 0 6px 8px;
+}
+.dd-where b {
+  display: block;
+  font: 400 19px / 1.1 var(--display);
+}
+.dd-where small {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.dd-purse {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 20px / 1 var(--display);
+}
+.dd-finds {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.dd-top .chip {
+  gap: 7px;
+}
+.dd-top .chip .glyph {
+  width: 20px;
+  height: 20px;
+}
+.dd-top .chip[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--gold);
+}
+.dd-trinket {
+  --c: #d9b98a;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+  color: var(--c);
+  background: #06393a;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.dd-trinket.dd-rank-uncommon {
+  --c: #8fd8ff;
+}
+.dd-trinket.dd-rank-rare {
+  --c: #ffc83d;
+}
+.dd-trinket.dd-rank-grand {
+  --c: #ff8a5c;
+}
+.dd-trinket > b {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 18px;
+  padding: 1px 4px;
+  font: 400 13px / 1.1 var(--display);
+  text-align: center;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+
+/* ── The stage ──────────────────────────────────────────────── */
+.dd-stage {
+  --body: clamp(104px, calc((100dvh - 430px) * 0.36), 168px);
+  --deep: clamp(330px, calc(100dvh - 430px), 480px);
+  position: relative;
+  height: var(--deep);
+  background: linear-gradient(#0b6a6ab0, #06393ac0 62%, #04292bd8);
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  box-shadow:
+    inset 0 0 0 5px #6d5a2e,
+    inset 0 0 0 8px var(--ink),
+    inset 0 0 90px #00181a;
+}
+[data-depth="1"] .dd-stage {
+  background: linear-gradient(#154a72b0, #0b2747c0 62%, #071a30d8);
+}
+[data-depth="2"] .dd-stage {
+  background: linear-gradient(#45306db0, #241742c0 62%, #160e2bd8);
+}
+.dd-wrecks {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.dd-wreck {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #02282a;
+  opacity: 0.5;
+}
+[data-depth="1"] .dd-wreck {
+  color: #061a30;
+  opacity: 0.62;
+}
+[data-depth="2"] .dd-wreck {
+  color: #120a24;
+  opacity: 0.66;
+}
+.dd-wrecks::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: linear-gradient(transparent, #00181ab0);
+}
+.dd-crab {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  z-index: 4;
+  width: var(--crab);
+}
+.dd-crab .poke {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.dd-crab .poke:hover {
+  background: none;
+}
+.dd-crab .bubble {
+  bottom: auto;
+  top: 0;
+  left: calc(100% + 26px);
+  width: max-content;
+  max-width: 300px;
+}
+.dd-you {
+  position: absolute;
+  bottom: 18px;
+  left: 30px;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 190px;
+}
+.dd-figure {
+  position: relative;
+  display: block;
+}
+.dd-you .dd-figure {
+  width: calc(var(--body) * 0.86);
+}
+.dd-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.dd-you .dd-art,
+.dd-foe .dd-art {
+  filter: drop-shadow(0 8px 6px #00101280);
+  animation: dd-hover 3.6s ease-in-out infinite;
+}
+@keyframes dd-hover {
+  50% {
+    transform: translateY(-5px) rotate(0.8deg);
+  }
+}
+.dd-foes {
+  position: absolute;
+  inset: 20px 118px 20px 240px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+}
+.dd-foe {
+  position: relative;
+  display: grid;
+  flex: 0 1 calc(var(--size) * var(--body) + 34px);
+  justify-items: center;
+  gap: 5px;
+  min-width: 96px;
+}
+.dd-foe .dd-figure {
+  width: min(100%, calc(var(--size) * var(--body)), calc((var(--deep) - 165px) * 0.88));
+}
+.dd-foe:nth-child(even) .dd-art {
+  animation-delay: -1.8s;
+}
+.dd-foe:nth-child(3n) .dd-art {
+  animation-delay: -0.9s;
+}
+.dd-foe.arriving {
+  animation: dd-arrive 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+@keyframes dd-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(120px) scale(0.8);
+  }
+}
+.dd-target {
+  position: absolute;
+  inset: 0 0 0;
+  z-index: 2;
+  border-radius: 20px;
+}
+.dd-target:hover {
+  background: none;
+}
+.dd-foe:has(.dd-boss) .dd-target {
+  pointer-events: none;
+}
+.aiming .dd-foe .dd-target {
+  pointer-events: auto;
+}
+.dd-foe.aim {
+  cursor: crosshair;
+}
+.dd-foe.aim .dd-figure {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px #ff6a3d);
+}
+.dd-foe.aim:hover .dd-figure,
+.dd-foe.aim:has(:focus-visible) .dd-figure {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 18px #ffd35a);
+  transform: scale(1.06);
+}
+.dd-foe.hinted .dd-figure {
+  filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 14px var(--gold));
+}
+.dd-foe.doomed .dd-figure {
+  opacity: 0.6;
+}
+.dd-foe.dd-gone > :not(.dd-figure) {
+  opacity: 0;
+}
+.dd-name {
+  font: 400 15px / 1.1 var(--display);
+  text-align: center;
+  text-shadow: 0 2px 4px #00181a;
+}
+/* The crab in the last fight, on its throne */
+.dd-boss {
+  height: 226px;
+}
+.dd-boss .dd-crab {
+  position: static;
+  --crab: 250px;
+  width: var(--crab);
+}
+.dd-foe:has(.dd-boss) .dd-figure {
+  width: 250px;
+}
+.dd-boss .bubble {
+  top: auto;
+  bottom: calc(100% - 52px);
+  right: calc(100% - 10px);
+  left: auto;
+}
+.dd-boss .bubble::after {
+  right: -45px;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+/* What a creature is about to do */
+.dd-intent {
+  display: flex;
+  gap: 5px;
+  min-height: 34px;
+  align-items: center;
+  animation: dd-bob 2.2s ease-in-out infinite;
+}
+@keyframes dd-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.dd-intent > * {
+  animation: dd-order 0.34s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+}
+@keyframes dd-order {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+}
+.dd-mark {
+  --c: #cfd8dc;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--c);
+  background: #00282ae0;
+  border: 2px solid color-mix(in srgb, var(--c) 70%, #00282a);
+  border-radius: 16px;
+}
+.dd-mark .glyph {
+  width: 19px;
+  height: 19px;
+}
+.dd-mark b {
+  font: 400 19px / 1 var(--display);
+  color: #fff;
+}
+.dd-hit {
+  --c: #ff7a5c;
+}
+.dd-guard,
+.dd-mark.dd-guard {
+  --c: #9fd8f0;
+}
+.dd-good {
+  --c: #ffc83d;
+}
+.dd-bad {
+  --c: #c99bff;
+}
+.dd-junk {
+  --c: #b5bdb0;
+}
+.dd-call {
+  --c: #8fe8a8;
+}
+.dd-intent.dd-now {
+  animation: duel-stir 0.5s;
+}
+
+/* Health, guard and statuses */
+.dd-life {
+  position: relative;
+  display: block;
+  width: min(100%, 150px);
+  height: 22px;
+}
+.dd-you .dd-life {
+  width: 190px;
+  height: 26px;
+}
+.dd-bar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #00181a;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px #feead150;
+}
+.dd-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#ff7a68, #d8322a);
+  transition: width 0.25s;
+}
+.guarded .dd-bar i:not(.late) {
+  background: linear-gradient(#7fc4e8, #3a86c4);
+}
+.dd-bar .late {
+  background: repeating-linear-gradient(115deg, #ffe39a 0 6px, #e8a13c 6px 12px);
+}
+.dd-bar b {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: baseline;
+  height: 100%;
+  font: 400 15px / 1.15 var(--display);
+  color: #fff;
+  text-shadow:
+    0 0 3px #00181a,
+    0 1px 2px #00181a;
+}
+.dd-you .dd-bar b {
+  font-size: 17px;
+}
+.dd-bar small {
+  font-size: 0.78em;
+  opacity: 0.85;
+}
+.dd-life .dd-guard {
+  position: absolute;
+  top: 50%;
+  left: -15px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  color: #bfe6f7;
+  translate: 0 -50%;
+}
+.dd-guard .glyph {
+  grid-area: 1 / 1;
+  filter: drop-shadow(1.5px 0 var(--ink)) drop-shadow(-1.5px 0 var(--ink)) drop-shadow(0 1.5px var(--ink))
+    drop-shadow(0 -1.5px var(--ink));
+}
+.dd-guard b {
+  grid-area: 1 / 1;
+  z-index: 1;
+  font: 400 16px / 1 var(--display);
+  color: var(--ink);
+}
+.dd-guard.spent {
+  opacity: 0.7;
+}
+.dd-signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 6px;
+  min-height: 24px;
+}
+.dd-sign {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--c);
+}
+.dd-sign .glyph {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(1px 0 var(--ink)) drop-shadow(-1px 0 var(--ink)) drop-shadow(0 1px var(--ink));
+}
+.dd-sign b {
+  font: 400 15px / 1 var(--display);
+  color: #fff;
+  text-shadow:
+    0 0 3px #00181a,
+    0 1px 2px #00181a;
+}
+.dd-threat {
+  min-height: 25px;
+}
+.dd-threat span {
+  display: block;
+  padding: 3px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: #00282ad0;
+  border-radius: 14px;
+}
+.dd-threat .bad {
+  background: #b3261a;
+}
+.dd-keeps {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: 40%;
+}
+.dd-keep {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  color: #ffd35a;
+  background: #06393a;
+  border: 2px solid #b8801c;
+  border-radius: 9px;
+}
+.dd-keep b {
+  position: absolute;
+  right: -5px;
+  bottom: -6px;
+  padding: 0 4px;
+  font: 400 13px / 1.2 var(--display);
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 7px;
+}
+.dd-stage .say {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 6;
+  margin: 0;
+  translate: -50% 0;
+}
+.dive .end {
+  top: auto;
+  bottom: 34px;
+  margin: 0;
+}
+
+/* ── Your hand ──────────────────────────────────────────────── */
+.dd-near {
+  grid-template-columns: 116px minmax(0, 1fr) 76px;
+  margin-top: 10px;
+}
+.dd-left {
+  display: grid;
+  grid-template-columns: 56px 54px;
+  align-items: end;
+  gap: 6px;
+}
+.dd-air {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 62px;
+  height: 62px;
+  background: radial-gradient(circle at 34% 28%, #ffffffe0 0 7%, #bff3ffb0 20%, #3fb4e8 62%, #1a6fae);
+  border: 3.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 22px #6fd8ff80;
+  transition: filter 0.2s;
+}
+.dd-air b {
+  font: 400 31px / 1 var(--display);
+  color: #fff;
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+}
+.dd-air.empty {
+  filter: saturate(0.2) brightness(0.7);
+}
+.dd-near .pile {
+  height: auto;
+  padding: 6px 2px 10px;
+}
+.dd-near .grip .dcard .text {
+  font-size: 0.86em;
+}
+
+/* ── Between the fights ─────────────────────────────────────── */
+.dive .scene:not([data-mode="fight"]) :is(.dd-near, .dd-foes, .end) {
+  display: none;
+}
+.scene:not([data-mode="fight"]) .dd-stage {
+  height: auto;
+  min-height: clamp(500px, calc(100dvh - 210px), 720px);
+}
+.dd-board {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: inherit;
+  margin-left: 236px;
+  padding: 30px 34px 34px 10px;
+}
+.dd-board[hidden] {
+  display: none;
+}
+.entered .dd-board > * {
+  animation: dd-rise 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+.entered .dd-board > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+.entered .dd-board > :nth-child(n + 3) {
+  animation-delay: 0.14s;
+}
+@keyframes dd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+.dd-board > h2,
+.dd-look > h2 {
+  font-size: 32px;
+  text-align: center;
+}
+.dd-board h3 {
+  font: 400 19px / 1.2 var(--display);
+}
+.dd-offer,
+.dd-spread,
+.dd-terms,
+.dd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px 16px;
+}
+.dd-row {
+  align-items: center;
+}
+.dd-choice {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  height: auto;
+  padding: 6px;
+}
+.dd-choice:hover {
+  background: none;
+}
+.dd-choice .dcard {
+  font-size: 13.5px;
+  transition: transform 0.2s cubic-bezier(0.25, 1.6, 0.5, 1);
+}
+.dd-offer .dd-choice .dcard {
+  font-size: 17px;
+}
+.dd-wares .dd-choice .dcard {
+  font-size: 12.5px;
+}
+.dd-wares {
+  gap: 10px;
+}
+button.dd-choice:hover .dcard {
+  transform: translateY(-7px) rotateX(calc(var(--ry, 0) * -14deg)) rotateY(calc(var(--rx, 0) * 18deg));
+}
+.dd-choice.hinted .dcard,
+.dd-tile.hinted,
+.dd-room.hinted {
+  outline: 4px solid var(--gold);
+  box-shadow: 0 0 26px 6px var(--gold);
+}
+.dd-choice:disabled {
+  opacity: 1;
+}
+.dd-choice:disabled .dcard {
+  filter: brightness(0.6) saturate(0.6);
+}
+.dive [data-sold] {
+  visibility: hidden;
+}
+.dd-spread .dcard {
+  font-size: 12px;
+}
+.dd-copies {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  z-index: 3;
+  padding: 2px 8px;
+  font: 400 16px / 1.2 var(--display);
+  color: var(--ink);
+  background: var(--gold);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+}
+.dd-then {
+  position: absolute;
+  inset: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.dd-choice:hover .dd-then,
+.dd-choice:focus-visible .dd-then,
+.dd-choice.shown .dd-then {
+  opacity: 1;
+}
+.dd-rare {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d9e6e0;
+}
+.dd-rare.dd-rank-uncommon {
+  color: #8fd8ff;
+}
+.dd-rare.dd-rank-rare {
+  color: var(--gold);
+}
+.dd-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  width: 200px;
+  height: auto;
+  min-height: 118px;
+  padding: 15px 16px;
+  white-space: normal;
+  color: var(--ink);
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.dd-tile:hover:enabled {
+  background: #fff3d6;
+  transform: translateY(-4px);
+}
+.dd-tile:disabled {
+  opacity: 1;
+  filter: brightness(0.62) saturate(0.6);
+}
+.dd-tile > b,
+.dd-find > b,
+.dd-prize > b {
+  font: 400 18px / 1.15 var(--display);
+}
+.dd-tile small,
+.dd-prize small {
+  font: 400 14px / 1.4 var(--sans);
+}
+.dd-find {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.dd-find .dd-trinket {
+  width: 54px;
+  height: 54px;
+  padding: 9px;
+}
+.dd-shelf,
+.dd-terms {
+  align-items: stretch;
+}
+.dd-shelf .dd-tile {
+  width: 166px;
+}
+.dd-rest > .glyph {
+  width: 52px;
+  height: 52px;
+  color: #3fa9d8;
+}
+.dd-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  font: 400 18px / 1.2 var(--display);
+  color: var(--cream);
+  background: #06393a;
+  border-radius: 14px;
+}
+.dd-prize {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 250px;
+  padding: 18px 20px;
+  text-align: center;
+  color: var(--ink);
+  background: #fff6e6;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 0 50px #ffd35a;
+}
+.dd-prize .glyph {
+  width: 74px;
+  height: 74px;
+  color: #d98a1c;
+}
+.dd-pitch {
+  position: relative;
+  max-width: 560px;
+  margin: 0;
+  padding: 15px 22px 17px;
+  font: 400 21px / 1.35 var(--display);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  background: #fff8ea;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.dd-board .finale h2 {
+  font-size: clamp(38px, 5vw, 62px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The map */
+.dd-map {
+  position: relative;
+  width: min(100%, 720px);
+  height: clamp(430px, calc(100dvh - 270px), 620px);
+}
+.dd-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dd-map > svg path {
+  fill: none;
+  stroke: #feead159;
+  stroke-width: 3;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.dd-map > svg .next {
+  stroke: #ffc247;
+  stroke-width: 4;
+  animation: dd-flow 0.9s linear infinite;
+}
+.dd-map > svg .walked {
+  stroke: #7fe0d0;
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+@keyframes dd-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.dd-room {
+  position: absolute;
+  display: block;
+  width: 50px;
+  height: 50px;
+  padding: 10px;
+  overflow: visible;
+  color: var(--c);
+  background: #06393a;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent);
+  translate: -50% -50%;
+}
+.dd-room.open {
+  background: #0c5555;
+}
+.dd-room.open::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 22px 3px #ffc24790;
+  animation: dd-beckon 1.3s ease-in-out infinite;
+}
+.dd-room.open:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--c) 60%, #06393a);
+  scale: 1.18;
+}
+@keyframes dd-beckon {
+  50% {
+    transform: scale(1.16);
+  }
+}
+.dd-room.missed {
+  opacity: 0.32;
+}
+.dd-room.been {
+  background: #1b7a74;
+}
+.dd-at-guardian {
+  width: 92px;
+  height: 92px;
+  padding: 6px;
+  background: #4a1512;
+}
+.dd-at-guardian img {
+  display: block;
+  width: 100%;
+  margin-top: 14%;
+}
+.dd-here {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 44px;
+  translate: -50% 0;
+}
+.dd-here .dd-art {
+  animation: dd-hover 1.8s ease-in-out infinite;
+}
+
+/* Leafing through a pile takes the place of the table */
+.dd-look {
+  position: absolute;
+  inset: 52px 0 0;
+  z-index: 12;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px 28px 28px;
+  overflow: auto;
+  background: #06393af7;
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  animation: dd-open 0.2s ease-out;
+}
+.dd-look[hidden] {
+  display: none;
+}
+@keyframes dd-open {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.dd-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+}
+.dd-look .note {
+  margin: -8px 0 4px;
+}
+
+/* ── Motion ─────────────────────────────────────────────────── */
+.dd-struck .dd-figure {
+  animation: dd-struck 0.34s;
+}
+@keyframes dd-struck {
+  0%,
+  40% {
+    filter: brightness(2.6) saturate(0.2);
+  }
+  20% {
+    transform: translate(9px, -3px) rotate(5deg);
+  }
+  60% {
+    transform: translate(-6px, 2px) rotate(-3deg);
+  }
+}
+.dd-held .dd-life {
+  animation: duel-stir 0.3s;
+}
+.dd-dodged .dd-figure {
+  animation: dd-dodge 0.4s;
+}
+@keyframes dd-dodge {
+  40% {
+    opacity: 0.4;
+    transform: translateX(46px) skewX(-12deg);
+  }
+}
+.pop.dd-kept {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 25px;
+  color: #cfeeff;
+}
+.pop.dd-kept .glyph {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(1.5px 0 var(--ink)) drop-shadow(-1.5px 0 var(--ink)) drop-shadow(0 1.5px var(--ink))
+    drop-shadow(0 -1.5px var(--ink));
+}
+.pop.dd-kept i {
+  font-style: normal;
+}
+.pop.dd-status {
+  font-size: 19px;
+  -webkit-text-stroke-width: 5px;
+}
+.pop.dd-status span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--c);
+}
+.pop.dd-status .glyph {
+  width: 26px;
+  height: 26px;
+}
+.pop.dd-sick {
+  color: #a8f06a;
+}
+.pop.dd-word {
+  font-size: 27px;
+}
+.pop.dd-small {
+  width: auto;
+  height: auto;
+  font-size: 22px;
+}
+.pop.dd-small::before,
+.pop.dd-word::before {
+  display: none;
+}
+.pop.dd-says {
+  padding: 4px 12px 5px;
+  font-size: 18px;
+  color: var(--ink);
+  -webkit-text-stroke-width: 0;
+  background: #fff8ea;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+}
+.peek .dd-habits {
+  padding: 9px 13px 11px;
+  font: 400 12.5px / 1.4 var(--sans);
+  text-align: left;
+  text-shadow: none;
+  color: var(--cream);
+  background: #00282ae8;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+}
+.dd-habits span {
+  display: block;
+  margin-top: 3px;
+}
+
+/* ── Small windows ──────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .dd-foes {
+    right: 60px;
+    left: 210px;
+    gap: 8px;
+  }
+  .dd-you {
+    left: 18px;
+    width: 170px;
+  }
+  .dd-you .dd-life {
+    width: 170px;
+  }
+  .dd-board {
+    margin-left: 196px;
+    padding-right: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .dive .den {
+    --crab: 104px;
+  }
+  .dd-lessons .glyph {
+    width: 48px;
+    height: 48px;
+  }
+  .dd-top {
+    flex-wrap: wrap;
+    gap: 8px 6px;
+    margin: 0 2px 8px;
+  }
+  .dd-where {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .dd-where b {
+    font-size: 17px;
+  }
+  .dd-finds {
+    flex: 0 0 100%;
+    order: 1;
+  }
+  .dd-finds:empty {
+    display: none;
+  }
+  .dd-trinket {
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+  }
+  .dd-top .chip {
+    padding: 0 9px;
+  }
+  .dd-top [data-look="map"] span {
+    display: none;
+  }
+
+  /* The diver shrinks to a line at the bottom, and the creatures get the width. */
+  .dd-stage {
+    --body: 84px;
+    --deep: clamp(330px, calc(100dvh - 490px), 430px);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 0 0 3px #6d5a2e,
+      inset 0 0 0 5px var(--ink),
+      inset 0 0 60px #00181a;
+  }
+  .dd-wrecks {
+    inset: 5px;
+    border-radius: 18px;
+  }
+  .dd-crab {
+    top: 14px;
+    left: 12px;
+  }
+  .dd-crab .bubble {
+    top: 0;
+    bottom: auto;
+    left: calc(100% + 20px);
+    max-width: min(230px, 54vw);
+    padding: 7px 12px 8px;
+    font-size: 14.5px;
+    translate: none;
+  }
+  .dd-crab .bubble::after {
+    top: auto;
+    bottom: 0;
+    left: -27px;
+    width: 30px;
+    height: 24px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath d='M48 4C32 8 14 18 3 28c16 0 32-2 45-6' fill='%23fff8ea' stroke='%2300282a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .dd-you {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    grid-template: auto auto auto / 52px minmax(0, 170px);
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    gap: 3px 9px;
+    width: auto;
+  }
+  .dd-you .dd-figure {
+    grid-area: 1 / 1 / 4;
+    width: 52px;
+  }
+  .dd-you .dd-life {
+    grid-column: 2;
+    width: 100%;
+    height: 24px;
+  }
+  .dd-you .dd-threat {
+    grid-column: 2;
+  }
+  .dd-threat span {
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+  .dd-you .dd-signs {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+  .dd-you .dd-life .dd-guard {
+    left: auto;
+    right: -14px;
+  }
+  .dd-foes {
+    inset: 74px 8px 102px;
+    gap: 4px;
+  }
+  .dd-foe {
+    min-width: 0;
+  }
+  .dd-intent {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  .dd-mark {
+    gap: 3px;
+    height: 26px;
+    padding: 0 6px;
+  }
+  .dd-mark .glyph {
+    width: 16px;
+    height: 16px;
+  }
+  .dd-mark b {
+    font-size: 16px;
+  }
+  .dd-name {
+    font-size: 13px;
+  }
+  .dd-foe .dd-life {
+    width: min(100% - 4px, 150px);
+    height: 19px;
+  }
+  .dd-foe .dd-bar b {
+    font-size: 13px;
+  }
+  .dd-foe .dd-signs {
+    gap: 1px 4px;
+    min-height: 20px;
+  }
+  .dd-foe .dd-sign .glyph {
+    width: 18px;
+    height: 18px;
+  }
+  .dd-sign b {
+    font-size: 13px;
+  }
+  .dd-keeps {
+    top: 12px;
+    right: 12px;
+    max-width: 58%;
+  }
+  .dd-keep {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  .dd-stage .say {
+    bottom: 96px;
+  }
+  .dive .end {
+    right: 12px;
+    bottom: 16px;
+  }
+  .dd-boss {
+    height: 130px;
+  }
+  .dd-boss .dd-crab {
+    --crab: 148px;
+  }
+  .dd-foe:has(.dd-boss) .dd-figure {
+    width: 148px;
+  }
+  .dd-boss .bubble {
+    top: auto;
+    right: auto;
+    bottom: -14px;
+    left: 50%;
+    max-width: 86vw;
+    translate: -50% 0;
+  }
+  .dd-boss .bubble::after {
+    display: none;
+  }
+
+  .dd-near {
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-top: 12px;
+  }
+  .dd-left {
+    grid-template-columns: 50px auto;
+    align-items: center;
+    justify-content: start;
+    gap: 10px;
+  }
+  .dd-air {
+    width: 48px;
+    height: 48px;
+  }
+  .dd-air b {
+    font-size: 25px;
+  }
+  .dd-near .pile {
+    grid-area: auto;
+    padding: 6px 8px;
+  }
+  .dd-near > .pile {
+    grid-area: 1 / 2;
+  }
+  .dd-near .grip {
+    grid-row: 2;
+  }
+
+  .scene:not([data-mode="fight"]) .dd-stage {
+    min-height: 480px;
+  }
+  .dd-board {
+    align-content: start;
+    gap: 14px;
+    margin-left: 0;
+    padding: 100px 12px 100px;
+  }
+  .dd-board > h2,
+  .dd-look > h2 {
+    font-size: 23px;
+  }
+  .dd-offer,
+  .dd-spread,
+  .dd-row {
+    gap: 12px 6px;
+  }
+  .dd-choice {
+    padding: 2px;
+  }
+  .dd-offer .dd-choice .dcard {
+    font-size: 10.6px;
+  }
+  .dd-wares .dd-choice .dcard,
+  .dd-spread .dcard {
+    font-size: 9.6px;
+  }
+  .dd-tile {
+    width: 158px;
+    padding: 12px 10px;
+  }
+  .dd-shelf .dd-tile {
+    width: 100%;
+    min-height: 0;
+  }
+  .dd-terms {
+    display: grid;
+    width: 100%;
+    gap: 10px;
+  }
+  .dd-terms .dd-tile {
+    width: 100%;
+    min-height: 0;
+  }
+  .dd-pitch {
+    padding: 12px 15px;
+    font-size: 17px;
+  }
+  .dd-map {
+    height: 430px;
+  }
+  .dd-room {
+    width: 42px;
+    height: 42px;
+    padding: 8px;
+  }
+  .dd-at-guardian {
+    width: 74px;
+    height: 74px;
+    padding: 5px;
+  }
+  .dd-here {
+    width: 36px;
+  }
+  .dd-look {
+    padding: 58px 10px 20px;
+    border-radius: 24px;
+  }
+  .dd-close {
+    top: 14px;
+    right: 14px;
+  }
+}

@@ -278,7 +278,7 @@ header {
 .top {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 18px;
   height: 66px;
 }
 .top a {
@@ -324,7 +324,7 @@ header {
   font-size: 0;
 }
 #tabs a {
-  padding: 3px 11px 0;
+  padding: 3px 8px 0;
   border-bottom: 3px solid transparent;
 }
 #tabs a:focus-visible {
@@ -671,11 +671,11 @@ header {
 #lobby {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(20, minmax(0, 1fr));
   gap: 28px 24px;
 }
 .tile {
-  grid-column: span 3;
+  grid-column: span 4;
   color: var(--text);
   font-size: 15px;
   line-height: 1.45;
@@ -696,18 +696,17 @@ header {
   display: block;
   margin: 0 4px;
 }
-.tile:nth-child(n + 5) .fan {
-  --size: min(78px, 5.7vw);
-  height: 172px;
+.tile:nth-child(n + 6) {
+  grid-column: span 5;
 }
 /* Each game is a table with a hand on it, seen from above. */
 .fan {
   --felt: #0d5b58;
-  --size: min(92px, 6.6vw);
+  --size: min(74px, 5.2vw);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 212px;
+  height: 186px;
   background:
     radial-gradient(ellipse at 50% 10%, #ffffff3d, transparent 65%),
     repeating-linear-gradient(115deg, #ffffff0a 0 3px, transparent 3px 9px), var(--felt);
@@ -732,6 +731,9 @@ header {
 }
 .table-riptide .fan {
   --felt: #177a6b;
+}
+.table-dive .fan {
+  --felt: #46336b;
 }
 .table-blackjack .fan {
   --felt: #22527f;
@@ -1771,16 +1773,8 @@ footer {
   background: #239875;
 }
 
-@media (max-width: 1330px) {
-  .top {
-    gap: 20px;
-  }
-  #tabs a {
-    padding-inline: 9px;
-  }
-}
 /* The games get a line of their own. */
-@media (max-width: 1265px) {
+@media (max-width: 1380px) {
   .top {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1797,12 +1791,15 @@ footer {
   }
 }
 @media (max-width: 1080px) {
-  .tile .fan {
-    --size: 70px;
-    height: 164px;
+  #lobby {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .tile {
-    grid-column: span 6;
+  .tile:nth-child(n) {
+    grid-column: span 1;
+  }
+  .fan {
+    --size: 66px;
+    height: 160px;
   }
   .workbench {
     grid-template-columns: minmax(0, 1fr) 350px;
@@ -1899,25 +1896,26 @@ footer {
     margin: 104px auto -24px;
   }
   #lobby {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
   }
-  .tile:nth-child(-n + 2) {
+  .tile:nth-child(1) {
     grid-column: 1 / -1;
   }
-  .tile:nth-child(-n + 2) .fan {
+  .tile:nth-child(1) .fan {
     --size: 84px;
     height: 180px;
   }
-  .tile:nth-child(n + 3) .fan {
+  .tile:nth-child(n + 2) .fan {
     --size: min(58px, 15vw);
     height: 128px;
     border-radius: 26px;
   }
-  .tile:nth-child(n + 3) b {
+  .tile:nth-child(n + 2) b {
     margin-top: 16px;
     font-size: 20px;
   }
-  .tile:nth-child(n + 3) {
+  .tile:nth-child(n + 2) {
     font-size: 14px;
   }
   .felt {

@@ -23,6 +23,7 @@ mod table;
 pub mod tide;
 pub use study::Study;
 pub mod classic;
+pub mod dive;
 pub mod duel;
 pub mod paired;
 pub mod riptide;

@@ -1,6 +1,7 @@
 // Local files and the engine live inside this worker. Only static application
 // assets are fetched. Nothing from a user's study is sent over the network.
 import { readCard } from "./cardtext.js";
+import { dive } from "./dive/engine.js";
 import { duel } from "./duel/engine.js";
 import init, { classic, project, Simulator, scripted } from "./engine/deckapod.js";
 import { riptide } from "./riptide/engine.js";
@@ -104,6 +105,7 @@ async function handle(request) {
   if (request.type.startsWith("duel.")) return duel(request);
   if (request.type.startsWith("riptide.")) return riptide(request);
   if (request.type.startsWith("tide.")) return tide(request);
+  if (request.type.startsWith("dive.")) return dive(request);
   switch (request.type) {
     case "stage":
       return stage(request);

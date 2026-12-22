@@ -9,6 +9,7 @@ import { readCard } from "../docs/cardtext.js";
 import { readDeck } from "../docs/deckcode.js";
 import {
   classic,
+  Descent,
   initSync,
   Match,
   project,
@@ -159,6 +160,33 @@ for (let over = false; !over; ) {
   assert(run.results.length > 0);
   assert.deepEqual(web, JSON.parse(native), "High Tide native/WASM mismatch");
   for (const it of [comparison, voyage, rival]) it.free();
+}
+
+// A run of Deep Dive with the moves the analysis likes, against a crab that thinks.
+{
+  const setup = { seed: 1967, moves: [] };
+  const start = performance.now();
+  const native = cli(["dive", "replay", 25, 20, setup.seed].map(String));
+  const split = performance.now();
+  const descent = new Descent(JSON.stringify(setup));
+  let ranking;
+  for (;;) {
+    const { phase } = JSON.parse(descent.plan(25)).view;
+    if (phase === "won" || phase === "lost") break;
+    const comparison = descent.weigh();
+    comparison.run(20);
+    ranking = JSON.parse(comparison.view());
+    comparison.free();
+    descent.act(JSON.stringify(ranking.moves[0].action));
+  }
+  const web = { moves: JSON.parse(descent.moves()), view: JSON.parse(descent.view()), ranking };
+  times.dive = { native: +(split - start).toFixed(2), wasm: +(performance.now() - split).toFixed(2) };
+  capacity.dive = memory.buffer.byteLength / 2 ** 20;
+  assert(web.view.rooms > 3);
+  assert.deepEqual(web, JSON.parse(native), "Deep Dive native/WASM mismatch");
+  const again = new Descent(JSON.stringify({ ...setup, moves: web.moves }));
+  assert.deepEqual(JSON.parse(again.view()), web.view, "A saved dive resumes differently");
+  for (const it of [again, descent]) it.free();
 }
 
 // Invented wordings. Whatever the reader does not know must stay marked, and one

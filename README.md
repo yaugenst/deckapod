@@ -18,6 +18,8 @@ Open [the examples](https://yaugenst.github.io/deckapod/) and pick a game. **[Ma
 
 **[High Tide](https://yaugenst.github.io/deckapod/#tide)** is a run of your own. Pile up poker hands against 18 rising tides. Between them the crab sells you shells that change what your hands are worth, and what the other shells do. It plays the same cards at the next table, so bad luck is no excuse.
 
+**[Deep Dive](https://yaugenst.github.io/deckapod/#dive)** takes a small deck down a sunken ship, room by room, and the deck grows on the way. The crab commands everything that lives there. You always see what it has ordered next, which helps less than you'd think. At the bottom you meet the crab itself.
+
 Every table has the same analysis beside it. Make your move, and it shows what the others were worth. Tick **Show before I move** if you'd rather know first. Your moves stay listed with what each one cost you.
 
 The smaller tables ask for one decision a hand. Make your move and watch the first deal play out. The ranking shows what the move was worth over every deal. Open a line for the margin and the trace. **Set hand** lets you reconstruct the one you have been arguing about since Tuesday.
@@ -145,6 +147,7 @@ The [paired runner](src/paired.rs) knows how to deal, copy a world, score altern
 * [The search](src/search.rs) plays any game that can name its legal moves, apply one and redeal what a player cannot see. It handles one or more players and doesn't assume that turns alternate.
 * [Riptide](src/riptide/) adds what the duel can do without: a stack, a right to answer that goes back and forth, and attacks and blocks that are named together. The search walks into such a set one creature at a time and plays it as a whole. [Its cards](cards/riptide.json) are data as well.
 * [High Tide](src/tide/) is driven by data too. [A shell](cards/high-tide.json) lists when it acts and what it does, and shells act on each other from left to right. [The crab](src/tide/weigh.rs) plays its most promising moves out on the same reshuffled decks and keeps the one that beats the most tides.
+* [Deep Dive](src/dive/) has two players who make different moves. You play cards, and the crab picks what each creature does next. [Its plans](src/dive/brain.rs) come from the shared search. [Your moves](src/dive/weigh.rs) are played out on the same luck and weighed by the health they leave you with, or by the rooms you get to see. [Cards, finds, creatures and deals](cards/deep-dive.json) are data.
 * [The learning layer](src/learn.rs) turns positions into numbers and moves into a fixed list, and runs a batch of games in parallel. It only shows what a player could see, which a test checks by dealing the hidden cards again. [Python](python/src/lib.rs) just passes the arrays on.
 * [Native CLI](src/main.rs) and [browser worker](docs/worker.js) use the same Rust scoring code. Native trials run in parallel. The web worker folds them in order.
 
@@ -157,7 +160,7 @@ target/release/deckapod duel match 0 2 1967            # Watch deck 0 play deck 
 target/release/deckapod duel tune                      # Refit the crab's judgment on its own games
 ```
 
-Riptide and High Tide have benches of their own.
+Riptide, High Tide and Deep Dive have benches of their own.
 
 ```sh
 target/release/deckapod riptide arena 200 instinct 200 # Does looking ahead pay?
@@ -165,6 +168,8 @@ target/release/deckapod riptide watch 200 0 2 1967     # Every move of one match
 target/release/deckapod tide runs weigh/60 100         # How many tides does the sharp crab beat?
 target/release/deckapod tide gifts instinct 1000       # What is each shell worth to a new run?
 target/release/deckapod tide watch 60 1967             # Every move of one run
+target/release/deckapod dive runs 100/60 25 200        # How deep does a careful diver get against the sharp crab?
+target/release/deckapod dive watch 100/60 25 1967      # Every move of one dive
 ```
 
 After each move of a duel the engine also names the [moments](src/duel/moments.rs) worth a remark, such as a lopsided fight, a missed win or a card the crab had been dreading. The page's crab reacts to those. It can also be given a temper, which is a preference among moves of nearly equal worth.
