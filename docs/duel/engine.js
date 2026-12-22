@@ -28,6 +28,19 @@ const handlers = {
     think(iterations);
     return JSON.parse(match.hint());
   },
+  // Every move gets the same number of iterations, however many fit in the time.
+  rank({ step, iterations, within = limit }) {
+    const ranking = match.rank(step);
+    try {
+      const end = performance.now() + within;
+      const slice = 50;
+      for (let done = 0; done < iterations && (!done || performance.now() < end); done += slice)
+        ranking.run(Math.min(slice, iterations - done));
+      return JSON.parse(ranking.view());
+    } finally {
+      ranking.free();
+    }
+  },
   decisions: () => [...match.decisions()],
   review: ({ step, iterations }) => JSON.parse(match.review(step, iterations)),
 };

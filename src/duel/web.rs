@@ -39,11 +39,29 @@ impl Match {
     pub fn finish(&mut self, iterations: usize) -> Result<Vec<usize>, JsError> {
         self.0.finish(iterations).map_err(error)
     }
+    /// Without a step, the decision you face now.
+    pub fn rank(&self, step: Option<usize>) -> Result<Ranking, JsError> {
+        self.0.rank(step).map(Ranking).map_err(error)
+    }
     pub fn decisions(&self) -> Vec<usize> {
         self.0.decisions()
     }
     pub fn review(&self, step: usize, iterations: usize) -> Result<String, JsError> {
         let review = self.0.review(step, iterations);
         review.map(|v| v.to_string()).map_err(error)
+    }
+}
+
+#[wasm_bindgen]
+pub struct Ranking(table::Ranking);
+
+#[wasm_bindgen]
+impl Ranking {
+    /// Give every move this many more iterations.
+    pub fn run(&mut self, iterations: usize) {
+        self.0.run(iterations);
+    }
+    pub fn view(&self) -> String {
+        self.0.view().to_string()
     }
 }
