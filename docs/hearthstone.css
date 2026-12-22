@@ -338,11 +338,11 @@
 .turn-bar .primary {
   height: 40px;
 }
-.hint {
+.turn-bar .hint {
   color: #dcefe7;
   font-size: 13.5px;
 }
-.hint:empty {
+.turn-bar .hint:empty {
   display: none;
 }
 .turn-bar > small {

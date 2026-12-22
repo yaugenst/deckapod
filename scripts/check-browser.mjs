@@ -127,9 +127,9 @@ try {
   page.on("console", (entry) => entry.type() === "error" && failures.push(entry.text()));
   const settled = () => page.locator("#workbench[aria-busy=false]").waitFor();
   const results = async (count) => {
-    await page.locator("#meta", { hasText: new RegExp(`\\b${count} lines\\b`) }).waitFor();
     await settled();
-    assert.equal(await page.locator("#rows .winner").count(), 1);
+    await page.locator("#analysis .meta", { hasText: new RegExp(`^${count} `) }).waitFor();
+    assert.equal(await page.locator("#analysis .winner").count(), 1);
     assert.equal(await page.locator("#error").isVisible(), false);
   };
   const fits = async () =>
@@ -139,11 +139,12 @@ try {
   await page.goto(base);
   assert.equal(await page.locator("dialog").count(), 0);
   await page.locator(".tile[href='#draw']").click();
-  await results(26);
+  const panel = page.locator("#analysis");
+  await panel.locator(".covered").waitFor();
   await page.goBack();
   await page.locator("#home").waitFor();
   await page.goForward();
-  await results(26);
+  await panel.locator(".covered").waitFor();
 
   // Play a whole round of Mau-Mau, leaving the table once on the way.
   const table = await context.newPage();
@@ -180,17 +181,30 @@ try {
   await table.locator(".mm-hand .card").nth(4).waitFor();
   await table.close();
 
-  // Play on the table, take the move back, then read a line in the ranking.
-  await page.locator("#practice").check();
-  assert.equal(await page.locator("#rows").isVisible(), false);
+  // Play first and compare after, or take the move back and compare before.
+  await settled();
+  assert.equal(await panel.locator(".ranking").isVisible(), false);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();
   assert.equal(await page.locator(".showdown .card").count(), 10);
-  assert.equal(await page.locator(".mine").count(), 1);
+  await results(26);
+  assert.equal(await panel.locator(".mine").count(), 1);
+  assert.equal(await panel.locator(".timeline .you b").count(), 1);
   await page.locator("#undo").click();
-  await page.locator("#practice").uncheck();
-  await page.locator("#rows button").nth(1).click();
-  await page.locator(".detail .trace").waitFor();
+  assert.equal(await panel.locator(".timeline").isVisible(), false);
+  await panel.locator(".rows button").nth(1).click();
+  await panel.locator(".detail .trace").waitFor();
+  await panel.locator("[data-act=play]").click();
+  await page.locator(".verdict").waitFor();
+
+  // The next hand is covered again until you ask. Earlier moves stay listed.
+  await page.locator("#next").click();
+  await panel.locator(".covered").waitFor();
+  await panel.locator("[data-entry]").click();
+  await panel.locator(".which", { hasText: "Discard" }).waitFor();
+  await panel.locator("[data-back]").click();
+  await panel.locator("[data-early]").check();
+  await results(26);
 
   // Changing the hand happens in the table's place.
   await page.locator("#edit").click();
@@ -249,14 +263,14 @@ try {
   // A file alone deals a board. Build a turn on it and compare it.
   const board = page.locator("#table");
   await board.locator(".arena").waitFor();
-  await page.locator("#rows .winner").waitFor();
+  await panel.locator(".winner").waitFor();
   await settled();
   await fits();
   await board.locator(".hand-cards .can").first().click();
   await board.locator(".turn-bar li").waitFor();
   await board.locator("[data-act=submit]").click();
   await board.locator(".verdict").waitFor();
-  assert.equal(await page.locator(".mine").count(), 1);
+  assert.equal(await panel.locator(".mine").count(), 1);
   await board.locator("[data-act=again]").click();
   await board.locator(".turn-bar").waitFor();
 
@@ -308,7 +322,6 @@ try {
   await page.locator(".mm-hand .card").nth(4).waitFor();
   assert(await page.locator(".mm-crab img").evaluate((img) => img.decode().then(() => img.naturalWidth > 0)));
   await page.goto(`${offline}#draw`);
-  await results(26);
   await page.locator("#take").click();
   await page.locator(".verdict").waitFor();
   await page.locator("#tabs [href='#duel']").click();
