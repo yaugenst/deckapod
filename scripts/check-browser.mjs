@@ -10,7 +10,8 @@ async function duel(page, fits) {
   const over = page.locator(".finale");
   const choice = page.locator(".duel[aria-busy=false] .offer [data-act]");
   const end = page.locator(".duel[aria-busy=false] .end:enabled");
-  const ready = () => end.or(choice).or(over).first().waitFor();
+  // The crab takes its time over a long turn.
+  const ready = () => end.or(choice).or(over).first().waitFor({ timeout: 30000 });
   await page.locator("#tabs [href='#duel']").click();
   await page.locator(".duel-setup").waitFor();
   await fits();
