@@ -376,6 +376,7 @@ export const words = {
   "See new shells": "Neue Ware ansehen",
   "On to the next tide": "Weiter zur nächsten Flut",
   "Star: {0}": "Stern: {0}",
+  "Your only move, on {0} decks": "Dein einziger Zug, mit {0} Stapeln",
   "{0} moves, each on the same {1} decks": "{0} Züge, jeder mit denselben {1} Stapeln",
   "Beats this tide": "Schafft diese Flut",
   "Beats the next tide": "Schafft die nächste Flut",
@@ -704,6 +705,7 @@ export const words = {
   "Buy {0}": "{0} kaufen",
   "Take {0}": "{0} nehmen",
   "{0} at {1}": "{0} → {1}",
+  "Your only move, played out {0} times": "Dein einziger Zug, {0}-mal zu Ende gespielt",
   "{0} moves, each played out {1} times with the same luck":
     "{0} Züge, jeder {1}-mal mit demselben Glück zu Ende gespielt",
   "Health you keep": "Leben, die bleiben",

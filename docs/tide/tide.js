@@ -266,7 +266,10 @@ export function mount(root, { ask }) {
     const now = step === run.moves.length ? undefined : step;
     const { moves, deals, phase } = await ask("tide.rank", { step: now, deals: DEALS });
     return {
-      meta: t`${moves.length} moves, each on the same ${deals} decks`,
+      meta:
+        moves.length === 1
+          ? t`Your only move, on ${deals} decks`
+          : t`${moves.length} moves, each on the same ${deals} decks`,
       legend:
         phase === "tide" ? [t`Beats this tide`, "", t`Drowns`] : [t`Beats the next tide`, "", t`Drowns`],
       hint: t`How many tides you would beat in the end if you played on like the relaxed crab. It knows only the cards you can see.`,

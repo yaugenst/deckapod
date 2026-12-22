@@ -277,7 +277,10 @@ export function mount(root, { ask }) {
     const twins = (m) => moves.some((other) => other.foe === m.foe && other.on !== m.on);
     const few = { maximumFractionDigits: 1 };
     return {
-      meta: t`${moves.length} moves, each played out ${deals} times with the same luck`,
+      meta:
+        moves.length === 1
+          ? t`Your only move, played out ${deals} times`
+          : t`${moves.length} moves, each played out ${deals} times with the same luck`,
       legend: fighting
         ? [t`Health you keep`, "", t`Health you lose`]
         : [t`Rooms you see`, "", t`Rooms you don’t`],
