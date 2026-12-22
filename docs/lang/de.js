@@ -192,8 +192,8 @@ export const words = {
     "Leg zwei deiner sechs Karten in den Crib, in deinen oder in den der Krabbe.",
   "Your hand plus or minus the crib and heels. The other player discards two random cards. No pegging.":
     "Deine Hand plus oder minus Crib und Heels. Die Krabbe legt zwei zufällige Karten ab. Ausgelegt wird nicht.",
-  "Bring your own card file, play a turn on a real board and run deck matchups.":
-    "Bring deine Kartendatei mit, spiel einen Zug auf einem echten Spielfeld und lass Decks gegeneinander antreten.",
+  "Bring your own card file and fight the crab with a deck you know.":
+    "Bring deine Kartendatei mit und tritt mit einem Deck an, das du kennst.",
 
   // Five-card draw, blackjack and cribbage
   "The crab": "Die Krabbe",
@@ -282,7 +282,7 @@ export const words = {
   "Thinks as long as it can. Expect to lose some.":
     "Denkt nach, so lange es geht. Du wirst auch mal verlieren.",
   "Hero power, {0} mana, once a turn.": "Heldenfähigkeit, {0} Mana, einmal pro Zug.",
-  "All 30 cards": "Alle 30 Karten",
+  "All {0} cards": "Alle {0} Karten",
   "One copy": "Einmal",
   "{0} copies": "{0}-mal",
   "Deal the cards": "Karten austeilen",
@@ -298,8 +298,8 @@ export const words = {
   "Your opening hand": "Deine Starthand",
   "Tap the cards you want to replace.": "Tipp die Karten an, die du tauschen willst.",
   "You go first.": "Du fängst an.",
-  "You go second, with an extra card and a Pearl.":
-    "Die Krabbe fängt an. Dafür bekommst du eine Karte mehr und eine Perle.",
+  "You go second, with an extra card, a Pearl and 6 armor.":
+    "Die Krabbe fängt an. Dafür bekommst du eine Karte mehr, eine Perle und 6 Rüstung.",
   "Replace {0}": "{0} tauschen",
   "Keep them all": "Alle behalten",
   "Choose one": "Such dir etwas aus",
@@ -516,6 +516,78 @@ export const words = {
   "Try another turn": "Anderen Zug probieren",
   "Next board": "Nächstes Spielfeld",
 
+  // Hearthstone against the crab
+  "Hearthstone against the crab": "Hearthstone gegen die Krabbe",
+  "Take the crab from 30 health to zero, with weapons, secrets and everything.":
+    "Bring die Krabbe von 30 Leben auf null, mit Waffen, Geheimnissen und allem Drum und Dran.",
+  "Bring your own card file and play the crab with real Hearthstone cards. Nine classic decks are ready, and you can paste the code of your own.":
+    "Bring deine Kartendatei mit und spiel mit echten Hearthstone-Karten gegen die Krabbe. Neun klassische Decks liegen bereit, und du kannst den Code deines eigenen einfügen.",
+  "Open {0} and save it. The duel reads English card texts only.":
+    "Öffne {0} und speichere sie. Das Duell versteht nur englische Kartentexte.",
+  "the latest card list": "die neueste Kartenliste",
+  "The file is read on this device and never sent anywhere. This browser keeps a copy so you don’t have to choose it again.":
+    "Die Datei wird auf diesem Gerät gelesen und nirgendwohin geschickt. Dein Browser behält eine Kopie, damit du sie nicht noch einmal auswählen musst.",
+  "There are no cards in this file. Choose cards.collectible.json from HearthstoneJSON.":
+    "In dieser Datei sind keine Karten. Nimm cards.collectible.json von HearthstoneJSON.",
+  "You go second, with an extra card and a Coin.":
+    "Die Krabbe fängt an. Dafür bekommst du eine Karte mehr und eine Münze.",
+  "Add your own": "Eigenes Deck",
+  "Paste a deck code or pick the cards.": "Deckcode einfügen oder Karten aussuchen.",
+  "Your own deck": "Dein eigenes Deck",
+  "Your own {0} deck.": "Dein eigenes Deck. Klasse: {0}.",
+  "Change this deck": "Deck ändern",
+  "Remove it": "Entfernen",
+  "Keep this deck": "Deck behalten",
+  Name: "Name",
+  "Add a card": "Karte hinzufügen",
+  "{0} play only part of their text": {
+    one: "{0} spielt nur einen Teil ihres Textes",
+    other: "{0} spielen nur einen Teil ihres Textes",
+  },
+  "a deck needs at least {0}": "ein Deck braucht mindestens {0}",
+  "a deck holds at most {0}": "in ein Deck passen höchstens {0}",
+  "left out: {0}": "ausgelassen: {0}",
+  "{0} can’t be played yet": "{0} ist noch nicht spielbar",
+  "Plays only part of its text": "Spielt nur einen Teil ihres Textes",
+  "Can’t be played yet": "Noch nicht spielbar",
+  "Not played": "Fehlt noch",
+  "Study a single board or a matchup": "Einzelnes Spielfeld oder Deckvergleich untersuchen",
+  "Spells and hero powers cannot aim at it.": "Zauber und Heldenfähigkeiten können nicht darauf zielen.",
+  Immune: "Immun",
+  "Takes no damage.": "Nimmt keinen Schaden.",
+  Freezing: "Frostig",
+  "Freezes whatever it damages.": "Friert alles ein, was Schaden von ihr nimmt.",
+  Keen: "Geschärft",
+  "Loses attack instead of durability when it hits a unit.":
+    "Verliert beim Angriff auf Einheiten Angriff statt Haltbarkeit.",
+  Secret: "Geheimnis",
+  "Secret: {0}": "Geheimnis: {0}",
+  "Stays hidden until the other side sets it off.": "Bleibt verdeckt, bis die Gegenseite es auslöst.",
+  "The crab laid a secret": "Die Krabbe hat ein Geheimnis gelegt",
+  "A secret of the crab": "Ein Geheimnis der Krabbe",
+  "Your secret:": "Dein Geheimnis:",
+  Overload: "Überladung",
+  "Locks that much of your mana next turn.": "Sperrt in deinem nächsten Zug so viel Mana.",
+  "{0} locked": "{0} gesperrt",
+  "{0} locked next turn": "{0} im nächsten Zug gesperrt",
+  Combo: "Combo",
+  "Works if you played another card first this turn.":
+    "Wirkt, wenn du in diesem Zug schon eine andere Karte gespielt hast.",
+  Weapon: "Waffe",
+  "{0}, costs {1}, {2} attack, {3} durability.": "{0}, kostet {1}, {2} Angriff, {3} Haltbarkeit.",
+  "{0}, {1} attack, {2} durability": "{0}, {1} Angriff, {2} Haltbarkeit",
+  "With {0}": "Mit {0}",
+  "{0}, place {1}": "{0}, Platz {1}",
+  Beast: "Wildtier",
+  Demon: "Dämon",
+  Dragon: "Drache",
+  Elemental: "Elementar",
+  Mech: "Mech",
+  Murloc: "Murloc",
+  Pirate: "Pirat",
+  Totem: "Totem",
+  Undead: "Untoter",
+
   // Hearthstone: a turn in words
   "Let the AI play the turn": "Die KI spielt den Zug",
   "Only attack": "Nur angreifen",
@@ -634,6 +706,8 @@ export const words = {
     "An jedem Tisch liegt derselbe Zettel. Zieh zuerst, dann zeigt er, was die anderen Züge wert waren. Mit <b>Vorab zeigen</b> siehst du ihn jederzeit. Deine Züge bleiben in der Liste, zusammen mit dem, was jeder dich gekostet hat. Klick einen an, um zu dieser Entscheidung zurückzugehen.",
   "In a duel and in Mau-Mau the numbers are the crab’s own estimate of your chance to win. Small differences between them mean little. In the other games they come from the same deals for every move, with a margin of error.":
     "Im Duell und bei Mau-Mau schätzt die Krabbe selbst, wie gut deine Chancen stehen. Kleine Unterschiede sagen dort wenig. In den anderen Spielen bekommt jeder Zug dieselben Karten, und die Zahlen haben eine Fehlerspanne.",
+  "<b>Hearthstone</b> is the same match with real cards, read from a card file you bring. A full dot beside a card means that it plays as printed. With half a dot part of its text is missing, and the card says which. Cards with an empty dot stay out of a deck. The crab plays by the same rules.":
+    "<b>Hearthstone</b> ist dieselbe Partie mit echten Karten aus einer Kartendatei, die du mitbringst. Ein voller Punkt neben einer Karte heißt, dass sie sich wie aufgedruckt spielt. Bei einem halben fehlt ein Teil des Textes, und die Karte sagt dir, welcher. Karten mit leerem Punkt kommen in kein Deck. Für die Krabbe gelten dieselben Regeln.",
   "In poker, blackjack, cribbage and Hearthstone, each trial gives every line the same starting hands, shuffled decks and random seed. Strategies see their own hand and the public board. The order of later random events can change as play diverges.":
     "Bei Poker, Blackjack, Cribbage und Hearthstone bekommt jeder Zug in einem Durchgang dieselben Starthände, dieselben gemischten Decks und denselben Startwert. Die Strategien sehen nur die eigene Hand und das offene Spielfeld. Später kann der Zufall anders ausfallen, wenn die Partien auseinanderlaufen.",
   "One deal, several decisions": "Einmal austeilen, mehrmals entscheiden",
@@ -645,8 +719,8 @@ export const words = {
     "<b>Blackjack</b> läuft mit einem Deck und einer verdeckten Karte beim Dealer. Du kannst Stehenbleiben mit mehreren Arten zu ziehen vergleichen. Ein Blackjack aus zwei Karten schlägt eine gewöhnliche 21. Gleichstand ist unentschieden. Teilen, Verdoppeln, Versicherung und Einsätze gibt es nicht.",
   "<b>Cribbage</b> compares the net value of your hand and the crib, including heels. The other player contributes two uniformly random unseen cards. Opponent hand points and pegging are excluded. The exact option enumerates every possible opposing pair and starter.":
     "<b>Cribbage</b> vergleicht, was deine Hand und der Crib unterm Strich bringen, einschließlich Heels. Die Krabbe legt zwei zufällige Karten dazu. Ihre Handpunkte und das Auslegen zählen nicht. Auf Wunsch werden alle möglichen Kartenpaare und Starterkarten durchgezählt.",
-  "<b>Hearthstone</b> uses your own card file. It deals a board from a simulated game, tries your turn and the other opening moves against the same hidden cards, and lets the computer play on for both sides. One round is the opponent’s turn and your next one. With zero rounds only this turn counts. A matchup plays whole games between two decks.":
-    "<b>Hearthstone</b> nutzt deine eigene Kartendatei. Du bekommst ein Spielfeld aus einer simulierten Partie. Dein Zug und die anderen möglichen ersten Züge treten gegen dieselben verdeckten Karten an, danach spielt der Computer für beide Seiten weiter. Eine Runde besteht aus dem gegnerischen Zug und deinem nächsten. Bei null Runden zählt nur dieser eine Zug. Im Duell der Decks laufen ganze Partien.",
+  "<b>Hearthstone</b> also has an older simulator, linked below its decks. It deals a board from a simulated game, tries your turn and the other opening moves against the same hidden cards, and lets the computer play on for both sides. One round is the opponent’s turn and your next one. With zero rounds only this turn counts. A matchup plays whole games between two decks.":
+    "<b>Hearthstone</b> hat auch noch einen älteren Simulator, verlinkt unter den Decks. Du bekommst ein Spielfeld aus einer simulierten Partie. Dein Zug und die anderen möglichen ersten Züge treten gegen dieselben verdeckten Karten an, danach spielt der Computer für beide Seiten weiter. Eine Runde besteht aus dem gegnerischen Zug und deinem nächsten. Bei null Runden zählt nur dieser eine Zug. Im Duell der Decks laufen ganze Partien.",
   "Scores and uncertainty": "Punkte und Unsicherheit",
   "Wins earn one point, losses zero, and draws and unfinished trials half a point. The score is the average, expressed as a percentage. Open a row to see counts, the paired difference from the leader and the first trial.":
     "Ein Sieg zählt einen Punkt, eine Niederlage null, Unentschieden und offene Partien einen halben. Angezeigt wird der Durchschnitt in Prozent. Klapp eine Zeile auf, dann siehst du die genauen Zahlen, den Abstand zum besten Zug und den ersten Durchgang.",
@@ -655,11 +729,11 @@ export const words = {
   "Model limits": "Grenzen des Modells",
   "Balanced mixes development and trades. Control prefers removing threats. Pressure favors hero damage. These are heuristics. Neither the score nor its margin predicts a live win rate.":
     "„Ausgewogen“ baut das Spielfeld auf und tauscht ab. „Kontrolle“ räumt lieber Bedrohungen weg. „Druck“ geht auf den Helden. Das sind Faustregeln. Weder die Punkte noch die Spanne sagen voraus, wie oft du in echten Partien gewinnst.",
-  "For Hearthstone, stats, keywords and simple card texts play. A full dot means the card plays as printed, half a dot that part of it is simplified, and an empty dot that its text is skipped. The results name the skipped cards that came up. Even without such a note, the rules are not complete.":
-    "Bei Hearthstone zählen Werte, Schlüsselwörter und einfache Kartentexte. Ein voller Punkt heißt, dass sich die Karte wie aufgedruckt spielt. Bei einem halben ist ein Teil vereinfacht, bei einem leeren wird der Text ausgelassen. Das Ergebnis nennt die ausgelassenen Karten, die vorkamen. Auch ohne so einen Hinweis sind die Regeln nicht vollständig.",
+  "In the Hearthstone simulator, stats, keywords and simple card texts play. A full dot means the card plays as printed, half a dot that part of it is simplified, and an empty dot that its text is skipped. The results name the skipped cards that came up. Even without such a note, the rules are not complete.":
+    "Im Hearthstone-Simulator zählen Werte, Schlüsselwörter und einfache Kartentexte. Ein voller Punkt heißt, dass sich die Karte wie aufgedruckt spielt. Bei einem halben ist ein Teil vereinfacht, bei einem leeren wird der Text ausgelassen. Das Ergebnis nennt die ausgelassenen Karten, die vorkamen. Auch ohne so einen Hinweis sind die Regeln nicht vollständig.",
   "On this device": "Auf deinem Gerät",
-  "Rust runs in a WebAssembly worker. Your card file never leaves this device. The browser keeps a copy for your next visit until you choose Forget it under Decks. The crab has no cloud account.":
-    "Der Simulator ist in Rust geschrieben und läuft als WebAssembly direkt in deinem Browser. Deine Kartendatei verlässt dieses Gerät nie. Der Browser behält eine Kopie für deinen nächsten Besuch, bis du unter „Decks“ auf „Datei vergessen“ klickst. Die Krabbe hat kein Cloud-Konto.",
+  "Rust runs in a WebAssembly worker. Your card file never leaves this device. The browser keeps a copy for your next visit until you choose Forget it on the Hearthstone page. The crab has no cloud account.":
+    "Der Simulator ist in Rust geschrieben und läuft als WebAssembly direkt in deinem Browser. Deine Kartendatei verlässt dieses Gerät nie. Der Browser behält eine Kopie für deinen nächsten Besuch, bis du bei Hearthstone auf „Datei vergessen“ klickst. Die Krabbe hat kein Cloud-Konto.",
 
   // The extra card
   "It may cheat once, when it is losing. Click the card to catch it.":
@@ -914,4 +988,69 @@ export const cards = {
   "Death: Summon three 2/1 Restless Ghosts.": "Tod: Rufe drei 2/1 Ruhelose Geister herbei.",
   "At the end of your turn, summon two 2/1 Restless Ghosts.":
     "Rufe am Ende deines Zuges zwei 2/1 Ruhelose Geister herbei.",
+
+  // Beside the cards of a Hearthstone file: its decks, hero powers and tokens
+  "Zoo Warlock": "Zoo-Hexenmeister",
+  "Many small minions, and cards for health.": "Viele kleine Diener. Karten gibt’s gegen Leben.",
+  "Face Hunter": "Face-Jäger",
+  "Hits your hero and hopes to be faster.": "Haut auf den Helden und hofft, schneller zu sein.",
+  "Control Warrior": "Kontrollkrieger",
+  "Armor and removal now, giants later.": "Erst Rüstung und Räumen, später die Riesen.",
+  "Combo Druid": "Combo-Druide",
+  "Extra mana early, a sudden finish late.": "Früh mehr Mana, spät ein plötzliches Ende.",
+  "Miracle Rogue": "Miracle-Schurke",
+  "Cheap spells that keep finding more spells.": "Billige Zauber, die immer neue Zauber finden.",
+  "Tempo Mage": "Tempo-Magier",
+  "Spells that make its minions stronger.": "Zauber, die seine Diener stärker machen.",
+  "Midrange Shaman": "Midrange-Schamane",
+  "Strong cards on credit, paid in mana.": "Starke Karten auf Pump, bezahlt wird mit Mana.",
+  "Control Priest": "Kontrollpriester",
+  "Heals, steals and outlasts you.": "Heilt, klaut und sitzt dich aus.",
+  "Midrange Paladin": "Midrange-Paladin",
+  "Shields, blessings and solid trades.": "Schilde, Segen und solide Tauschgeschäfte.",
+  Coin: "Münze",
+  "Hero power": "Heldenfähigkeit",
+  "Give your hero +1 attack this turn.": "Dein Held erhält in diesem Zug +1 Angriff.",
+  "Give your hero +1 attack this turn. Gain 1 armor.":
+    "Dein Held erhält in diesem Zug +1 Angriff. Erhalte 1 Rüstung.",
+  "Deal 2 damage to the enemy hero.": "Füge dem feindlichen Helden 2 Schaden zu.",
+  "Restore 2 health to a character.": "Stell bei einem Charakter 2 Leben wieder her.",
+  "Equip a 1/2 Dagger.": "Lege einen 1/2 Dolch an.",
+  "Draw a card. Deal 2 damage to your hero.": "Zieh eine Karte. Füge deinem Helden 2 Schaden zu.",
+  "Summon a 1/1 Recruit.": "Rufe einen 1/1 Rekruten herbei.",
+  "Summon a 1/1 Ghoul with Charge.": "Rufe einen 1/1 Ghul mit Ansturm herbei.",
+  "Summon at random a 0/2 Mending Totem, or a 1/1 Fire Totem, or a 0/2 Stone Totem with Taunt, or a 0/2 Storm Totem.":
+    "Rufe zufällig ein 0/2 Heiltotem, ein 1/1 Feuertotem, ein 0/2 Steintotem mit Spott oder ein 0/2 Sturmtotem herbei.",
+  Recruit: "Rekrut",
+  Ghoul: "Ghul",
+  "Charge. At the end of your turn, destroy this minion.":
+    "Ansturm. Vernichte diesen Diener am Ende deines Zuges.",
+  Dagger: "Dolch",
+  "Mending Totem": "Heiltotem",
+  "At the end of your turn, restore 1 health to your minions.":
+    "Stell am Ende deines Zuges bei deinen Dienern 1 Leben wieder her.",
+  "Fire Totem": "Feuertotem",
+  "Stone Totem": "Steintotem",
+  "Taunt.": "Spott.",
+  "Storm Totem": "Sturmtotem",
+  "Your spells deal 1 more damage.": "Deine Zauber verursachen 1 Schaden mehr.",
+  "Swift Companion": "Flinker Gefährte",
+  "Sturdy Companion": "Zäher Gefährte",
+  "Bold Companion": "Kühner Gefährte",
+  "Your other minions have +1 attack.": "Deine anderen Diener haben +1 Angriff.",
+  Banana: "Banane",
+  "Give a minion +1/+1.": "Gib einem Diener +1/+1.",
+  "Dream of Storms": "Traum vom Sturm",
+  "Deal 5 damage to all characters.": "Füge allen Charakteren 5 Schaden zu.",
+  "Dream Drake": "Traumdrache",
+  "Dream Sister": "Traumschwester",
+  "Elusive.": "Flüchtig.",
+  Dread: "Grauen",
+  "At the start of each turn, destroy this minion.": "Vernichte diesen Diener zu Beginn jedes Zuges.",
+  "Dream of Dread": "Traum vom Grauen",
+  "Give a minion +5/+5. Give it “At the start of each turn, destroy this minion.”":
+    "Gib einem Diener +5/+5 und „Vernichte diesen Diener zu Beginn jedes Zuges.“",
+  "Dream of Drifting": "Traum vom Treiben",
+  "Return a minion to its owner’s hand.": "Schick einen Diener zurück auf die Hand.",
+  Newt: "Molch",
 };

@@ -15,8 +15,27 @@ use rayon::prelude::*;
 use serde_json::{Value, json};
 use std::time::Instant;
 
-/// "random", "instinct" or an iteration count, optionally "N/explore/horizon/focus".
-fn bot(name: &str) -> Result<Bot> {
+/// The built-in set, or the cards of a file. A file of weights, as `tune` prints
+/// them, replaces how positions are judged.
+fn library(cards: Option<&str>, weights: Option<&str>) -> Result<&'static Library> {
+    let mut lib = match cards {
+        Some(path) => import(&std::fs::read_to_string(path)?)?.library,
+        None => Library::low_tide(),
+    };
+    if let Some(path) = weights {
+        let tuned: Value = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+        lib.weights = serde_json::from_value(tuned["weights"].clone())?;
+    }
+    Ok(Box::leak(Box::new(lib)))
+}
+
+/// "random", "instinct" or an iteration count, optionally
+/// "N/explore/horizon/focus" and "@FILE" with other weights.
+fn bot(name: &str, cards: Option<&str>) -> Result<Bot> {
+    let (name, weights) = match name.split_once('@') {
+        Some((name, path)) => (name, Some(path)),
+        None => (name, None),
+    };
     Ok(match name {
         "random" => Bot::Random,
         "instinct" => Bot::Instinct,
@@ -38,15 +57,16 @@ fn bot(name: &str) -> Result<Bot> {
             if let Some(x) = parts.next() {
                 settings.focus = x.parse()?;
             }
-            Bot::Search(n, settings)
+            Bot::Search(n, settings, library(cards, weights)?)
         }
     })
 }
 
 /// Each deal is played twice with the players swapped, so neither gains from
 /// a better deck, hand or seat.
-fn arena(lib: &'static Library, names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
-    let bots = [bot(names[0])?, bot(names[1])?];
+fn arena(cards: Option<&str>, names: [&str; 2], games: u64, seed: u64) -> Result<Value> {
+    let lib = library(cards, None)?;
+    let bots = [bot(names[0], cards)?, bot(names[1], cards)?];
     let n = lib.decks.len();
     let start = Instant::now();
     let pairs = games.div_ceil(2);
@@ -132,8 +152,9 @@ fn arena(lib: &'static Library, names: [&str; 2], games: u64, seed: u64) -> Resu
 }
 
 /// Logistic regression of the final result on the position at each turn start.
-fn tune(lib: &'static Library, name: &str, games: u64, seed: u64) -> Result<Value> {
-    let bots = [bot(name)?; 2];
+fn tune(cards: Option<&str>, name: &str, games: u64, seed: u64) -> Result<Value> {
+    let lib = library(cards, None)?;
+    let bots = [bot(name, cards)?; 2];
     let n = lib.decks.len();
     let rows: Vec<([f32; FEATURES], f64, bool)> = (0..games)
         .into_par_iter()
@@ -253,12 +274,9 @@ fn read(json: &str, prefix: &str) -> Result<Value> {
 
 pub fn run(args: &[String]) -> Result<Value> {
     // "--cards FILE" plays with real cards instead of the built-in set.
-    let (args, lib) = match args {
-        [flag, path, rest @ ..] if flag == "--cards" => {
-            let file = import(&std::fs::read_to_string(path)?)?;
-            (rest, &*Box::leak(Box::new(file.library)))
-        }
-        _ => (args, Library::standard()),
+    let (args, cards) = match args {
+        [flag, path, rest @ ..] if flag == "--cards" => (rest, Some(path.as_str())),
+        _ => (args, None),
     };
     let number = |i: usize, default: u64| -> Result<u64> {
         args.get(i).map_or(Ok(default), |s| Ok(s.parse()?))
@@ -267,7 +285,7 @@ pub fn run(args: &[String]) -> Result<Value> {
         Some("arena") => {
             let name = |i: usize| args.get(i).map(String::as_str).context("name two players");
             arena(
-                lib,
+                cards,
                 [name(1)?, name(2)?],
                 number(3, 200)?.max(2),
                 number(4, 1)?,
@@ -275,7 +293,12 @@ pub fn run(args: &[String]) -> Result<Value> {
         }
         Some("tune") => {
             let player = args.get(1).map_or("300", String::as_str);
-            tune(lib, player, number(2, 2000)?.max(10), number(3, 1_000_000)?)
+            tune(
+                cards,
+                player,
+                number(2, 2000)?.max(10),
+                number(3, 1_000_000)?,
+            )
         }
         Some("match") => {
             let decks = [number(1, 0)? as usize, number(2, 1)? as usize];

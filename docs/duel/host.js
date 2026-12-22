@@ -45,7 +45,11 @@ function remember(changes) {
 export function host(el, rig, bubble, { lib, find, hat, diary }) {
   const crab = croupier(el, rig, bubble);
   const { feel, wake } = crab;
-  const name = (card) => (card === undefined || card === null ? undefined : translate(lib.cards[card].name));
+  const name = (card) => {
+    const c = lib.cards[card];
+    // A card file's names stay in its language.
+    return c && (c.id || c.ours === false ? c.name : translate(c.name));
+  };
   const past = memory();
   const { staff, mourned } = diary; // The names of its creatures by id, and of the dead.
   let grudge; // The unit of yours that killed a favorite: { id, unit, killer }.

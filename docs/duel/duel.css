@@ -248,7 +248,7 @@ body[data-scene="duel"] main {
   width: 4.7em;
   height: 4.7em;
 }
-.dcard.spell .art {
+.dcard.kind-spell .art {
   border-radius: 0.7em 0.7em 50% 50% / 0.7em 0.7em 22% 22%;
 }
 .dcard .name {
@@ -1709,5 +1709,325 @@ body[data-scene="duel"] main {
   .pop,
   .banner {
     animation: none;
+  }
+}
+
+/* ── Real cards: weapons, secrets, locked mana ──────────────── */
+.arms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arms:empty {
+  width: 0;
+  margin-left: -12px;
+}
+/* Yours sit beside the hero power, above the medal. */
+.ours .arms {
+  position: absolute;
+  bottom: 100%;
+  left: 78px;
+  margin: 0 0 8px;
+}
+.weapon {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 7px;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 30%, #f4fbfb, #b9d0d3);
+  border: 3.5px solid var(--ink);
+  border-radius: 50%;
+}
+.weapon.bare {
+  background: #ffe0a0;
+}
+.weapon .art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.weapon .stat {
+  bottom: -8px;
+  font-size: 15px;
+}
+.weapon .attack {
+  left: -9px;
+}
+.weapon .health {
+  right: -9px;
+}
+.weapon .health,
+.kind-weapon .health {
+  color: var(--ink);
+  background: #dfe9ea;
+}
+.secrets {
+  display: flex;
+}
+.secret {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font: 400 19px / 1 var(--display);
+  color: #fff;
+  text-shadow: 0 1px 0 var(--ink);
+  background: #7d5fc7;
+  border: 3px solid var(--ink);
+  border-radius: 34% 66% 40% 60% / 60% 40% 60% 40%;
+}
+.secret + .secret {
+  margin-left: -7px;
+}
+.mana i.locked {
+  background: linear-gradient(120deg, #ffb199 30%, #8c1d1b 32%);
+}
+.mana small {
+  margin-left: 4px;
+  font: 400 13px / 1 var(--display);
+  color: #ffb199;
+}
+.heart.frozen path {
+  fill: #7cc8f0;
+}
+.medal {
+  position: relative;
+}
+.medal.can {
+  box-shadow:
+    inset 0 0 0 4px var(--light),
+    0 0 0 3px #7dffb0,
+    0 0 20px 3px #55f09a;
+}
+.medal.selected {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 26px 6px #fff;
+}
+.hidden-card {
+  place-items: center;
+  grid-template-rows: 1fr;
+  color: #feead1;
+  background: repeating-linear-gradient(45deg, #ffffff12 0 8px, transparent 8px 16px), #12605e;
+}
+.hidden-card b {
+  font: 400 5em / 1 var(--display);
+}
+
+/* ── Bringing cards and decks ───────────────────────────────── */
+.bring {
+  max-width: 720px;
+  margin: 30px auto 0;
+  padding: 34px 40px 36px;
+}
+.bring h2 {
+  margin: 26px 0 0;
+  font: 400 21px / 1.25 var(--display);
+}
+.bring p {
+  margin-top: 10px;
+  line-height: 1.55;
+}
+.bring .note {
+  font-size: 14px;
+}
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 30px 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 3px dashed currentColor;
+  border-radius: 18px;
+}
+.drop:hover,
+.drop.over,
+.drop:focus-within {
+  background: #ffffff1f;
+}
+.drop.busy {
+  opacity: 0.6;
+}
+.drop strong {
+  font: 400 20px / 1.2 var(--display);
+}
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+button.deck {
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  height: auto;
+  font: inherit;
+  white-space: normal;
+}
+.decks.many {
+  grid-template-columns: repeat(5, 1fr);
+}
+.own-deck {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.bench {
+  margin: 18px 0 4px;
+  padding: 18px 20px 20px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+.bench .buttons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.bench .link,
+.bench label,
+.bench .note {
+  color: inherit;
+}
+.bench > .note {
+  margin-top: 12px;
+}
+.bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.bench-head label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.bench-head select,
+.bench-head input,
+.bench .search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.bench .search ul {
+  max-height: 300px;
+  margin: 6px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.bench .search li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  font-size: 14px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.bench .search li.none {
+  display: block;
+}
+.bench .search li[aria-selected="true"],
+.bench .search li[role]:hover {
+  background: #e3f0e4;
+}
+.bench .search small {
+  display: block;
+  font-size: 12.5px;
+}
+.bench .cost {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font: 400 14px / 1 var(--display);
+  color: #fff;
+  background: #2f7bea;
+  border-radius: 50%;
+}
+.bench .cover {
+  width: 10px;
+  height: 10px;
+  background: #18a566;
+  border: 2px solid #18a566;
+  border-radius: 50%;
+}
+.bench .cover.rough {
+  background: linear-gradient(90deg, #dd8f1f 50%, transparent 50%);
+  border-color: #dd8f1f;
+}
+.bench .cover.none {
+  background: none;
+  border-color: #8a9793;
+}
+.bench-list {
+  columns: 2 280px;
+  margin: 10px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.bench-list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 12px 28px 16px 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  font-size: 14px;
+  break-inside: avoid;
+}
+.bench-list b {
+  text-align: center;
+}
+.bench-list button {
+  height: 28px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--ink);
+  background: #e9efe6;
+  border-radius: 8px;
+}
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .decks.many {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ours .arms {
+    position: static;
+    margin: 0;
+  }
+  .weapon {
+    width: 42px;
+    height: 42px;
+  }
+  .bring {
+    padding: 26px 24px 28px;
   }
 }

@@ -25,10 +25,15 @@ export const catalog = {
   ...games,
   hearthstone: {
     title: "Hearthstone",
-    description: t`Bring your own card file, play a turn on a real board and run deck matchups.`,
+    description: t`Bring your own card file and fight the crab with a deck you know.`,
     cards: ["", "", ""],
+    load: () => import("./duel/hearthstone.js"),
   },
+  // Single boards and matchups in the older simulator. The Hearthstone table
+  // links here.
+  simulator: { title: "Hearthstone", within: "hearthstone" },
 };
+const listed = Object.entries(catalog).filter(([, { within }]) => !within);
 
 // The crews of the duel, dealt as a hand.
 const emblem = (crew, art) => `<span class="emblem crew-${crew}">${glyph(art)}</span>`;
@@ -53,15 +58,13 @@ function tile([id, { title, description, cards = ["", "", ""], raised = [] }]) {
 }
 
 export function renderCatalog() {
-  $("tabs").innerHTML = Object.entries(catalog)
-    .map(([id, { title }]) => `<a href="#${id}">${escapeHtml(title)}</a>`)
-    .join("");
-  $("lobby").innerHTML = Object.entries(catalog).map(tile).join("");
+  $("tabs").innerHTML = listed.map(([id, { title }]) => `<a href="#${id}">${escapeHtml(title)}</a>`).join("");
+  $("lobby").innerHTML = listed.map(tile).join("");
 }
 
 export function markTab(active) {
   for (const tab of $("tabs").children) {
-    const current = tab.hash === `#${active}`;
+    const current = tab.hash === `#${catalog[active]?.within ?? active}`;
     if (current) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
     // Keep the open game in sight when the tabs scroll sideways.

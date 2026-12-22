@@ -15,6 +15,11 @@ pub(super) const WEIGHTS: [f32; FEATURES] = [
     0.0649, -0.0918, 0.0447, 0.0698, -0.2675, 0.0651, 0.0497, 0.4159, -0.0013, 0.2842, 0.6183,
     0.1358, -0.146, 0.0646, 0.7708, -0.03, 0.06, 0.4, -0.04, -0.1, 0.1, 0.03, 0.1,
 ];
+/// The same for real cards, from 2,400 matches between the classic decks.
+pub(super) const REAL: [f32; FEATURES] = [
+    0.095, 1.005, 0.113, 0.088, 0.214, -0.004, 0.111, 0.416, -0.001, 0.384, 0.723, 0.092, -0.073,
+    0.435, -0.285, -0.747, 0.102, 0.804, -0.014, -0.12, -0.224, -0.018, -0.11,
+];
 pub const FEATURES: usize = 23;
 
 /// One side's features. The estimate uses the difference between the sides.

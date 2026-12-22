@@ -6,6 +6,48 @@ import { chromium } from "playwright-core";
 
 // Play the duel far enough to use every way of moving a card, on a phone-sized
 // page. The engine's own tests cover the rules.
+const cardFile = fileURLToPath(new URL("../cards/test-file.json", import.meta.url));
+
+// Bring a file, build a deck from its cards and use a weapon and a secret.
+async function hearthstone(page, fits) {
+  await page.locator(".bring input").setInputFiles(cardFile);
+  const bench = page.locator(".bench");
+  const search = bench.locator(".search input");
+  await search.evaluate((input) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text", "### Pond\n10x Fishing Spear\n10x Hollow Log\n9x Toad\n1x Fog\n1x Kraken");
+    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await bench.locator(".note", { hasText: "Fog, Kraken" }).waitFor();
+  await search.fill("toa");
+  await page.keyboard.press("Enter");
+  await bench.getByText("30 cards").waitFor();
+  await fits();
+  await bench.locator("[data-keep]").click();
+  await page.locator(".deck:has(:checked)", { hasText: "Pond" }).waitFor();
+  await page.locator("[name=level]").first().check({ force: true });
+  await page.locator(".duel-setup [type=submit]").click();
+  await page.locator("[data-do=keep]").click();
+
+  const end = page.locator(".duel[aria-busy=false] .end:enabled");
+  const over = page.locator(".finale");
+  for (const [card, sign] of [
+    ["Fishing Spear", ".ours .weapon"],
+    ["Hollow Log", ".ours .secret"],
+  ]) {
+    const play = page.locator(`.grip-card.can[aria-label^="${card}"]`).first();
+    await end.waitFor({ timeout: 30000 });
+    for (let turn = 0; turn < 12 && !(await play.count()); turn++) {
+      await end.click({ timeout: 30000 });
+      await end.or(over).first().waitFor({ timeout: 30000 });
+    }
+    await play.focus();
+    await page.keyboard.press("Enter");
+    await page.locator(sign).waitFor();
+    await fits();
+  }
+}
+
 async function duel(page, fits) {
   const over = page.locator(".finale");
   const choice = page.locator(".duel[aria-busy=false] .offer [data-act]");
@@ -273,6 +315,11 @@ try {
     await fits();
   }
 
+  await hearthstone(page, fits);
+  await page.locator("[data-do=setup]").click();
+  await page.locator(".source a").click();
+  await fits();
+
   await context.unrouteAll({ behavior: "wait" });
   await context.setOffline(true);
   context.on("request", (request) => {
@@ -362,8 +409,14 @@ try {
   await page.locator("[data-do=keep]").click();
   await page.locator(".duel[aria-busy=false] .end:enabled").waitFor();
 
-  // The browser keeps the cards between visits until told to forget them.
+  // The browser keeps the cards and decks between visits until told to forget.
   await page.locator('#tabs [href="#hearthstone"]').click();
+  await hearthstone(page, fits);
+  await page.reload();
+  await page.locator(".deck", { hasText: "Pond" }).first().waitFor();
+  await page.locator("[data-forget]").click();
+  await page.locator(".bring").waitFor();
+  await page.goto(`${offline}#simulator`);
   await page.locator("#file").setInputFiles(file);
   await board.locator(".arena").waitFor();
   await page.reload();
@@ -372,7 +425,7 @@ try {
   await page.locator("#forget").click();
   await page.locator("#file-step").waitFor();
   assert.deepEqual(failures, []);
-  console.log("Browser checks passed for all four studies, the duel, Mau-Mau and the offline bundle.");
+  console.log("Browser checks passed for every table and the offline bundle.");
 } finally {
   await browser.close();
 }

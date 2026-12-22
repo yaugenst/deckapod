@@ -13,7 +13,6 @@ import { host, memory } from "./host.js";
 import { glide, stagehand } from "./motion.js";
 
 const YOU = 0;
-const store = "deckapod.duel";
 const levels = [
   {
     name: t`Relaxed`,
@@ -34,33 +33,43 @@ const levels = [
 const EFFORT = { iterations: 1000, within: 800 };
 const NOISE = 0.04; // Smaller gaps than this are within the noise of the estimate.
 const title = (s) => s[0].toUpperCase() + s.slice(1);
-// The keywords are looked up like card texts. Hearthstone has words of its own
-// for some of them.
-const reminders = Object.fromEntries(
-  Object.entries({
-    guard: t`Enemies must attack this first.`,
-    shell: t`Absorbs the first damage it takes.`,
-    venom: t`Destroys any unit it damages.`,
-    drain: t`Damage it deals also heals your hero.`,
-    rush: t`Can attack units right away.`,
-    charge: t`Can attack anything right away.`,
-    stealth: t`Cannot be attacked or aimed at until it attacks.`,
-    flurry: t`Can attack twice each turn.`,
-    regrow: t`Returns once with 1 health when it dies.`,
-    rooted: t`Cannot attack.`,
-  }).map(([key, what]) => [key, [translate(title(key)), what]]),
-);
-const keywords = [...Object.values(reminders).map(([word]) => word), ...["Play", "Death"].map(translate)];
-const keyword = new RegExp(`(?<!\\p{L})(?:${keywords.join("|")})(?!\\p{L})`, "gu");
+const meanings = {
+  guard: t`Enemies must attack this first.`,
+  shell: t`Absorbs the first damage it takes.`,
+  venom: t`Destroys any unit it damages.`,
+  drain: t`Damage it deals also heals your hero.`,
+  rush: t`Can attack units right away.`,
+  charge: t`Can attack anything right away.`,
+  stealth: t`Cannot be attacked or aimed at until it attacks.`,
+  flurry: t`Can attack twice each turn.`,
+  regrow: t`Returns once with 1 health when it dies.`,
+  rooted: t`Cannot attack.`,
+  elusive: t`Spells and hero powers cannot aim at it.`,
+  immune: t`Takes no damage.`,
+  chill: t`Freezes whatever it damages.`,
+  keen: t`Loses attack instead of durability when it hits a unit.`,
+};
 const extras = [
   [/\bfreeze\b/i, t`Freeze`, t`A frozen unit misses its next attack.`],
   [/\bsilence\b/i, t`Silence`, t`Removes all text, keywords and bonuses.`],
   [/\bdiscover\b/i, t`Discover`, t`Look at three cards and keep one.`],
   [/\barmor\b/i, t`Armor`, t`Absorbs damage before health does.`],
+  [/\bsecret\b/i, t`Secret`, t`Stays hidden until the other side sets it off.`],
+  [/\boverload\b/i, t`Overload`, t`Locks that much of your mana next turn.`],
+  [/\bcombo\b/i, t`Combo`, t`Works if you played another card first this turn.`],
 ];
-const kinds = { spell: t`Spell`, power: t`Hero power` };
+const kinds = { spell: t`Spell`, power: t`Hero power`, weapon: t`Weapon` };
 const tribes = {
   crab: t`Crab`,
+  beast: t`Beast`,
+  demon: t`Demon`,
+  dragon: t`Dragon`,
+  elemental: t`Elemental`,
+  mech: t`Mech`,
+  murloc: t`Murloc`,
+  pirate: t`Pirate`,
+  totem: t`Totem`,
+  undead: t`Undead`,
   ghost: t`Ghost`,
   fish: t`Fish`,
   bird: t`Bird`,
@@ -69,7 +78,29 @@ const tribes = {
 };
 const deckArt = { claw: "crab", storm: "bolt", deep: "turtle", ghost: "ship" };
 
-export function mount(root, { ask }) {
+/**
+ * What is played at the table. Another set of cards brings its own house: a
+ * title, a place to keep its match, what its cards call the keywords, and
+ * `load` to fetch the cards. `real` starts matches with the card file, and
+ * `bench` adds something to the setup page.
+ */
+const tide = {
+  title: t`Duel the crab`,
+  lead: t`Build a board, protect your hero and take the crab from 30 health to zero.`,
+  store: "deckapod.duel",
+  words: Object.fromEntries(Object.keys(meanings).map((key) => [key, translate(title(key))])),
+  leads: ["Play", "Death"].map(translate),
+  second: t`You go second, with an extra card, a Pearl and 6 armor.`,
+  load: (ask) => ask("duel.library"),
+};
+
+export function mount(root, { ask, house = tide }) {
+  const { store } = house;
+  const reminders = Object.fromEntries(
+    Object.entries(meanings).map(([key, what]) => [key, [house.words[key], what]]),
+  );
+  const keywords = [...Object.values(house.words), ...house.leads];
+  const keyword = new RegExp(`(?<!\\p{L})(?:${keywords.join("|")})(?!\\p{L})`, "gu");
   let lib, view, match, selected, best, replacing;
   let scene, rig, crab, stage, panel;
   let small = []; // The little crabs on the setup screen.
@@ -84,7 +115,13 @@ export function mount(root, { ask }) {
   const $ = (selector) => root.querySelector(selector);
   const card = (id) => lib.cards[id];
   const crew = (id) => card(id).crew || "neutral";
-  const name = (c) => translate(c.name);
+  // What a card file prints stays in its language. The rest has ours.
+  const ours = (c) => !house.real || c.ours;
+  const say = (c, words) => (ours(c) ? translate(words) : words);
+  const name = (c) => say(c, c.name);
+  const mode = (words) => (house.real ? words : translate(words));
+  const deckName = (d) => (d.own ? d.name : translate(d.name));
+  const crewOf = ({ deck }) => lib.decks[deck].crew ?? lib.decks[deck].id;
   function wait(on) {
     busy = on;
     root.setAttribute("aria-busy", on);
@@ -93,32 +130,45 @@ export function mount(root, { ask }) {
   // ── Saved match ─────────────────────────────────────────────
   // Only choices are stored. The engine replays them, so a changed card set
   // must not resume an old match.
+  let print;
   const fingerprint = () => {
-    let h = 7;
-    for (const c of JSON.stringify(lib)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-    return h;
+    if (print !== undefined) return print;
+    print = 7;
+    const set = { cards: lib.cards, decks: lib.decks.filter((d) => !d.own) };
+    for (const c of JSON.stringify(set)) print = (Math.imul(print, 31) + c.charCodeAt(0)) | 0;
+    return print;
   };
   function save(now = view) {
     try {
       if (!match || now.phase === "over") localStorage.removeItem(store);
-      else localStorage.setItem(store, JSON.stringify({ ...match, set: fingerprint() }));
+      else {
+        // A deck of your own may be gone or changed by the time you return.
+        const own = match.decks.map((i) => lib.decks[i].own && lib.decks[i]);
+        localStorage.setItem(store, JSON.stringify({ ...match, own, set: fingerprint() }));
+      }
     } catch {
       // Private windows can refuse storage. The match still works.
     }
   }
   function saved() {
     try {
-      const old = JSON.parse(localStorage.getItem(store));
-      return old?.set === fingerprint() ? old : undefined;
+      const { own = [], ...old } = JSON.parse(localStorage.getItem(store));
+      if (old.set !== fingerprint()) return undefined;
+      own.forEach((deck, seat) => {
+        if (!deck) return;
+        const same = lib.decks.findIndex((d) => JSON.stringify(d.own) === JSON.stringify(deck.own));
+        old.decks[seat] = same < 0 ? lib.decks.push({ ...deck, past: true }) - 1 : same;
+      });
+      return old;
     } catch {
       return undefined;
     }
   }
 
   // ── Cards ───────────────────────────────────────────────────
-  const text = (c) => escapeHtml(translate(c.text)).replace(keyword, "<b>$&</b>");
+  const text = (c) => escapeHtml(say(c, c.text)).replace(keyword, "<b>$&</b>");
   const stats = (c, unit) =>
-    c.kind === "unit"
+    c.kind === "unit" || c.kind === "weapon"
       ? `<span class="stat attack">${unit?.attack ?? c.attack}</span><span class="stat health${unit && unit.health < unit.max ? " hurt" : ""}">${unit?.health ?? c.health}</span>`
       : "";
   function face(id, cost = card(id).cost, unit) {
@@ -126,13 +176,21 @@ export function mount(root, { ask }) {
     const change = cost < c.cost ? " less" : cost > c.cost ? " more" : "";
     const kind =
       c.kind === "unit" ? (c.tribe ? (tribes[c.tribe] ?? title(c.tribe)) : "") : (kinds[c.kind] ?? "");
-    return `<span class="dcard crew-${crew(id)} ${c.kind}${c.cost >= 7 ? " grand" : ""}">
+    return `<span class="dcard crew-${crew(id)} kind-${c.kind}${c.cost >= 7 ? " grand" : ""}">
       <span class="art">${glyph(c.art)}</span><span class="cost${change}">${cost}</span>
       <b class="name">${escapeHtml(name(c))}</b><span class="text">${text(c)}</span>
       <small class="tribe">${kind}</small>${stats(c, unit)}<i class="shine"></i></span>`;
   }
   const spoken = (c, cost = c.cost) =>
-    `${c.kind === "unit" ? t`${name(c)}, costs ${cost}, ${c.attack} attack, ${c.health} health.` : t`${name(c)}, costs ${cost}.`} ${translate(c.text)}`;
+    `${
+      c.kind === "unit"
+        ? t`${name(c)}, costs ${cost}, ${c.attack} attack, ${c.health} health.`
+        : c.kind === "weapon"
+          ? t`${name(c)}, costs ${cost}, ${c.attack} attack, ${c.health} durability.`
+          : t`${name(c)}, costs ${cost}.`
+    } ${say(c, c.text)}`;
+
+  const hidden = '<span class="dcard crew-neutral hidden-card"><b>?</b></span>';
 
   function unit(u) {
     const c = card(u.card);
@@ -168,30 +226,32 @@ export function mount(root, { ask }) {
     document.body.classList.remove("danger");
     music(false);
   }
-  function setup() {
+  function setup(mine) {
     leaveTable();
     sea.tint("sea");
-    const last = match ?? { level: 1, decks: [0, -1] };
+    const last = { level: 1, decks: [0, -1], ...match };
+    if (mine !== undefined) last.decks = [mine, last.decks[1]];
+    last.decks = last.decks.map((i, seat) => (lib.decks[i]?.past ? -seat : i));
     const old = saved();
     const power = (d) => card(d.power);
-    const tile = (group, d, i, checked) => `<label class="deck crew-${d.id}">
+    const tile = (group, d, i, checked) => `<label class="deck crew-${d.crew}"${d.past ? " hidden" : ""}>
       <input type="radio" name="${group}" value="${i}"${checked ? " checked" : ""}>
-      <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(translate(d.name))}</b><small>${escapeHtml(translate(d.blurb))}</small></label>`;
-    const decks = lib.decks.map((d) => ({ ...d, art: deckArt[d.id] || "shell" }));
+      <span class="deck-art">${glyph(d.art)}</span><b>${escapeHtml(deckName(d))}</b><small>${escapeHtml(d.own ? d.blurb : translate(d.blurb))}</small></label>`;
+    const decks = lib.decks.map((d) => ({ crew: d.id, art: deckArt[d.id] || "shell", ...d }));
     const surprise = {
-      id: "neutral",
+      crew: "neutral",
       name: t`Surprise me`,
       blurb: t`The crab picks in secret.`,
       art: "chest",
     };
     const { you, crab: its } = memory();
     root.innerHTML = `
-      <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${t`Duel the crab`}</h1>
-        <p>${t`Build a board, protect your hero and take the crab from 30 health to zero.`}</p>
+      <div class="lounge"><div class="lounge-crab"></div><div><h1 tabindex="-1">${house.title}</h1>
+        <p>${house.lead}</p>
         ${you + its ? `<p class="record">${t`You ${you}, the crab ${its}`}<small>${t`The crab disputes this.`}</small></p>` : ""}
         ${old ? `<button type="button" class="primary" data-do="resume">${t`Resume your match`}</button>` : ""}</div></div>
       <form class="duel-setup">
-        <fieldset><legend>${t`Your deck`}</legend><div class="decks">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
+        <fieldset><legend>${t`Your deck`}</legend><div class="decks${decks.length > 8 ? " many" : ""}">${decks.map((d, i) => tile("mine", d, i, i === last.decks[0])).join("")}</div>
           <div class="deck-cards" id="duel-list"></div></fieldset>
         <fieldset><legend>${t`The crab’s deck`}</legend><div class="decks slim">${[
           [surprise, -1],
@@ -207,8 +267,9 @@ export function mount(root, { ask }) {
           .join("")}</div>
           <label class="inline cheats"><input type="checkbox" name="cheats"${last.cheats === false ? "" : " checked"}>
             ${t`It may cheat once, when it is losing. Click the card to catch it.`}</label></fieldset>
-        <button type="submit" class="primary huge">${t`Deal the cards`}</button>
+        <button type="submit" class="primary huge"${decks.some((d) => !d.past) ? "" : " disabled"}>${t`Deal the cards`}</button>
       </form>`;
+    house.bench?.($("form"), lib, setup);
     small = [
       critter($(".lounge-crab"), { cards: 3 }),
       ...[...root.querySelectorAll(".level-crab")].map((el) =>
@@ -222,10 +283,11 @@ export function mount(root, { ask }) {
       sea.tint(theirs?.id ?? "sea");
     };
     const list = () => {
-      const d = lib.decks[form.elements.mine.value];
+      const d = lib.decks[form.elements.mine?.value];
+      if (!d) return;
       $("#duel-list").innerHTML =
-        `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(translate(power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
-        <details><summary>${t`All 30 cards`}</summary><div class="spread-cards">${d.cards
+        `<p><b>${escapeHtml(name(power(d)))}</b> ${escapeHtml(say(power(d), power(d).text))} ${t`Hero power, ${power(d).cost} mana, once a turn.`}</p>
+        <details><summary>${t`All ${d.cards.reduce((sum, [, n]) => sum + n, 0)} cards`}</summary><div class="spread-cards">${d.cards
           .map(
             ([id, n]) =>
               `<span class="copy">${face(id)}<small>${n === 1 ? t`One copy` : t`${n} copies`}</small></span>`,
@@ -243,7 +305,8 @@ export function mount(root, { ask }) {
     form.onsubmit = (e) => {
       e.preventDefault();
       const theirs = Number(form.elements.theirs.value);
-      const random = Math.floor(Math.random() * lib.decks.length);
+      const open = lib.decks.flatMap((d, i) => (d.past ? [] : i));
+      const random = open[Math.floor(Math.random() * open.length)];
       begin({
         decks: [Number(form.elements.mine.value), theirs < 0 ? random : theirs],
         level: Number(form.elements.level.value),
@@ -259,8 +322,9 @@ export function mount(root, { ask }) {
   async function begin(next) {
     const now = ++round;
     try {
-      const { decks, seed, moves } = next;
-      const start = await ask("duel.start", { setup: { decks, seed, moves } });
+      const { seed, moves } = next;
+      const decks = next.decks.map((i) => (lib.decks[i].own ? { ...lib.decks[i].own, index: i } : i));
+      const start = await ask("duel.start", { setup: { decks, seed, moves }, cards: house.real });
       if (now !== round) return;
       leaveTable();
       view = start;
@@ -288,7 +352,7 @@ export function mount(root, { ask }) {
     match = undefined;
     save();
     leaveTable();
-    root.innerHTML = `<h1 tabindex="-1">${t`Duel the crab`}</h1><p class="error" role="alert">${t`The match stopped.`} ${escapeHtml(e.message)}</p>
+    root.innerHTML = `<h1 tabindex="-1">${house.title}</h1><p class="error" role="alert">${t`The match stopped.`} ${escapeHtml(e.message)}</p>
       <button type="button" class="btn" data-do="setup">${t`Start again`}</button>`;
   }
 
@@ -297,7 +361,7 @@ export function mount(root, { ask }) {
     const its = lib.decks[view.crab.deck].id;
     sea.tint(its);
     root.innerHTML = `<div class="den">
-      <div class="den-bar"><h1 tabindex="-1">${t`Duel the crab`}</h1><button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div>
+      <div class="den-bar"><h1 tabindex="-1">${house.title}</h1><button type="button" class="chip" data-do="setup">${icon("reset")}<span>${t`New match`}</span></button></div>
       <div class="scene">
         <div class="far">
           <div class="plaque theirs" data-life="1"></div>
@@ -329,7 +393,12 @@ export function mount(root, { ask }) {
       diary: match.diary,
       find: (id) => scene.querySelector(`[data-id="${id}"]`),
     });
-    stage = stagehand(scene, { rig, lib: card, make: { card: face, unit }, cocky: () => crab.cocky });
+    stage = stagehand(scene, {
+      rig,
+      lib: card,
+      make: { card: (id) => (id === null ? hidden : face(id)), unit },
+      cocky: () => crab.cocky,
+    });
     panel = analysis($("section"), {
       flow: true,
       shown(ranking) {
@@ -359,7 +428,7 @@ export function mount(root, { ask }) {
       case "attack":
         return t`${`<b>${named(a.from)}</b>`} attacks ${named(a.to)}`;
       case "pick":
-        return t`Choose ${a.mode ? escapeHtml(translate(a.mode)) : what}`;
+        return t`Choose ${a.mode ? escapeHtml(mode(a.mode)) : a.to ? named(a.to) : what}`;
       case "keep":
         return t`Opening hand`;
       default:
@@ -385,10 +454,17 @@ export function mount(root, { ask }) {
         panel.played(action.id, text);
       }
     } else if (view.phase !== "opening" && action?.type !== "end")
-      note(action ? phrase(action) : t`The crab made a secret choice`);
+      note(
+        action
+          ? phrase(action)
+          : events.some((e) => e.event === "hide")
+            ? t`The crab laid a secret`
+            : t`The crab made a secret choice`,
+      );
     if (fell.length)
       note(t`Fallen: ${fell.map((e) => named({ id: e.unit, card: e.card })).join(", ")}`, "fell");
     for (const e of events) {
+      if (e.event === "reveal") note(t`Secret: ${`<b>${escapeHtml(name(card(e.card)))}</b>`}`);
       if (e.event === "burn" && e.card !== null)
         note(t`Hand full. ${escapeHtml(name(card(e.card)))} is lost`, "fell");
       if (e.event === "turn") note(e.seat === YOU ? t`Your turn` : t`The crab’s turn`, "turn");
@@ -447,11 +523,32 @@ export function mount(root, { ask }) {
 
   const life = (
     p,
-  ) => `<span class="heart"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
+  ) => `<span class="heart${p.frozen ? " frozen" : ""}"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56 8 33C-4 20 4 4 18 4c7 0 12 4 14 9 2-5 7-9 14-9 14 0 22 16 10 29Z"/></svg><b>${Math.max(0, p.health)}</b></span>
     ${p.armor ? `<span class="armor"><b>${p.armor}</b></span>` : ""}`;
   const mana = (p) => {
     const total = Math.max(p.crystals, p.mana);
-    return `<span class="mana" role="img" aria-label="${t`${p.mana} of ${p.crystals} mana`}">${Array.from({ length: total }, (_, i) => `<i${i < p.mana ? ' class="full"' : ""}></i>`).join("")}<b>${p.mana}/${p.crystals}</b></span>`;
+    const state = (i) => (i < p.mana ? "full" : i >= total - p.locked ? "locked" : "");
+    const said = [
+      t`${p.mana} of ${p.crystals} mana`,
+      p.locked && t`${p.locked} locked`,
+      p.owed && t`${p.owed} locked next turn`,
+    ];
+    return `<span class="mana" role="img" aria-label="${said.filter(Boolean).join(", ")}">${Array.from({ length: total }, (_, i) => `<i class="${state(i)}"></i>`).join("")}<b>${p.mana}/${p.crystals}</b>${p.owed ? `<small title="${t`${p.owed} locked next turn`}">−${p.owed}</small>` : ""}</span>`;
+  };
+  // What a hero carries: a weapon, or bare claws for a turn, and secrets.
+  const arms = (p, yours) => {
+    const w = p.weapon;
+    const weapon = w
+      ? `<button type="button" class="weapon" data-card="${w.card}" aria-label="${escapeHtml(t`${name(card(w.card))}, ${w.attack} attack, ${w.durability} durability`)}"><span class="art">${glyph(card(w.card).art)}</span><span class="stat attack">${yours ? Math.max(p.attack, w.attack) : w.attack}</span><span class="stat health">${w.durability}</span></button>`
+      : p.attack
+        ? `<span class="weapon bare" role="img" aria-label="${t`${p.attack} attack this turn`}"><span class="art">${glyph("claw")}</span><span class="stat attack">${p.attack}</span></span>`
+        : "";
+    const secrets = p.secrets.map((id) =>
+      id === null
+        ? `<span class="secret" role="img" aria-label="${t`A secret of the crab`}">?</span>`
+        : `<button type="button" class="secret" data-card="${id}" aria-label="${t`Your secret:`} ${escapeHtml(spoken(card(id)))}">?</button>`,
+    );
+    return `<span class="arms">${weapon}${secrets.length ? `<span class="secrets">${secrets.join("")}</span>` : ""}</span>`;
   };
   const pile = (n) =>
     `<span class="stack" style="--deep:${Math.min(8, Math.ceil(n / 3))}">${n ? "<i></i>" : ""}</span><small>${t`${n} left`}</small>`;
@@ -473,7 +570,7 @@ export function mount(root, { ask }) {
     if (yours && phase === "opening") {
       const n = replacing.size;
       const first = view.side === YOU && view.you.hand.length === 3;
-      return `<h2>${t`Your opening hand`}</h2><p>${t`Tap the cards you want to replace.`} ${first ? t`You go first.` : t`You go second, with an extra card and a Pearl.`}</p>
+      return `<h2>${t`Your opening hand`}</h2><p>${t`Tap the cards you want to replace.`} ${first ? t`You go first.` : house.second}</p>
         <div class="offer">${view.you.hand.map((h, i) => `<button type="button" data-swap="${i}" aria-pressed="${replacing.has(i)}" aria-label="${escapeHtml(spoken(card(h.card)))}">${face(h.card)}</button>`).join("")}</div>
         <div class="buttons"><button type="button" class="primary" data-do="keep">${n ? t`Replace ${n}` : t`Keep them all`}</button></div>`;
     }
@@ -481,8 +578,10 @@ export function mount(root, { ask }) {
       return `<h2>${t`Choose one`}</h2><div class="offer">${view.actions
         .map((a) =>
           a.mode
-            ? `<button type="button" class="btn mode" data-act="${a.index}">${escapeHtml(translate(a.mode))}<small>${escapeHtml(translate(a.text))}</small></button>`
-            : `<button type="button" data-act="${a.index}" aria-label="${escapeHtml(spoken(card(a.card)))}">${face(a.card)}</button>`,
+            ? `<button type="button" class="btn mode" data-act="${a.index}">${escapeHtml(mode(a.mode))}<small>${escapeHtml(mode(a.text))}</small></button>`
+            : a.to
+              ? `<button type="button" class="btn mode" data-act="${a.index}">${named(a.to)}</button>`
+              : `<button type="button" data-act="${a.index}" aria-label="${escapeHtml(spoken(card(a.card)))}">${face(a.card)}</button>`,
         )
         .join("")}</div>`;
     return "";
@@ -497,11 +596,11 @@ export function mount(root, { ask }) {
     const power = card(you.power);
     slot(
       ".theirs",
-      `${life(its)}${mana(its)}<small class="who">${escapeHtml(translate(lib.decks[its.deck].name))}</small>`,
+      `${life(its)}${arms(its)}${mana(its)}<small class="who">${escapeHtml(deckName(lib.decks[its.deck]))}</small>`,
     );
     slot(
       ".ours",
-      `<button type="button" class="medal crew-${lib.decks[you.deck].id}" data-id="h0" aria-label="${t`You, ${you.health} health, ${you.armor} armor`}">${glyph("captain")}</button>${life(you)}${mana(you)}`,
+      `<button type="button" class="medal crew-${crewOf(you)}" data-id="h0" aria-label="${t`You, ${you.health} health, ${you.armor} armor`}">${glyph("captain")}</button>${life(you)}${arms(you, true)}${mana(you)}`,
     );
     $(".foe").setAttribute(
       "aria-label",
@@ -511,7 +610,7 @@ export function mount(root, { ask }) {
     slot('[data-pile="0"]', pile(you.left));
     slot(
       ".power-slot",
-      `<button type="button" class="power crew-${lib.decks[you.deck].id}" data-power="1" data-card="${you.power}" aria-label="${t`Hero power:`} ${escapeHtml(spoken(power))}"${you.powered ? " data-used" : ""}><span>${glyph(power.art)}</span><b>${power.cost}</b></button>`,
+      `<button type="button" class="power crew-${crewOf(you)}" data-power="1" data-card="${you.power}" aria-label="${t`Hero power:`} ${escapeHtml(spoken(power))}"${you.powered ? " data-used" : ""}><span>${glyph(power.art)}</span><b>${power.cost}</b></button>`,
     );
     for (const [seat, side] of [
       [1, its],
@@ -622,15 +721,19 @@ export function mount(root, { ask }) {
         const inHand = el.dataset.hand !== undefined;
         const u = [...view.you.board, ...view.crab.board].find((x) => x.id === el.dataset.id);
         const keys = new Set(u ? u.keys : c.keys);
+        const charms = u?.charms.map((charm) => escapeHtml(house.real ? charm : translate(charm))).join(", ");
         const terms = [...keys].map((k) => reminders[k]);
         for (const [test, word, what] of extras) if (test.test(c.text)) terms.push([word, what]);
         for (const [k, term] of Object.entries(reminders))
-          if (!keys.has(k) && new RegExp(`\\b${title(k)}\\b`).test(c.text)) terms.push(term);
+          if (!keys.has(k) && new RegExp(`\\b${house.terms?.[k] ?? title(k)}\\b`).test(c.text))
+            terms.push(term);
         if (u?.frozen) terms.push([t`Frozen`, t`Misses its next attack.`]);
         if (u?.silent) terms.push([t`Silenced`, t`Its text no longer applies.`]);
+        if (c.unread) terms.push([t`Not played`, escapeHtml(c.unread)]);
+        box.hidden = true;
         if (inHand && !terms.length) return;
         const tag = u && crab.nameOf(u.id);
-        box.innerHTML = `${inHand ? "" : face(id, undefined, u)}${tag ? `<p>${t`Goes by ${escapeHtml(tag)}`}</p>` : ""}${terms.length ? `<dl>${terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
+        box.innerHTML = `${inHand ? "" : face(id, undefined, u)}${tag ? `<p>${t`Goes by ${escapeHtml(tag)}`}</p>` : ""}${charms ? `<p>${t`With ${charms}`}</p>` : ""}${terms.length ? `<dl>${terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
         box.hidden = false;
         const [a, b] = [el.getBoundingClientRect(), scene.getBoundingClientRect()];
         const [w, h] = [box.offsetWidth, box.offsetHeight];
@@ -646,7 +749,13 @@ export function mount(root, { ask }) {
   // ── Playing ─────────────────────────────────────────────────
   async function rank(step) {
     const { moves } = await ask("duel.rank", { step, ...EFFORT });
-    return estimates(moves, { label: ({ action }) => phrase(action), noise: NOISE });
+    // The place in the line is listed only where it can matter.
+    const places = new Map();
+    for (const { action: a } of moves)
+      if (a.type === "play") places.set(a.card, (places.get(a.card) ?? new Set()).add(a.at));
+    const label = ({ action: a }) =>
+      places.get(a.card)?.size > 1 ? t`${phrase(a)}, place ${a.at + 1}` : phrase(a);
+    return estimates(moves, { label, noise: NOISE });
   }
   // Put your decision up beside the table.
   function decide() {
@@ -946,7 +1055,10 @@ export function mount(root, { ask }) {
       dragged = false;
     });
     if (thrown) {
-      act(options[0].index);
+      // A unit joins the line where you let go of it.
+      const line = [...$('.shelf[data-row="0"]').children].map((el) => el.getBoundingClientRect());
+      const at = line.filter((box) => box.x + box.width / 2 < e.clientX).length;
+      act((options.find((a) => a.at === at) ?? options[0]).index);
       return release();
     }
     if (options[0].to && id && aimAt(id)) return;
@@ -966,8 +1078,9 @@ export function mount(root, { ask }) {
   document.addEventListener("pointerup", letGo);
   document.addEventListener("keydown", key);
 
-  root.innerHTML = `<h1 tabindex="-1">${t`Duel the crab`}</h1><p>${t`Shuffling…`}</p>`;
-  ask("duel.library")
+  root.innerHTML = `<h1 tabindex="-1">${house.title}</h1><p>${t`Shuffling…`}</p>`;
+  house
+    .load(ask)
     .then((loaded) => {
       if (round) return;
       lib = loaded;

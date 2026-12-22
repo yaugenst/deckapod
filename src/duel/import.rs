@@ -27,6 +27,7 @@ struct Printed {
     races: Vec<String>,
     card_class: String,
     classes: Vec<String>,
+    dbf_id: u32,
 }
 
 /// How much of a card's text the engine plays.
@@ -44,15 +45,20 @@ pub struct Report {
     pub cover: Cover,
     /// The first thing it could not read.
     pub unread: Option<String>,
+    /// The number deck codes use.
+    pub number: u32,
+    pub set: String,
 }
 
 pub struct Imported {
     pub library: Library,
     /// One entry for each playable card in the file, by the file's own id.
     pub reports: HashMap<String, Report>,
+    /// The number each hero has in deck codes, and its class.
+    pub heroes: Vec<(u32, String)>,
 }
 
-const CLASSES: [&str; 11] = [
+pub const CLASSES: [&str; 11] = [
     "DEATHKNIGHT",
     "DEMONHUNTER",
     "DRUID",
@@ -74,7 +80,13 @@ fn class(name: &str) -> u16 {
 
 /// The class a deck belongs to, as the card file spells it.
 pub fn hero(class: u16) -> Option<&'static str> {
-    (class > 1).then(|| CLASSES[class.trailing_zeros() as usize - 1])
+    heroes(class).next()
+}
+
+/// Every class that can use a card. None at all means that anyone can.
+pub fn heroes(class: u16) -> impl Iterator<Item = &'static str> {
+    let named = move |(i, name): (usize, &'static str)| (class & (2 << i) != 0).then_some(name);
+    CLASSES.into_iter().enumerate().filter_map(named)
 }
 
 fn blank(card: &Printed, kind: Kind, era: u64) -> Record {
@@ -171,15 +183,16 @@ pub fn import(json: &str) -> Result<Imported> {
                 set.cards.push(token);
             }
         }
-        found.push((card.id.clone(), reading.unread));
+        found.push((card, reading.unread));
         set.cards.push(reading.card);
     }
     let lists = std::mem::take(&mut set.lists);
     let mut broken = HashMap::new();
-    let library = Library::build(set, &mut |id, error| {
+    let mut library = Library::build(set, &mut |id, error| {
         broken.insert(id.to_owned(), format!("{error:#}"));
         Ok(())
     })?;
+    library.weights = super::brain::REAL;
     let ids: HashMap<&str, usize> = library
         .cards
         .iter()
@@ -188,7 +201,8 @@ pub fn import(json: &str) -> Result<Imported> {
         .collect();
     let reports = found
         .into_iter()
-        .map(|(key, unread)| {
+        .map(|(printed, unread)| {
+            let key = printed.id.clone();
             let i = ids[key.as_str()];
             let card = &library.cards[i];
             let unread = unread.or_else(|| broken.remove(&key));
@@ -199,10 +213,24 @@ pub fn import(json: &str) -> Result<Imported> {
                 _ => Cover::Part,
             };
             let id = CardId(i as u16);
-            (key, Report { id, cover, unread })
+            let (number, set) = (printed.dbf_id, printed.set.clone());
+            let report = Report {
+                id,
+                cover,
+                unread,
+                number,
+                set,
+            };
+            (key, report)
         })
         .collect();
-    let mut out = Imported { library, reports };
+    let heroes = file.iter().filter(|c| c.kind == "HERO" && c.dbf_id > 0);
+    let heroes = heroes.map(|c| (c.dbf_id, c.card_class.clone())).collect();
+    let mut out = Imported {
+        library,
+        reports,
+        heroes,
+    };
     for list in lists {
         let cards: Vec<String> = list
             .cards
@@ -219,6 +247,10 @@ pub fn import(json: &str) -> Result<Imported> {
 }
 
 impl Imported {
+    pub fn power(&self, hero: &str) -> Option<CardId> {
+        self.library.find(&format!("power_{}", hero.to_lowercase()))
+    }
+
     /// A deck of the file's cards for one class.
     pub fn deck(&self, name: &str, hero: &str, cards: &[String]) -> Result<Deck> {
         let class = class(hero);
@@ -227,8 +259,7 @@ impl Imported {
             (15..=DECK).contains(&cards.len()),
             "A deck needs between 15 and {DECK} cards"
         );
-        let key = format!("power_{}", hero.to_lowercase());
-        let power = self.library.find(&key).context("No hero power")?;
+        let power = self.power(hero).context("No hero power")?;
         let mut list = vec![];
         for key in cards {
             let report = self.reports.get(key);

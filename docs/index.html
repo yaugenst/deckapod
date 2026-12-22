@@ -318,6 +318,11 @@
           health to zero wins. An unfinished match waits for you in this browser.
         </p>
         <p>
+          <b>Hearthstone</b> is the same match with real cards, read from a card file you bring. A full dot
+          beside a card means that it plays as printed. With half a dot part of its text is missing, and the
+          card says which. Cards with an empty dot stay out of a deck. The crab plays by the same rules.
+        </p>
+        <p>
           <b>Mau-Mau</b> is a full round for two on a 32-card deck. You can always draw instead of playing,
           and a card you draw may be played at once. Sevens add up, and paying for them does not cost your
           turn. The first card turned up has no effect. When the stock runs out, the pile is shuffled back in.
@@ -365,10 +370,10 @@
           exact option enumerates every possible opposing pair and starter.
         </p>
         <p>
-          <b>Hearthstone</b> uses your own card file. It deals a board from a simulated game, tries your turn
-          and the other opening moves against the same hidden cards, and lets the computer play on for both
-          sides. One round is the opponent’s turn and your next one. With zero rounds only this turn counts. A
-          matchup plays whole games between two decks.
+          <b>Hearthstone</b> also has an older simulator, linked below its decks. It deals a board from a
+          simulated game, tries your turn and the other opening moves against the same hidden cards, and lets
+          the computer play on for both sides. One round is the opponent’s turn and your next one. With zero
+          rounds only this turn counts. A matchup plays whole games between two decks.
         </p>
         <h3 id="scores">Scores and uncertainty</h3>
         <p>
@@ -387,14 +392,16 @@
           damage. These are heuristics. Neither the score nor its margin predicts a live win rate.
         </p>
         <p>
-          For Hearthstone, stats, keywords and simple card texts play. A full dot means the card plays as
-          printed, half a dot that part of it is simplified, and an empty dot that its text is skipped. The
-          results name the skipped cards that came up. Even without such a note, the rules are not complete.
+          In the Hearthstone simulator, stats, keywords and simple card texts play. A full dot means the card
+          plays as printed, half a dot that part of it is simplified, and an empty dot that its text is
+          skipped. The results name the skipped cards that came up. Even without such a note, the rules are
+          not complete.
         </p>
         <h3>On this device</h3>
         <p>
           Rust runs in a WebAssembly worker. Your card file never leaves this device. The browser keeps a copy
-          for your next visit until you choose Forget it under Decks. The crab has no cloud account.
+          for your next visit until you choose Forget it on the Hearthstone page. The crab has no cloud
+          account.
         </p>
       </article>
 

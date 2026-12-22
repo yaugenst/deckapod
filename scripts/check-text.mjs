@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { chromium } from "playwright-core";
-import { classic, duel_library, initSync } from "../docs/engine/deckapod.js";
+import { Cards, classic, duel_library, initSync } from "../docs/engine/deckapod.js";
 
 const docs = new URL("../docs/", import.meta.url);
 const read = (file) => readFileSync(new URL(file, docs), "utf8");
@@ -34,9 +34,14 @@ for (const file of readdirSync(docs, { recursive: true })) {
 // What the engine says: the duel's cards, and a spread of classic hands.
 initSync({ module: readFileSync(new URL("engine/deckapod_bg.wasm", docs)) });
 const { cards, decks } = JSON.parse(duel_library());
+// Beside the cards of a file stand hero powers, tokens and decks of ours. The
+// repository has no real file, so its decks come from their source.
+const file = readFileSync(new URL("../cards/test-file.json", import.meta.url), "utf8");
+const beside = JSON.parse(new Cards(file).library()).cards.filter((c) => c.ours);
+const source = JSON.parse(readFileSync(new URL("../cards/classic.json", import.meta.url), "utf8"));
 const printed = new Set([
-  ...cards.flatMap((c) => [c.name, c.text]),
-  ...decks.flatMap((d) => [d.name, d.blurb]),
+  ...[...cards, ...beside].flatMap((c) => [c.name, c.text]),
+  ...[...decks, ...source.decks].flatMap((d) => [d.name, d.blurb]),
   ...cards.flatMap((c) => c.keys.map((key) => key[0].toUpperCase() + key.slice(1))),
   "Play",
   "Death",
